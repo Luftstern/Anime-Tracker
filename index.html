@@ -944,7 +944,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
     <button class="umi" id="btnBackup" title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
-    <button class="umi" id="btnWebPack" title="Paket für die Website erstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Webseiten-Paket</b></span></button>
+    <button class="umi" id="btnWebPack" title="Alle Animes, Folgen, Banner und Cover auf die Freunde-Website hochladen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Für Freunde hochladen</b></span></button>
   </div></div>
 </div></header>
 
@@ -3260,7 +3260,7 @@ document.querySelectorAll("#navlinks [data-view]").forEach(b => b.onclick = () =
   if (b.dataset.view !== "list" && search) { search = ""; $("search").value = ""; closeSPop(); }   // Suche zurücksetzen, sonst bleibt die Seite gefiltert
   setView(b.dataset.view);
 });
-if (IS_WEB) { $("btnWebPack").remove(); $("btnImgs").hidden = true; } else $("btnWebPack").onclick = () => { $("uMenu").hidden = true; exportWebPack(); };
+if (IS_WEB) { $("btnWebPack").remove(); $("btnImgs").hidden = true; } else $("btnWebPack").onclick = () => { $("uMenu").hidden = true; ghUploadDialog(); };
 if (IS_WEB) $("bkHint").textContent = "Deine Liste und alles andere aus diesem Browser. Damit kannst du sie auch auf einen anderen PC mitnehmen.";
 $("storage").onclick = () => {
   if (IS_WEB) { toast("Deine Liste ist in diesem Browser gespeichert. Mach ab und zu eine Sicherung."); return; }
@@ -3875,15 +3875,73 @@ async function loadWebPack() {
   if (d.alb) { for (const k in d.alb) { const o = ALB[k]; if (!o || (!o.u && !o.kb && (d.alb[k].u || d.alb[k].kb)) || (!o.i && d.alb[k].i)) ALB[k] = d.alb[k]; } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} }
   if (d.home) { const h = awHome(); if (!h || new Date(h.zeit) < new Date(d.home.zeit)) localStorage.setItem("at-aw-home", JSON.stringify(d.home)); }
   if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw"); for (const k in d.aw) if (!AWC[k] || (AWC[k].t || 0) < (d.aw[k].t || 0)) { AWC[k] = d.aw[k]; st.put(d.aw[k], k); } await new Promise(r => { tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
+  if (d.aw) for (const a of animes) { const x = a.awSlug && d.aw[a.awSlug]; if (!x || !x.d) continue; const tot = x.d.staffeln.reduce((n, s) => n + s.folgen.length, 0); if (tot > countEps(a).total) { importAll(a, x.d); touch(a); scheduleSave(a); } }
   localStorage.setItem("at-web-pack", String(d.v));
   toast("✓ Anime-Daten geladen (" + fmtN((d.katalog || []).length) + " Animes)"); render();
+}
+function noteToAw(a) {
+  if (!a.awSlug || !a.seasons.length) return null;
+  const tv = a.seasons.filter(s => !isFilm(s) && /^Staffel \d+/.test(s.name)), fl = a.seasons.filter(isFilm);
+  if (!tv.length && !fl.length) return null;
+  const staffeln = tv.map(s => ({ staffel: +/^Staffel (\d+)/.exec(s.name)[1], folgen: s.eps.map((_, k) => ({ n: String(k + 1), de: (s.titles || [])[k] || "", en: "" })) }));
+  if (fl.length) staffeln.push({ staffel: 0, folgen: fl.map((f, k) => ({ n: String(k + 1), de: (f.titles && f.titles[0]) || filmName(f), en: "" })) });
+  return { t: Date.parse(a.updated || "") || Date.now(), d: { serie: a.title, slug: a.awSlug, beschreibung: a.desc || "", cover: /^https?:/.test(a.cover || "") ? a.cover : "", banner: /^https?:/.test(a.banner || "") ? a.banner : "", genres: a.genres || [], staffeln } };
 }
 async function buildWebPack() {
   await AWC_READY;
   const alb = {}; for (const k in ALB) { const v = ALB[k]; if (v && !v.off && (v.u || v.kb || v.c || v.i)) { alb[k] = Object.assign({}, v); delete alb[k].fixId; } }
   const h = awHome(), home = h ? Object.assign({}, h, { bereiche: (h.bereiche || []).filter(b => !/weiter\s*(an)?schauen|weiterschauen|zuletzt|watchlist|abonniert|verlauf/i.test(b.titel || "")) }) : null;
   const aw = {}; for (const k in AWC) { const x = AWC[k]; if (x && x.d && Array.isArray(x.d.staffeln)) aw[k] = x; }
+  // Animes, die als Notiz angelegt sind (fast der ganze Katalog), stecken nicht im Cache → aus der Notiz zurückbauen
+  for (const a of animes) { const x = noteToAw(a); if (x && (!aw[a.awSlug] || (aw[a.awSlug].d.staffeln || []).length < x.d.staffeln.length)) aw[a.awSlug] = x; }
   return { v: Date.now(), zeit: new Date().toISOString(), katalog: awCatalog(), alb, home, aw };
+}
+/* Freunde-Website direkt aktualisieren (Wunsch Luftstern): Paket per GitHub-API als webpaket.json ins Repo legen.
+   Der Schlüssel (Fine-grained Token, nur dieses Repo, nur „Contents“) bleibt nur in diesem Browser gespeichert. */
+const GH_REPO_DEF = "Luftstern/Anime-Tracker";
+function ghUploadDialog() {
+  let dl = $("ghDialog");
+  if (!dl) { dl = document.createElement("dialog"); dl.id = "ghDialog"; document.body.appendChild(dl); }
+  const tok = localStorage.getItem("at-gh-token") || "", repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF, last = localStorage.getItem("at-gh-last");
+  dl.innerHTML = `<div class="dlg-head"><b>Für Freunde hochladen</b></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:520px">
+    <p class="hint" style="margin:0">Lädt alle Animes, Folgen, Banner und Cover auf deine Website. Deine Freunde bekommen sie beim nächsten Öffnen automatisch.${last ? "<br>Zuletzt hochgeladen: " + esc(new Date(+last).toLocaleString("de-DE")) : ""}</p>
+    ${tok ? `<p class="hint" style="margin:0">GitHub ist verbunden (${esc(repo)}). <button class="link" id="ghForget">Trennen</button></p>` : `
+    <p class="hint" style="margin:0"><b>Einmalig:</b> Erstelle auf GitHub einen Schlüssel: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer" style="color:var(--accent);font-weight:700">Neuen Token erstellen</a> → Repository access: <b>Only select repositories</b> → <b>Anime-Tracker</b> → Permissions: <b>Contents: Read and write</b> → Generate. Kopiere ihn hier hinein.</p>
+    <input class="field" id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off">
+    <input class="field" id="ghRepo" value="${esc(repo)}" title="Repo (Besitzer/Name)">`}
+    <div id="ghState" class="hint"></div></div>
+    <div class="dlg-foot"><button class="btn small" id="ghFile">Nur als Datei</button><span style="flex:1"></span><button class="btn small" id="ghClose">Schließen</button><button class="btn primary small" id="ghGo">Hochladen</button></div>`;
+  $("ghClose").onclick = () => dl.close();
+  $("ghFile").onclick = () => { dl.close(); exportWebPack(); };
+  if ($("ghForget")) $("ghForget").onclick = () => { localStorage.removeItem("at-gh-token"); ghUploadDialog(); };
+  $("ghGo").onclick = async () => {
+    if ($("ghTok")) { const t = $("ghTok").value.trim(), r = $("ghRepo").value.trim(); if (!t) { $("ghState").textContent = "Bitte zuerst den Token einfügen."; return; } localStorage.setItem("at-gh-token", t); if (r) localStorage.setItem("at-gh-repo", r); }
+    $("ghGo").disabled = true;
+    try { const info = await ghUpload(m => { $("ghState").textContent = m; }); $("ghState").innerHTML = "✓ Hochgeladen: " + esc(info) + "<br>Nach 1 bis 2 Minuten ist es auf der Website."; localStorage.setItem("at-gh-last", String(Date.now())); }
+    catch (e) { $("ghState").textContent = "Fehler: " + e.message; if (/Token/.test(e.message)) localStorage.removeItem("at-gh-token"); }
+    $("ghGo").disabled = false;
+  };
+  if (!dl.open) dl.showModal();
+}
+async function ghUpload(say) {
+  const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
+  if (!tok) throw new Error("Kein Token");
+  say("Erstelle Paket …");
+  const d = await buildWebPack(), blob = new Blob([JSON.stringify(d)], { type: "application/json" });
+  const mb = blob.size / 1048576;
+  if (mb > 70) throw new Error("Paket zu groß (" + mb.toFixed(0) + " MB, GitHub erlaubt hier höchstens etwa 70 MB)");
+  const url = "https://api.github.com/repos/" + repo + "/contents/webpaket.json";
+  const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  say("Verbinde mit GitHub …");
+  const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" });
+  if (g.status === 401) throw new Error("Token ungültig oder abgelaufen. Bitte neu einfügen.");
+  if (g.status === 403 || g.status === 404 && !(await fetch("https://api.github.com/repos/" + repo, { headers: H })).ok) throw new Error("Kein Zugriff auf " + repo + ". Hat der Token „Contents: Read and write“ für dieses Repo?");
+  const sha = g.ok ? (await g.json()).sha : undefined;
+  say("Lade " + mb.toFixed(1) + " MB hoch …");
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Paket nicht lesbar")); r.readAsDataURL(blob); });
+  const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket " + new Date().toLocaleString("de-DE"), content: b64, sha }) });
+  if (!p.ok) { let m = ""; try { m = (await p.json()).message; } catch (e) {} throw new Error("GitHub hat abgelehnt (" + p.status + (m ? ": " + m : "") + ")"); }
+  return fmtN(d.katalog.length) + " Animes, " + fmtN(Object.keys(d.aw).length) + " mit Folgen, " + mb.toFixed(1) + " MB";
 }
 async function exportWebPack() {
   toast("Erstelle Webseiten-Paket …");
