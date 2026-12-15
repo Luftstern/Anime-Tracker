@@ -1878,7 +1878,7 @@ function renderKonto() {
         if (n === (u.displayName || "") && !mailNew) return msg("Du hast nichts geändert.");
         busy(true);
         if (n !== (u.displayName || "")) { await Cloud.A.updateProfile(u, { displayName: n }); $("btnCloudT").textContent = "Einstellungen"; done.push("Benutzername geändert"); }
-        if (mailNew) { await acctReauth(hasPw ? $("acCur").value : ""); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt"); }
+        if (mailNew) { await acctReauth(hasPw ? $("acCur").value : ""); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt (kommt keine Mail, gehört die Adresse vermutlich schon zu einem anderen Konto)"); }
         renderKonto(); renderNav(); msg(done.join(". ") + ".", true); return;
       }
       if (tab === "passwort") {
