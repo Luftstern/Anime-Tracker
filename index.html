@@ -3791,14 +3791,26 @@ function renderPreview() {
         <div class="panel data awinfo">
           <b class="awct">${ic("list")} Infos</b>
           <div class="awinfo-grid">
+            <div><b>Status</b><span style="color:${STATUS.keiner.color}">${STATUS.keiner.label}</span></div>
+            <div><b>Dein Score</b><span class="stars" id="pvStars">${Array.from({ length: 10 }, (_, i) => `<button data-star="${i + 1}" title="${i + 1}/10">★</button>`).join("")}</span></div>
             <div><b>Staffeln</b><span>${d ? tv.length : "?"}</span></div>
-            <div><b>Folgen</b><span>${d ? eps : "?"}</span></div>
-            <div><b>Filme</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
+            <div><b>Filme &amp; Extras</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
             ${info && info.st ? `<div><b>Ausstrahlung</b><span>${esc(ST[info.st] || info.st)}</span></div>` : ""}
+            ${info && info.ep ? `<div><b>Folgen (AniList)</b><span>${info.ep}</span></div>` : d ? `<div><b>Folgen</b><span>${eps}</span></div>` : ""}
             ${info && info.du ? `<div><b>Folgenlänge</b><span>${info.du} Min.</span></div>` : ""}
             ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
             ${info && info.sc ? `<div><b>AniList-Wertung</b><span>${info.sc} %</span></div>` : ""}
+            <div><b>Zuletzt bearbeitet</b><span>–</span></div>
           </div>
+        </div>
+        <div class="panel dlists">
+          <b>${ic("folder")} Eigene Listen</b>
+          <div class="dlchips">${myLists().map(l => `<button class="dlchip" data-pvl="${esc(l.name)}" style="--c:${l.color}">${esc(l.name)}</button>`).join("")}<button class="dlchip add" id="pvlNew">＋ Neue Liste</button></div>
+        </div>
+        <div class="panel dnotes">
+          <b>${ic("note")} Notizen</b>
+          <textarea class="field" id="pvNotes" placeholder="Gedanken, Lieblingscharaktere, wo du gestoppt hast…"></textarea>
+          <span class="hint">Wird automatisch in der Obsidian-Notiz gespeichert.</span>
         </div>
       </div></aside>
       <section id="dEps">${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
@@ -3830,6 +3842,24 @@ function renderPreview() {
     else for (let j = e.shiftKey ? 0 : i; j <= i && j < sea.eps.length; j++) sea.eps[j] = true;
     stampDates(a); preview = null; addAnime(a);
   });
+  // Wunsch Luftstern: gleiche Infos wie auf der Anime-Seite. Score, Liste oder Notiz legt den Anime an (Status bleibt „Kein Status“)
+  const pvMake = (why, fill) => {
+    if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return false; }
+    if (needLogin(why)) return false;
+    const a = newAnime(P.title, "keiner"); a.awSlug = P.slug; if (P.cover) a.cover = P.cover;
+    if (animes.some(y => y.file === a.file)) a.file = safeFileName(P.title + " " + P.slug) + ".md";
+    if (P.d) importAll(a, P.d);
+    fill(a); preview = null; return addAnime(a);
+  };
+  $("pvStars").querySelectorAll("[data-star]").forEach(b => b.onclick = () => pvMake("Melde dich an, um Animes zu bewerten.", a => { a.rating = b.dataset.star; }));
+  $("main").querySelectorAll("[data-pvl]").forEach(b => b.onclick = () => pvMake("Melde dich an, um Animes in Listen zu packen.", a => { a.lists = [b.dataset.pvl]; }));
+  $("pvlNew").onclick = () => newList(n => pvMake("Melde dich an, um Animes in Listen zu packen.", a => { a.lists = [n]; }));
+  $("pvNotes").oninput = function pvNote(e) {
+    const v = e.target.value; e.target.oninput = null;
+    const r = pvMake("Melde dich an, um Notizen zu schreiben.", a => { a.notes = v; });
+    if (!r) { e.target.value = ""; e.target.oninput = pvNote; return; }
+    r.then(() => { const t = $("dNotes"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } });
+  };
   // Wunsch Luftstern: statt „Zu meiner Liste“ eine Status-Auswahl wie auf der Anime-Seite (Start: Kein Status)
   bindStPick("pvStatus", s => {
     if (s === "keiner") return false;
