@@ -309,6 +309,7 @@ main { padding-bottom: 80px; }
 .btn.awopen:hover { background: #2380d4; }
 .status-select { width: 100%; padding: 9px 12px; border: 0; border-radius: var(--radius); color: #fff; font-weight: 700; appearance: none; text-align: center; cursor: pointer; }
 .status-select option { background: var(--panel); color: var(--strong); }
+.status-select.pvstatus { width: auto; min-width: 170px; height: 40px; }
 #dNext { color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dtext { padding: 26px 0 10px; }
 .dtext h1 { margin: 0 0 14px; font-size: 26px; font-weight: 600; color: var(--strong); }
@@ -3026,7 +3027,7 @@ function rowsHTML(P) {
       const ep = x.s != null && x.e != null ? epLabel(x.s, x.e) : "";
       return `<div class="awcard" data-awhome="${x.key}"${x.mine ? ` data-pop="${esc(x.mine.file)}"` : ""} title="${esc(x.title)}">
         <div class="mcover">${awImg(x)}${ep ? `<span class="awep">${esc(ep)}</span>` : ""}
-          ${x.mine ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
+          ${x.mine ? (x.mine.status === "keiner" ? "" : `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>`) : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
         <div class="mtitle">${esc(x.title)}</div>${x.info ? `<div class="hint">${esc(x.info)}</div>` : ""}</div>`; }).join("")}</div>`).join("");
 }
 
@@ -3234,22 +3235,16 @@ function renderList() {
   const all = filtered(animes);
   const counts = { alle: all.length };
   for (const k in STATUS) counts[k] = all.filter(a => a.status === k).length;
-  // Wunsch Luftstern: „Kein Status“ zeigt alle Animes, die in keiner Liste sind – auch Katalog-Animes ohne Notiz (z. B. auf der Website)
-  const noteSlugs = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
-  const extra = awCatalog().filter(c => c && c[0] && !noteSlugs.has(c[0])).map(c => ({ slug: c[0], title: cleanAwTitle(c[1]) || slugTitle(c[0]), cover: c[2] || "" }))
-    .filter(x => !sq || x.title.toLowerCase().includes(sq)).sort((x, y) => x.title.localeCompare(y.title, "de"));
-  if ("keiner" in counts) counts.keiner += extra.length;
   const mls = myLists(), curL = listFilter.startsWith("L:") ? mls.find(l => l.name === listFilter.slice(2)) : null;
   if (listFilter.startsWith("L:") && !curL) listFilter = "alle";
   const groups = curL ? [{ k: listFilter, s: { label: curL.name, color: curL.color }, items: sortList(all.filter(a => (a.lists || []).includes(curL.name))) }]
     : Object.keys(STATUS).filter(k => listFilter === "alle" || listFilter === k)
-    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)), extra: k === "keiner" && listFilter === "keiner" ? extra : [] })).filter(g => g.items.length || g.extra.length);
+    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)) })).filter(g => g.items.length);
   const groupHTML = (g) => {
     const s = g.s || STATUS[g.k];
     const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
-    const ex = g.extra || [];
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}${ex.map(x => `<div class="mcard" data-awslug="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
@@ -3260,7 +3255,6 @@ function renderList() {
           <div class="lprog">${progText(a)}${nx ? `<button class="plus-inline" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>
           <div class="ltype">${esc(a.format || "–")}</div>
         </div>`; }).join("")}
-        ${ex.map(x => `<div class="lrow" data-awslug="${esc(x.slug)}"><div class="lthumb" style="--c:${esc(s.color)}"><div class="tiny">${awImg(x)}</div><div class="zoom">${awImg(x)}</div></div><div class="ltitle">${esc(x.title)}</div><div class="lscore"></div><div class="lprog"></div><div class="ltype">–</div></div>`).join("")}
       </div></div>`;
   };
   $("main").innerHTML = `<div class="wrap listpage">
@@ -3287,7 +3281,6 @@ function renderList() {
   if (curL) { const r = $("main").querySelector("[data-lren]"), d = $("main").querySelector("[data-ldel]"); if (r) r.onclick = () => renameList(curL.name); if (d) d.onclick = () => deleteList(curL.name); }
   $("main").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { listMode = b.dataset.mode; localStorage.setItem("at-listmode", listMode); render(); });
   $("sortSel").onchange = (e) => { listSort = e.target.value; render(); };
-  bindAwHome($("main"));
   $("listSearch").oninput = (e) => { search = e.target.value; $("search").value = search; const pos = e.target.selectionStart; render(); const el = $("listSearch"); el.focus(); el.setSelectionRange(pos, pos); };
   bindCards($("main"));
 }
@@ -3675,7 +3668,7 @@ function renderPreview() {
           ${d && d.genres && d.genres.length ? `<div class="awh-genres">${d.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
           <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>`}</div>
           <div class="awh-actions" style="margin-top:16px">
-            <button class="btn primary" id="pvAdd">＋ Zu meiner Liste</button>
+            <select id="pvStatus" class="status-select pvstatus" style="background:${STATUS.keiner.color}" title="In eine Liste einsortieren">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === "keiner" ? "selected" : ""}>${s.hidden ? "Kein Status" : s.label}</option>`).join("")}</select>
             <a class="btn awopen" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a>
           </div>
         </div>
@@ -3726,15 +3719,15 @@ function renderPreview() {
     else for (let j = e.shiftKey ? 0 : i; j <= i && j < sea.eps.length; j++) sea.eps[j] = true;
     stampDates(a); preview = null; addAnime(a);
   });
-  $("pvAdd").onclick = () => {
-    if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return; }
-    chooseStatus(P.title, cov).then(s => {
-      if (!s || s === "nur") return;
-      const a = newAnime(P.title, s); a.awSlug = P.slug; if (P.cover) a.cover = P.cover;
-      if (animes.some(y => y.file === a.file)) a.file = safeFileName(P.title + " " + P.slug) + ".md";
-      if (P.d) importAll(a, P.d);
-      preview = null; addAnime(a);
-    });
+  // Wunsch Luftstern: statt „Zu meiner Liste“ eine Status-Auswahl wie auf der Anime-Seite (Start: Kein Status)
+  $("pvStatus").onchange = (e) => {
+    const s = e.target.value; if (s === "keiner") return;
+    if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); e.target.value = "keiner"; return; }
+    if (needLogin("Melde dich an, um Animes in deine Listen einzusortieren.")) { e.target.value = "keiner"; return; }
+    const a = newAnime(P.title, s); a.awSlug = P.slug; if (P.cover) a.cover = P.cover;
+    if (animes.some(y => y.file === a.file)) a.file = safeFileName(P.title + " " + P.slug) + ".md";
+    if (P.d) importAll(a, P.d);
+    preview = null; addAnime(a);
   };
 }
 
