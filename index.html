@@ -926,6 +926,40 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .dash2 .reps { border-radius: 14px; background: var(--panel); border: 1px solid rgba(255,255,255,.05); }
 @media (max-width: 900px) { .dh-nums, .dash2 .kpis, .dash2 .kpis.k3 { grid-template-columns: 1fr 1fr; } .dgrid, .dgrid.g21 { grid-template-columns: 1fr; } }
 
+/* ===== Statistik Rework 16.12.2026: wie der Rest der Seite (Wunsch Luftstern) ===== */
+.dash2 { padding-top: 0; }
+.dash2 > .ahead { margin: 44px 0 18px; }
+.dash2 > .ahead .hint { color: var(--muted); font-size: 13px; text-align: right; }
+.dash2 .dh-nums { margin: 0 0 26px; gap: 18px; }
+.dash2 .dh-nums > div { background: none; border: 0; border-left: 1px solid var(--line); border-radius: 0; padding: 2px 0 2px 18px; }
+.dash2 .dh-nums > div:first-child { border-left: 0; padding-left: 0; }
+.kt, .dash2 .awprog .aprfoot > div { background: var(--panel); border: 0; border-radius: var(--radius); box-shadow: none; }
+.dash2 .dh-nums b { font-size: 28px; }
+.dash2 .dh-nums span { color: var(--strong); font-weight: 600; }
+.stabs2 { display: flex; gap: 4px; margin: 0; padding: 0 0 0; border: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.stabs2 button { padding: 10px 14px 11px; font-size: 14px; font-weight: 700; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.dash2 .dbody { margin-top: 28px; gap: 40px; }
+.dgrid, .dgrid.g21 { gap: 40px 48px; }
+.dcard { background: none; border: 0; border-radius: 0; padding: 0; }
+.dcard > header { margin-bottom: 12px; }
+.dcard > header h3 { font-size: 16px; font-weight: 700; }
+.kt { padding: 14px 16px; }
+.kt .ki { display: none; }
+.kt b { font-size: 24px; }
+.dash2 .kpis, .dash2 .kpis.k3 { gap: 12px; }
+.sbars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 48px; }
+.sprog .hn em { font-style: normal; color: var(--muted); font-weight: 600; }
+.sprog small { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+.srecs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.scards { grid-template-columns: repeat(auto-fill, minmax(120px, 150px)); gap: 20px; }
+.srec .kmeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.dash2 .timechart .tc i, .dash2 .col .bar-v { background: var(--accent); }
+.dash2 .timechart .tc i { border-radius: 3px 3px 0 0; }
+.dash2 .col .bar-v { border-radius: 3px 3px 0 0; }
+.dempty { padding: 40px 24px; background: var(--panel); border-radius: var(--radius); }
+.dash2 .reps { border: 0; border-radius: var(--radius); }
+@media (max-width: 760px) { .dash2 .dh-nums > div:nth-child(odd) { border-left: 0; padding-left: 0; } .sbars { grid-template-columns: 1fr; } .dash2 > .ahead { flex-wrap: wrap; gap: 6px; } .dash2 > .ahead .hint { text-align: left; } .scards, .srecs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } .scards .mtitle, .srecs .mtitle { font-size: 12.5px; } .dgrid, .dgrid.g21 { gap: 36px; } }
+
 /* ===== Anime-Seite im aniworld-Stil (v97) ===== */
 .awh { position: relative; overflow: hidden; background: var(--header); min-height: 420px; }
 .awh-bg { position: absolute; inset: 0; background-size: cover; background-position: center 25%; animation: atFade .5s ease; }
@@ -3633,11 +3667,9 @@ function renderStats() {
   const fmt = (x) => x.toLocaleString("de-DE");
   // genaue Prozentzahl: unter 10 % mit 2 Nachkommastellen, sonst 1 (Wunsch Luftstern: genauer als „<1 %“)
   const pctTxt = (val, tot) => { const x = val / tot * 100; if (!val) return "0"; if (x >= 100) return "100"; return x.toLocaleString("de-DE", { maximumFractionDigits: x < 10 ? 2 : 1, minimumFractionDigits: x < 10 ? 2 : 1 }); };
-  const ring = (val, tot, label, sub, col) => { const p = tot ? Math.min(1, val / tot) : 0, C = 2 * Math.PI * 42;
-    return `<div class="ringbox" title="${esc(label)}: ${fmt(val)} von ${fmt(tot)}"><svg viewBox="0 0 100 100" class="ring"><circle cx="50" cy="50" r="42" class="rbg"/><circle cx="50" cy="50" r="42" class="rfg" style="stroke:${col || "var(--accent)"};stroke-dasharray:${(p * C).toFixed(1)} ${C.toFixed(1)}"/>
-      <text x="50" y="55" class="rv">${tot ? pctTxt(val, tot) + "%" : "–"}</text></svg>
-      <div><small>${esc(label)}</small><b>${fmt(val)} <span>von ${tot ? fmt(tot) : "?"}</span></b><em>${esc(sub)}</em></div></div>`; };
-  const rec = (icon, label, a, val) => a ? `<div class="rec2" data-open="${esc(a.file)}"><div class="rcov">${coverHTML(a)}</div><div class="rtx"><small>${ic(icon, 13)} ${esc(label)}</small><b>${esc(a.title)}</b><span>${esc(val)}</span></div></div>` : "";
+  // Fortschritt als schlichter Balken (Rework 16.12.: statt Ringen, wie der Rest der Seite)
+  const ring = (val, tot, label, sub, col) => `<div class="hb2 sprog" title="${esc(label)}: ${fmt(val)} von ${fmt(tot)}"><div class="hrow"><span class="hl">${esc(label)}</span><span class="hn">${fmt(val)} <em>von ${tot ? fmt(tot) : "?"} · ${tot ? pctTxt(val, tot) : "0"} %</em></span></div><div class="ht"><i style="width:${tot ? Math.max(val ? 0.8 : 0, Math.min(1, val / tot) * 100) : 0}%;${col ? "background:" + col : ""}"></i></div><small>${esc(sub)}</small></div>`;
+  const rec = (icon, label, a, val) => a ? `<div class="mcard srec" data-open="${esc(a.file)}" data-pop="${esc(a.file)}"><div class="mcover">${coverHTML(a)}<div class="mprog"><span>${esc(val)}</span></div></div><div class="mtitle" style="--hover:${esc(coverColor(a))}">${esc(a.title)}</div><div class="kmeta">${esc(label)}</div></div>` : "";
   const T = timeStats(), restEps = vis.filter(a => a.status === "schaue" || a.status === "pausiert").reduce((n, a) => { const c = countEps(a); return n + Math.max(0, c.total - c.seen); }, 0);
   const wlEps = vis.filter(a => a.status === "watchlist").reduce((n, a) => n + countEps(a).total, 0);
   const pace = T.pace, restDays = pace > 0 ? Math.ceil(restEps / pace) : 0;
@@ -3670,15 +3702,15 @@ function renderStats() {
     <div class="dgrid">
       ${card("Status", fmt(vis.length) + " Animes in deinen Listen", `<div class="dist">${parts.filter(p => p.c).map(p => `<div style="width:${p.c / Math.max(1, vis.length) * 100}%;background:${p.s.color}" title="${p.s.label}: ${p.c}"></div>`).join("")}</div>
         <div class="slegend">${parts.map(p => `<button data-goto="${p.k}"><i class="sdot" style="background:${p.s.color}"></i><span>${p.s.label}</span><b>${p.c}</b></button>`).join("")}</div>`)}
-      ${card("Fast geschafft", "bei „Schaue gerade“", almost.length ? almost.map(p => hb(p.a.title, p.pc, 100, p.e + " / " + p.et, p.a.title + ": " + p.pc + " %", p.a.file, "var(--done)")).join("") : empty("Noch kein Anime bei „Schaue gerade“ angefangen."))}
+      ${card("Fast geschafft", "bei „Schaue gerade“", almost.length ? `<div class="cards scards">${almost.slice(0, 3).map(p => mediaCard(p.a, { progress: true })).join("")}</div>` : empty("Noch kein Anime bei „Schaue gerade“ angefangen."))}
     </div>
-    ${card("Du und aniworld", cat.length ? fmt(Math.max(cat.length, knownAnimes)) + " Animes im Katalog" : "Katalog noch nicht geladen", `<div class="rings">
+    ${card("Du und aniworld", cat.length ? fmt(Math.max(cat.length, knownAnimes)) + " Animes im Katalog" : "Katalog noch nicht geladen", `<div class="sbars">
       ${ring(started, Math.max(cat.length, knownAnimes, n), "Animes", "angefangen von allen Animes" + (cat.length ? " im aniworld-Katalog" : ""))}
       ${ring(eps, knownEps, "Folgen", "in " + fmt(knownAnimes) + " gescannten Animes" + (proj(knownEps) ? " · ca. " + fmt(proj(knownEps)) + " insgesamt" : ""), "var(--plan)")}
       ${knownFilms ? ring(films, knownFilms, "Filme", "aus den gescannten Animes", "var(--pause)") : ""}
       ${ring(finished, started, "Abschlussquote", "angefangene Animes, die du fertig hast", "var(--done)")}
     </div>`)}
-    ${mostSeen[0] || best || (longest && longest.et) ? card("Rekorde", "", `<div class="recs2">
+    ${mostSeen[0] || best || (longest && longest.et) ? card("Rekorde", "", `<div class="cards srecs">
       ${rec("flame", "Am meisten geschaut", mostSeen[0] ? mostSeen[0].a : null, mostSeen[0] ? fmt(mostSeen[0].e) + " Folgen · " + Math.round(mostSeen[0].e * 24 / 60) + " Std." : "")}
       ${rec("star", "Bestbewertet", best, best ? best.rating + " / 10" : "")}
       ${rec("ruler", "Längster Anime", longest && longest.et ? longest.a : null, longest ? fmt(longest.et) + " Folgen" : "")}
@@ -3725,18 +3757,14 @@ function renderStats() {
   const dayTxt = (minutes / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 });
   $("main").innerHTML = `<div class="wrap dash dash2">
     ${vis.length ? "" : `<div class="intro"><div class="introhead"><h3>Noch keine Statistik</h3></div><p class="introsub" style="margin-bottom:12px">Sobald du Animes in deiner Liste hast und Folgen abhakst, siehst du hier, wie viel du geschaut hast, deine Lieblings-Genres und deinen Verlauf.</p><button class="btn primary sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button></div>`}
-    <div class="dhero">
-      <div class="dh-top"><div><small>Statistik</small><h1>Dein Anime-Dashboard</h1>
-        <p>${fmt(vis.length)} Animes in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}</p></div>
-        ${cat.length ? "" : `<button class="pillbtn" data-awhelp>${ic("download")} aniworld-Katalog laden</button>`}</div>
-      <div class="dh-nums">
-        <div><b>${fmt(eps)}</b><span>Folgen gesehen</span><small>von ${fmt(epsTot)} in deinen Animes</small></div>
-        <div><b>${fmt(hours)}<em> Std.</em></b><span>Watchtime</span><small>≈ ${dayTxt} ${dayTxt === "1" ? "Tag" : "Tage"} am Stück</small></div>
-        <div><b>${fmt(started)}</b><span>Animes angefangen</span><small>${fmt(finished)} komplett geschaut</small></div>
-        <div><b>${String(avg).replace(".", ",")}</b><span>Ø Bewertung</span><small>${scored.length ? "aus " + fmt(scored.length) + " Bewertungen" : "noch keine Bewertungen"}</small></div>
-      </div>
-      <div class="stabs2">${TABS.map(([k, t]) => `<button data-stab="${k}" class="${statTab === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div class="ahead"><h2>Statistik</h2><span class="hint">${fmt(vis.length)} Animes in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}${cat.length ? "" : ` · <button class="link" data-awhelp>aniworld-Katalog laden</button>`}</span></div>
+    <div class="dh-nums">
+      <div><b>${fmt(eps)}</b><span>Folgen gesehen</span><small>von ${fmt(epsTot)} in deinen Animes</small></div>
+      <div><b>${fmt(hours)}<em> Std.</em></b><span>Watchtime</span><small>≈ ${dayTxt} ${dayTxt === "1" ? "Tag" : "Tage"} am Stück</small></div>
+      <div><b>${fmt(started)}</b><span>Animes angefangen</span><small>${fmt(finished)} komplett geschaut</small></div>
+      <div><b>${String(avg).replace(".", ",")}</b><span>Ø Bewertung</span><small>${scored.length ? "aus " + fmt(scored.length) + " Bewertungen" : "noch keine Bewertungen"}</small></div>
     </div>
+    <div class="stabs2">${TABS.map(([k, t]) => `<button data-stab="${k}" class="${statTab === k ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="dbody">${sec[statTab]}</div>
   </div>`;
   $("main").querySelectorAll("[data-stab]").forEach(b => b.onclick = () => { statTab = b.dataset.stab; render(); });
