@@ -1479,7 +1479,7 @@ async function cloudInit() {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
       $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } }
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
-      if (u) { const last = localStorage.getItem("at-cloud-uid"); if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
+      if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); if (u) cloudPull(); else cloudHint();
     });
@@ -1755,14 +1755,17 @@ async function cloudLogout() {
   cloudClearLocal();
 }
 function cloudClearLocal() {
-  localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-cloud-uid");
+  localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-cloud-uid"); localStorage.removeItem("at-cloud-pend");
   loadAll();
 }
 const cloudId = n => encodeURIComponent(n).replace(/\./g, "%2E");
 function cloudErr(e) { console.warn(e); if (!Cloud.errShown) { Cloud.errShown = true; toast("Speichern im Konto fehlgeschlagen (" + (e.code || e.message) + "). Im Browser ist alles gespeichert."); } }
+// Noch nicht bestätigte Uploads merken (falls offline), damit sie beim nächsten Laden nicht verloren gehen
+const cloudPend = () => { try { return JSON.parse(localStorage.getItem("at-cloud-pend") || "{}"); } catch (e) { return {}; } };
+function cloudPendSet(name, on) { const p = cloudPend(); if (on) p[name] = 1; else delete p[name]; localStorage.setItem("at-cloud-pend", JSON.stringify(p)); }
 function cloudPush(name, text) {
-  clearTimeout(Cloud.t[name]);
-  Cloud.t[name] = setTimeout(() => { delete Cloud.t[name]; if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name)), { name, text, u: Date.now() }).catch(cloudErr); }, 1200);
+  clearTimeout(Cloud.t[name]); cloudPendSet(name, true);
+  Cloud.t[name] = setTimeout(() => { delete Cloud.t[name]; if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name)), { name, text, u: Date.now() }).then(() => cloudPendSet(name, false)).catch(cloudErr); }, 1200);
 }
 function cloudDel(name) { clearTimeout(Cloud.t[name]); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
 function cloudMeta() {
@@ -1776,7 +1779,9 @@ async function cloudPull() {
     const remote = {}; snap.forEach(d => { const x = d.data(); if (x && x.name) remote[x.name] = x.text; });
     const local = localData(); let up = 0, down = 0;
     // Was nur hier im Browser liegt (z. B. vor dem Anmelden abgehakt), kommt ins Konto
-    for (const n in local) if (!(n in remote)) { cloudPush(n, local[n]); up++; }
+    // Nur bei der ersten Anmeldung in diesem Browser – sonst käme ein auf einem anderen Gerät gelöschter Anime wieder zurück
+    if (Cloud.first) { for (const n in local) if (!(n in remote)) { cloudPush(n, local[n]); up++; } }
+    else { const pend = cloudPend(); for (const n in local) if (!(n in remote)) { if (pend[n] || Cloud.t[n]) { cloudPush(n, local[n]); up++; } else { delete local[n]; down++; } } }
     // Das Konto gewinnt: so ist auf jedem Gerät derselbe Stand
     for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
     if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
