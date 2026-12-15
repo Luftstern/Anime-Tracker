@@ -426,6 +426,8 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .hslide .art.blur { filter: blur(26px) brightness(.55); transform: scale(1.25); }
 .hslide .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,21,32,.97) 0%, rgba(12,21,32,.8) 32%, rgba(12,21,32,.1) 68%), linear-gradient(0deg, rgba(12,21,32,.55), transparent 45%); }
 .hposter { position: absolute; right: 24%; top: 26px; bottom: 26px; aspect-ratio: 23/33; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.6); transform: rotate(2deg); }
+.hslide .art.mobcov { display: none; }
+@media (max-width: 760px) { .hslide.hasmob .art:not(.mobcov) { display: none; } .hslide .art.mobcov { display: block; background-size: cover; background-position: center 18%; } }   /* Wunsch Luftstern: am Handy Cover statt Banner */
 .hposter img, .hposter .ph { width: 100%; height: 100%; object-fit: cover; }
 .hinfo { position: absolute; left: 34px; bottom: 32px; max-width: 54%; }
 .hbadges { display: flex; gap: 10px; align-items: center; }
@@ -2734,8 +2736,8 @@ function statusPill(a) { const s = STATUS[a.status]; return `<span class="tagp" 
 function heroHTML(slides) {
   if (!slides.length) return "";
   return `<div class="hero" id="hero">
-    ${slides.map((sl, i) => `<div class="hslide ${i === 0 ? "on" : ""}" data-i="${i}">
-      <div class="art ${sl.art.cls}" style="${sl.art.css}"></div>${sl.poster ? `<div class="hposter">${sl.poster}</div>` : ""}<div class="shade"></div>
+    ${slides.map((sl, i) => `<div class="hslide ${i === 0 ? "on" : ""} ${sl.mob ? "hasmob" : ""}" data-i="${i}">
+      <div class="art ${sl.art.cls}" style="${sl.art.css}"></div>${sl.mob ? `<div class="art mobcov" style="background-image:url('${esc(sl.mob)}')"></div>` : ""}${sl.poster ? `<div class="hposter">${sl.poster}</div>` : ""}<div class="shade"></div>
       <div class="hinfo">
         <div class="hbadges">${sl.badge}</div>
         <h1>${esc(sl.title)}</h1>
@@ -3105,7 +3107,7 @@ function newEpSlides(h, max) {
     const day = d.datum === td ? "Heute" : d.datum === leDate("gestern", 1) ? "Gestern" : new Date(d.datum + "T12:00").toLocaleDateString("de-DE", { weekday: "long" });
     const ep = x.s === 0 ? "Film " + x.e : x.s != null ? "Staffel " + x.s + " · Folge " + x.e : "";
     const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
-    out.push({ ban: !!ban, title, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : { cls: "coverart", css: `background-image:url('${esc(cov)}')` }, poster: "",
+    out.push({ ban: !!ban, title, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : { cls: "coverart", css: `background-image:url('${esc(cov)}')` }, poster: "",
       badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
       meta: [ep, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
       desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
