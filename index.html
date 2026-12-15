@@ -125,6 +125,7 @@ main { padding-bottom: 80px; }
 .nachfix span { flex: 1; }
 #alWidget { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
+.isweb #alWidget { display: none !important; }
 #scanWidget { position: fixed; left: 330px; bottom: 18px; z-index: 60; width: 320px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
 #scanWidget.show { display: block; } #scanWidget .alw-top { color: var(--strong); margin-bottom: 4px; } #scanWidget .alw-top .ico { vertical-align: -2px; color: var(--accent); animation: alSpin 1.4s linear infinite; } #scanWidget small { color: var(--muted); display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #scanWidget { width: 360px; max-height: 70vh; overflow: auto; }
@@ -994,6 +995,29 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .acdanger > b { color: #ffb3c0; } .acdanger > span { color: var(--muted); font-size: 13px; }
 .authbox .acdel { background: var(--bad); color: #fff; }
 @media (max-height: 940px) { .authbox { padding-top: 20px; padding-bottom: 16px; } .authlogo { width: 42px; height: 42px; margin-bottom: 6px; } .authbox h2 { font-size: 22px; } .authsub { margin-bottom: 10px; } .authtabs { margin-bottom: 12px; } .authbox label { margin-top: 7px; } .authbox .field { height: 42px; } .authbox .authgo { margin-top: 10px; height: 46px; } .authbox .author { margin-top: 12px; } }
+.konto { padding-top: 26px; padding-bottom: 60px; }
+.konhead { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.konhead h1 { margin: 0; font-size: 30px; color: var(--strong); }
+.konhead span { color: var(--muted); font-size: 14px; }
+.kongrid { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
+.konnav { background: var(--panel); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+.konnav button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 20px; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.konnav button:last-child { border-bottom: 0; }
+.konnav button:hover { background: rgba(255,255,255,.04); color: var(--strong); }
+.konnav button.on { color: var(--accent); background: rgba(61,180,242,.08); font-weight: 700; }
+.konnav .konout { color: var(--muted); }
+.koncard.authbox { width: auto; max-width: none; padding: 0; gap: 0; border-radius: 12px; animation: none; box-shadow: none; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
+.konch { background: var(--panel2); padding: 16px 22px; font-weight: 800; font-size: 16px; color: var(--strong); border-bottom: 1px solid var(--line); }
+.koncb { padding: 8px 22px 22px; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.konp { color: var(--muted); margin: 12px 0 4px; line-height: 1.5; }
+.konfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
+.konfoot .btn { height: 42px; border-radius: 10px; padding: 0 20px; font-weight: 700; }
+.konsec { background: none; border: 1px solid var(--accent); color: var(--accent); }
+.umhead .umacc { color: var(--accent); font-weight: 800; display: block; }
+.umhead .umname { color: var(--muted); font-size: 13px; }
+.umsep { height: 1px; background: var(--line); margin: 6px 4px; }
+.umi.umout { color: var(--muted); }
+@media (max-width: 800px) { .kongrid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .authbox { padding: 22px 18px 18px; border-radius: 16px; } }
 </style>
 </head>
@@ -1019,13 +1043,14 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="hright"><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
   <div class="umenu-wrap" id="uWrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
   <div class="umenu" id="uMenu" hidden>
-    <div class="umhead"><b>Anime Tracker</b><div class="storage" id="storage"></div></div>
+    <div class="umhead"><div id="umAcc" hidden><span class="umacc">Dein Konto</span><span class="umname" id="umName"></span></div><b id="umTitle">Anime Tracker</b><div class="storage" id="storage"></div></div>
     <button class="umi" id="btnCloud" hidden title="Anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
     <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b>aniworld-Knopf</b></span></button>
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
     <button class="umi" id="btnBackup" title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
     <button class="umi" id="btnWebPack" title="Alle Animes, Folgen, Banner und Cover auf die Freunde-Website hochladen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Für Freunde hochladen</b></span></button>
+  <div class="umsep" id="umSep" hidden></div><button class="umi umout" id="btnLogout" hidden><span><b>Abmelden</b></span></button>
   </div></div></div>
 </div></header>
 
@@ -1407,6 +1432,7 @@ async function cloudInit() {
   // wie bei aniworld: abgemeldet „Anmelden“ + „Registrierung“, das Profil-Symbol erst nach der Anmeldung
   $("uWrap").hidden = true; $("hAuth").hidden = false;
   $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
+  $("btnLogout").onclick = () => { $("uMenu").hidden = true; cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
   try {
     // Firebase-SDK liegt als eine Datei neben der Website (firebase-sdk.js, gebaut aus npm firebase@FB_VER)
@@ -1415,8 +1441,10 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
-      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; }
-      $("btnCloudT").textContent = u ? "Konto (" + (u.displayName || u.email || "Konto") + ")" : "Anmelden / Registrieren";
+      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } }
+      $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
+      if (u) { const last = localStorage.getItem("at-cloud-uid"); if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
+      $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); if (u) cloudPull(); else cloudHint();
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
@@ -1437,7 +1465,7 @@ async function loginRevert(why) { // Änderung im Speicher rückgängig machen (
 function cloudHint() {
   if (Cloud.uid || sessionStorage.getItem("at-cloud-hint")) return;
   sessionStorage.setItem("at-cloud-hint", "1");
-  setTimeout(() => toast("Tipp: Erstell dir oben rechts im Profil-Menü ein Konto, dann ist deine Liste auf jedem Gerät da."), 2500);
+  setTimeout(() => toast("Tipp: Oben rechts registrieren, dann kannst du abhaken und deine Liste ist auf jedem Gerät da."), 2500);
 }
 // Anmelde-Fenster wie bei aniworld: Anmelden / Registrieren / Passwort vergessen (mittig, Passwort-Auge, Stärke-Anzeige)
 const AUTH_ERR = { "auth/invalid-email": "Die E-Mail-Adresse ist ungültig.", "auth/missing-email": "Gib deine E-Mail-Adresse ein.", "auth/missing-password": "Gib dein Passwort ein.", "auth/email-already-in-use": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.", "auth/weak-password": "Das Passwort ist zu kurz (mindestens 8 Zeichen).", "auth/invalid-credential": "E-Mail oder Passwort stimmt nicht.", "auth/invalid-login-credentials": "E-Mail oder Passwort stimmt nicht.", "auth/wrong-password": "E-Mail oder Passwort stimmt nicht.", "auth/user-not-found": "E-Mail oder Passwort stimmt nicht.", "auth/user-disabled": "Dieses Konto ist gesperrt.", "auth/too-many-requests": "Zu viele Versuche. Warte kurz und versuch es nochmal.", "auth/network-request-failed": "Keine Verbindung. Bist du online?", "auth/popup-blocked": "Dein Browser hat das Google-Fenster blockiert. Erlaube Pop-ups für diese Seite und versuch es nochmal.", "auth/account-exists-with-different-credential": "Diese E-Mail ist schon mit Passwort registriert. Melde dich mit E-Mail und Passwort an.", "auth/unauthorized-domain": "Diese Adresse ist für die Anmeldung nicht freigeschaltet.", "auth/operation-not-allowed": "Diese Anmeldeart ist nicht eingeschaltet.", "auth/internal-error": "Da ist etwas schiefgelaufen. Versuch es nochmal." };
@@ -1535,7 +1563,7 @@ function cloudLogin(mode, why) {
   }
   if ($("auGoogle")) $("auGoogle").onclick = () => {
     const b = $("auGoogle"); b.disabled = true; err("");
-    Cloud.A.signInWithPopup(Cloud.auth, new Cloud.A.GoogleAuthProvider())
+    Cloud.A.signInWithPopup(Cloud.auth, gProvider())
       .then(r => { dl.close(); toast("Angemeldet als " + (r.user.displayName || r.user.email)); })
       .catch(e => { if (!/popup-closed|cancelled/.test(e.code || "")) err(AUTH_ERR[e.code] || "Fehler: " + (e.code || e.message)); })
       .finally(() => { b.disabled = false; });
@@ -1563,7 +1591,7 @@ function cloudLogin(mode, why) {
     busy(true, reg ? "Konto wird erstellt …" : "Wird angemeldet …");
     try {
       let name;
-      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Konto (" + name + ")"; }
+      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Einstellungen"; $("umName").textContent = name; }
       else { const c = await Cloud.A.signInWithEmailAndPassword(Cloud.auth, mail, pw); name = c.user.displayName || c.user.email; }
       localStorage.setItem("at-auth-mail", mail);
       dl.close(); toast(reg ? "Willkommen, " + name + "! Dein Konto ist erstellt." : "Angemeldet als " + name);
@@ -1586,50 +1614,57 @@ function bindEyes(root) {
 async function acctReauth(pw) {
   const u = Cloud.auth.currentUser, A = Cloud.A;
   if (u.providerData.some(p => p.providerId === "password")) return A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pw));
-  return A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
+  return A.reauthenticateWithPopup(u, gProvider());
 }
-function cloudAccount(tab) {
-  const u = Cloud.auth && Cloud.auth.currentUser; if (!u) return cloudLogin();
-  let dl = $("acctDlg");
-  if (!dl) { dl = document.createElement("dialog"); dl.id = "acctDlg"; dl.className = "authdlg"; document.body.appendChild(dl); dl.addEventListener("mousedown", e => { if (e.target === dl) dl.close(); }); }
-  tab = tab || "profil";
+let konTab = "daten";
+function cloudAccount(tab) { konTab = tab || "daten"; if (view !== "konto") prevView = view; setView("konto"); }
+function renderKonto() {
+  const u = Cloud.auth && Cloud.auth.currentUser;
+  if (!u) { view = "home"; return renderHome(); }
+  const tab = konTab;
   const hasPw = u.providerData.some(p => p.providerId === "password"), viaG = u.providerData.some(p => p.providerId === "google.com");
-  const name = u.displayName || (u.email || "").split("@")[0], ini = (name || "?").trim().charAt(0).toUpperCase();
-  const T = { profil: "Profil", email: "E-Mail", passwort: "Passwort", konto: "Konto" };
-  const pwNeed = hasPw ? acctField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : `<p class="authsub" style="text-align:left;margin:10px 0 0">Zur Sicherheit öffnet sich kurz das Google-Fenster.</p>`;
-  let body = "";
-  if (tab === "profil") body = `${acctField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}<span class="authhint">3–32 Zeichen: Buchstaben, Zahlen, - und _</span>
-    <button type="submit" class="btn primary authgo">Speichern</button>`;
-  else if (tab === "email") body = hasPw ? `<p class="authsub" style="text-align:left;margin:0 0 4px">Aktuell: <b style="color:var(--strong)">${esc(u.email || "")}</b></p>
-    ${acctField("acMail", "Neue E-Mail-Adresse", "mail", "email", "email", 'spellcheck="false"')}${pwNeed}
-    <span class="authhint">Du bekommst einen Bestätigungslink an die neue Adresse. Erst nach dem Klick darauf wird sie geändert.</span>
-    <button type="submit" class="btn primary authgo">Bestätigungslink schicken</button>`
-    : `<p class="authsub" style="text-align:left">Du bist mit Google angemeldet (<b style="color:var(--strong)">${esc(u.email || "")}</b>). Deine E-Mail-Adresse änderst du in deinem Google-Konto.</p>`;
-  else if (tab === "passwort") body = hasPw ? `${pwNeed}${acctField("acPw", "Neues Passwort", "lock", "password", "new-password")}
-    <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
-    ${acctField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
-    <button type="submit" class="btn primary authgo">Passwort ändern</button>`
-    : `<p class="authsub" style="text-align:left">Du bist mit Google angemeldet und hast kein eigenes Passwort. Dein Passwort verwaltest du in deinem Google-Konto.</p>`;
-  else body = `<button type="button" class="btn authgo acout" id="acOut">Abmelden</button>
-    <div class="acdanger"><b>Konto löschen</b><span>Löscht dein Konto und deine gespeicherte Liste in der Cloud. Das kann man nicht rückgängig machen.</span>
-    ${acctField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${hasPw ? acctField("acCur", "Passwort", "lock", "password", "current-password") : ""}
-    <button type="submit" class="btn authgo acdel">Konto endgültig löschen</button></div>`;
-  dl.innerHTML = `<form class="authbox acbox" id="acctForm" novalidate>
-    <button type="button" class="authx" id="acX" aria-label="Schließen">${aui("x")}</button>
-    <div class="achead"><div class="acava">${esc(ini)}</div><div><h2>${esc(name)}</h2><span>${esc(u.email || "")}${viaG ? " · Google" : ""}</span></div></div>
-    <div class="actabs" role="tablist">${Object.entries(T).map(([k, v]) => `<button type="button" role="tab" data-ac="${k}" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}">${v}</button>`).join("")}</div>
-    ${body}
-    <div class="autherr" id="acErr" role="alert"></div>
-  </form>`;
+  const name = u.displayName || (u.email || "").split("@")[0];
+  const NAV = [["daten", "Kontodaten"], ["passwort", "Passwort ändern"], ["schliessen", "Konto schließen"]];
+  const curPw = hasPw ? acctField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : "";
+  let title = "", body = "";
+  if (tab === "daten") {
+    title = "Kontodaten";
+    body = `${acctField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}
+      <span class="authhint">3–32 Zeichen: Buchstaben, Zahlen, - und _</span>
+      ${acctField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"${hasPw ? "" : " disabled"}`)}
+      <span class="authhint">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Deine E-Mail änderst du in deinem Google-Konto."}</span>
+      ${hasPw ? `<div id="acCurWrap" hidden>${curPw}<span class="authhint">Zum Ändern der E-Mail brauchen wir dein Passwort.</span></div>` : ""}
+      <div class="konfoot">${hasPw ? `<button type="button" class="btn konsec" id="acToPw">Passwort ändern</button>` : "<span></span>"}<button type="submit" class="btn primary">Änderungen speichern</button></div>`;
+  } else if (tab === "passwort") {
+    title = "Passwort ändern";
+    body = hasPw ? `${curPw}${acctField("acPw", "Neues Passwort", "lock", "password", "new-password")}
+      <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
+      ${acctField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
+      <div class="konfoot"><span></span><button type="submit" class="btn primary">Passwort ändern</button></div>`
+      : `<p class="konp">Du bist mit Google angemeldet und hast kein eigenes Passwort. Dein Passwort verwaltest du in deinem Google-Konto.</p>`;
+  } else {
+    title = "Konto schließen";
+    body = `<p class="konp">Löscht dein Konto und deine gespeicherte Anime-Liste in der Cloud. Das kann man nicht rückgängig machen.</p>
+      ${acctField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${curPw}
+      ${hasPw ? "" : `<p class="konp" style="margin-top:8px">Zur Sicherheit öffnet sich kurz das Google-Fenster.</p>`}
+      <div class="konfoot"><span></span><button type="submit" class="btn acdel">Konto endgültig löschen</button></div>`;
+  }
+  $("main").innerHTML = `<div class="wrap konto">
+    <div class="konhead"><div class="acava">${esc((name || "?").charAt(0).toUpperCase())}</div><div><h1>Einstellungen</h1><span>${esc(name)} · ${esc(u.email || "")}${viaG ? " · Google" : ""}</span></div></div>
+    <div class="kongrid">
+      <nav class="konnav">${NAV.map(([k, v]) => `<button data-kt="${k}" class="${k === tab ? "on" : ""}">${v}</button>`).join("")}<button id="konOut" class="konout">Abmelden</button></nav>
+      <form class="koncard authbox" id="acctForm" novalidate><div class="konch">${title}</div><div class="koncb">${body}<div class="autherr" id="acErr" role="alert"></div></div></form>
+    </div></div>`;
   const box = $("acctForm");
-  const msg = (t, ok) => { const e = $("acErr"); e.className = "autherr" + (t ? " on" : "") + (ok ? " okmsg" : ""); e.innerHTML = t ? aui(ok ? "ok" : "alert") + `<span>${esc(t)}</span>` : ""; if (t && !ok) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); } };
+  const msg = (t, ok) => { const e = $("acErr"); e.className = "autherr" + (t ? " on" : "") + (ok ? " okmsg" : ""); e.innerHTML = t ? aui(ok ? "ok" : "alert") + `<span>${esc(t)}</span>` : ""; };
   const go = box.querySelector("button[type=submit]"), goT = go ? go.textContent : "";
   const busy = on => { if (!go) return; go.disabled = on; go.innerHTML = on ? `<span class="authspin"></span>Einen Moment …` : esc(goT); };
   const fail = e => msg(e.code === "auth/requires-recent-login" ? "Bitte melde dich kurz neu an und versuch es dann nochmal." : AUTH_ERR[e.code] || "Fehler: " + (e.code || e.message));
-  $("acX").onclick = () => dl.close();
-  box.querySelectorAll("[data-ac]").forEach(b => b.onclick = () => cloudAccount(b.dataset.ac));
+  $("main").querySelectorAll("[data-kt]").forEach(b => b.onclick = () => { konTab = b.dataset.kt; renderKonto(); });
+  $("konOut").onclick = () => { cloudLogout(); view = "home"; toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
+  if ($("acToPw")) $("acToPw").onclick = () => { konTab = "passwort"; renderKonto(); };
+  if ($("acMail") && $("acCurWrap")) $("acMail").addEventListener("input", () => { $("acCurWrap").hidden = $("acMail").value.trim().toLowerCase() === (u.email || "").toLowerCase(); });
   bindEyes(box);
-  if ($("acOut")) $("acOut").onclick = () => { dl.close(); cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   if ($("acPw")) {
     const COL = ["", "var(--bad)", "var(--warn)", "#9bd25a", "var(--ok)"], TXT = ["Mindestens 8 Zeichen", "Zu schwach", "Okay", "Gut", "Sehr stark"];
     const h = (id, t, c) => { $(id).textContent = t; $(id).className = "authhint" + (c ? " " + c : ""); };
@@ -1640,19 +1675,17 @@ function cloudAccount(tab) {
   box.onsubmit = async ev => {
     ev.preventDefault(); msg("");
     try {
-      if (tab === "profil") {
-        const n = $("acName").value.trim();
+      if (tab === "daten") {
+        const n = $("acName").value.trim(), m = $("acMail").value.trim(), done = [];
         if (!/^[A-Za-z0-9_-]{3,32}$/.test(n)) return msg("Benutzername: 3–32 Zeichen, nur Buchstaben, Zahlen, - und _.");
-        busy(true); await Cloud.A.updateProfile(u, { displayName: n });
-        $("btnCloudT").textContent = "Konto (" + n + ")"; renderNav(); cloudAccount("profil"); toast("Benutzername geändert"); return;
-      }
-      if (tab === "email") {
-        const m = $("acMail").value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return msg("Die neue E-Mail-Adresse ist ungültig.");
-        if (m.toLowerCase() === (u.email || "").toLowerCase()) return msg("Das ist schon deine E-Mail-Adresse.");
-        if (hasPw && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein.");
-        busy(true); await acctReauth($("acCur") && $("acCur").value); await Cloud.A.verifyBeforeUpdateEmail(u, m);
-        busy(false); msg("Link verschickt an " + m + ". Klick darauf, dann ist die neue Adresse aktiv.", true); return;
+        const mailNew = hasPw && m.toLowerCase() !== (u.email || "").toLowerCase();
+        if (mailNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return msg("Die neue E-Mail-Adresse ist ungültig.");
+        if (mailNew && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein, um die E-Mail zu ändern.");
+        if (n === (u.displayName || "") && !mailNew) return msg("Du hast nichts geändert.");
+        busy(true);
+        if (n !== (u.displayName || "")) { await Cloud.A.updateProfile(u, { displayName: n }); $("btnCloudT").textContent = "Einstellungen"; done.push("Benutzername geändert"); }
+        if (mailNew) { await acctReauth($("acCur").value); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt"); }
+        renderKonto(); renderNav(); msg(done.join(". ") + ".", true); return;
       }
       if (tab === "passwort") {
         const a = $("acPw").value;
@@ -1662,21 +1695,33 @@ function cloudAccount(tab) {
         busy(true); await acctReauth($("acCur").value); await Cloud.A.updatePassword(u, a);
         busy(false); ["acCur", "acPw", "acPw2"].forEach(i => $(i).value = ""); msg("Passwort geändert.", true); return;
       }
-      if (tab === "konto") {
+      if (tab === "schliessen") {
         if ($("acDel").value.trim().toUpperCase() !== "LÖSCHEN") return msg("Tipp zum Bestätigen LÖSCHEN ein.");
         if (hasPw && !$("acCur").value) return msg("Gib dein Passwort ein.");
         busy(true); await acctReauth($("acCur") && $("acCur").value);
         const F = Cloud.fs, uid = u.uid;
         for (const d of (await F.getDocs(F.collection(Cloud.db, "users", uid, "notes"))).docs) await F.deleteDoc(d.ref);
         try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", "einstellungen")); } catch (e) {}
-        await Cloud.A.deleteUser(u);
-        dl.close(); toast("Dein Konto wurde gelöscht."); return;
+        await Cloud.A.deleteUser(u); cloudClearLocal();
+        view = "home"; render(); toast("Dein Konto wurde gelöscht."); return;
       }
     } catch (e) { busy(false); if (!/popup-closed|cancelled/.test(e.code || "")) fail(e); }
   };
-  if (!dl.open) dl.showModal();
 }
-function cloudLogout() { Cloud.A && Cloud.A.signOut(Cloud.auth); }
+// Google soll immer fragen, welches Konto (sonst wird automatisch das zuletzt benutzte genommen)
+function gProvider() { const p = new Cloud.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" }); return p; }
+// Beim Abmelden: noch nicht hochgeladene Änderungen sofort speichern, dann die Liste aus diesem Browser entfernen (sie liegt im Konto)
+async function cloudLogout() {
+  if (!Cloud.A) return;
+  const F = Cloud.fs, uid = Cloud.uid, local = localData();
+  try { await Promise.all(Object.keys(Cloud.t).map(n => { clearTimeout(Cloud.t[n]); delete Cloud.t[n]; return n in local ? F.setDoc(F.doc(Cloud.db, "users", uid, "notes", cloudId(n)), { name: n, text: local[n], u: Date.now() }) : null; })); } catch (e) { console.warn(e); }
+  await Cloud.A.signOut(Cloud.auth);
+  cloudClearLocal();
+}
+function cloudClearLocal() {
+  localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-cloud-uid");
+  loadAll();
+}
 const cloudId = n => encodeURIComponent(n).replace(/\./g, "%2E");
 function cloudErr(e) { console.warn(e); if (!Cloud.errShown) { Cloud.errShown = true; toast("Speichern im Konto fehlgeschlagen (" + (e.code || e.message) + "). Im Browser ist alles gespeichert."); } }
 function cloudPush(name, text) {
@@ -1943,6 +1988,7 @@ function bannerImg(u, slug, cover, title) {
    AniList ist erreichbar (anders als aniworld), die Bilder laden direkt von anilist.co. */
 // Web-Version (Wunsch Luftstern 2026-12-15): auf einer echten Website (nicht localhost) speichert jeder im eigenen Browser, ohne Obsidian
 const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+if (IS_WEB) document.documentElement.classList.add("isweb");   // Freunde-Version: keine Lade-Anzeige unten links
 let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}"); } catch (e) {}
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
 function alBanner(slug, title) { const v = ALB[alKey(slug, title)]; return (v && v.v5 && v.u) || ""; }
@@ -2358,6 +2404,7 @@ function render() {
   if (view === "preview") return renderPreview();
   if (view === "katalog") return renderKatalog();
   if (view === "kalender") return renderKalender();
+  if (view === "konto") return renderKonto();
   renderHome();
 }
 function setView(v) { closeSPanel(); if (v !== "detail") localStorage.setItem("at-view", v); view = v; render(); window.scrollTo(0, 0); }
