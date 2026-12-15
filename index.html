@@ -3394,29 +3394,50 @@ function renderPreview() {
   const art = ban ? `background-image:url('${esc(ban)}')` : cov ? `background-image:url('${esc(cov)}')` : `background:linear-gradient(120deg,hsl(${hue(P.title)},55%,25%),hsl(${(hue(P.title) + 60) % 360},55%,12%))`;
   if (previewSeason == null && st.length) previewSeason = (tv[0] || st[0]).staffel;
   const cur = st.find(s => s.staffel === previewSeason);
+  const fa = { awSlug: P.slug, title: P.title }, info = alInfo(fa), at = (() => { try { return airingText(fa); } catch (e) { return ""; } })();
+  const ST = { RELEASING: "Läuft gerade", FINISHED: "Abgeschlossen", NOT_YET_RELEASED: "Noch nicht gestartet", CANCELLED: "Abgesetzt", HIATUS: "Pausiert" };
+  // Vorschau im selben Stil wie die Anime-Seite (Wunsch Luftstern)
   $("main").innerHTML = `
-    <div class="banner"><div class="art ${ban ? "" : "coverart"}" style="${art}"></div><div class="shade"></div><div class="bsrc">${ban ? (alBanner(P.slug, P.title) ? "Banner: AniList" : ban === (ALB[alKey(P.slug, P.title)] || {}).kb ? "Banner: Kitsu" : "Banner: aniworld") : cov ? "Banner: Cover" : "Banner: keins"}</div></div>
-    <div class="dheader"><div class="wrap dhead-grid">
-      <div class="dcover-col">
-        <div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer">` : phHTML(P.title)}</div>
-        <div class="dbtns"><button class="btn primary full" id="pvAdd">＋ Zu meiner Liste</button><a class="btn full awopen" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a></div>
-      </div>
-      <div class="dtext">
-        <button id="pvBack" class="dback">← Zurück</button>
-        <h1>${esc(P.title)} <span class="pvtag">Vorschau</span></h1>
-        <div class="desc">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen. Öffne ihn auf aniworld und drück dort den Knopf „→ Anime Tracker“ (am besten mit „Nur laden“), dann siehst du hier Beschreibung, Staffeln und Folgen.</span>`}</div>
-        ${d && d.genres && d.genres.length ? `<div class="gchips" style="margin-top:12px">${d.genres.map(g => `<i style="--c:hsl(${hue(g)},65%,62%)">${esc(g)}</i>`).join("")}</div>` : ""}
-      </div>
-    </div></div>
-    <div class="wrap dbody">
-      <aside class="dside">
-        <div class="panel data">
-          <div><b>Staffeln</b><span>${d ? tv.length : "?"}</span></div>
-          <div><b>Folgen</b><span>${d ? eps : "?"}</span></div>
-          <div><b>Filme</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
+    <div class="awh">
+      <div class="awh-bg art ${ban ? "" : "coverart"}" style="${art}"></div><div class="awh-shade"></div>
+      <div class="wrap awh-in">
+        <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer">` : phHTML(P.title)}</div></div>
+        <div class="awh-text">
+          <button id="pvBack" class="dback">← Zurück</button>
+          <h1>${esc(P.title)}</h1>
+          ${(() => { const parts = [];
+            if (info && info.sc) parts.push(`<span>${ic("star", 14)} <b>${info.sc} %</b> auf AniList</span>`);
+            if (info && (info.stu || []).length) parts.push(`<span>Studio <b>${esc(info.stu.join(", "))}</b></span>`);
+            if (info && info.yr) parts.push(`<span>Jahr <b>${info.yr}</b></span>`);
+            if (info && info.du) parts.push(`<span><b>${info.du} min</b> pro Folge</span>`);
+            if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
+            return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
+          ${d && d.genres && d.genres.length ? `<div class="awh-genres">${d.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
+          <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>`}</div>
+          <div class="awh-actions" style="margin-top:16px">
+            <button class="btn primary" id="pvAdd">＋ Zu meiner Liste</button>
+            <a class="btn awopen" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a>
+          </div>
         </div>
-      </aside>
-      <section>${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
+      </div>
+      <div class="bsrc">${ban ? (alBanner(P.slug, P.title) ? "Banner: AniList" : ban === (ALB[alKey(P.slug, P.title)] || {}).kb ? "Banner: Kitsu" : "Banner: aniworld") : cov ? "Banner: Cover" : "Banner: keins"}</div>
+    </div>
+    <div class="wrap awbody">
+      <aside class="awside"><div class="awcards">
+        <div class="panel data awinfo">
+          <b class="awct">${ic("list")} Infos</b>
+          <div class="awinfo-grid">
+            <div><b>Staffeln</b><span>${d ? tv.length : "?"}</span></div>
+            <div><b>Folgen</b><span>${d ? eps : "?"}</span></div>
+            <div><b>Filme</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
+            ${info && info.st ? `<div><b>Ausstrahlung</b><span>${esc(ST[info.st] || info.st)}</span></div>` : ""}
+            ${info && info.du ? `<div><b>Folgenlänge</b><span>${info.du} Min.</span></div>` : ""}
+            ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
+            ${info && info.sc ? `<div><b>AniList-Wertung</b><span>${info.sc} %</span></div>` : ""}
+          </div>
+        </div>
+      </div></aside>
+      <section id="dEps">${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
           ${films ? `<button class="awn wide ${previewSeason === 0 ? "on" : ""}" data-pvs="0">Filme</button>` : ""}
           ${tv.map(s => `<button class="awn ${previewSeason === s.staffel ? "on" : ""}" data-pvs="${s.staffel}">${s.staffel}</button>`).join("")}</div></div></div>
         <div class="panel nopad awtable">${cur ? cur.folgen.map((f, i) => `<div class="eprow" data-pve="${i}" title="Abhaken – legt den Anime in deiner Liste an (Shift: alle bis hier)"><span class="no">${cur.staffel === 0 ? "Film " + (i + 1) : "Folge " + (f.n || i + 1)}</span><span class="et">${esc(cleanTitle(f.de || f.en) || "–")}${f.de && f.en ? `<small>${esc(cleanTitle(f.en))}</small>` : ""}</span><span class="check" title="Gesehen">✓</span></div>`).join("") : ""}</div>`
