@@ -32,6 +32,19 @@ button { cursor: pointer; }
 .field:focus { border-color: var(--accent); }
 .sdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; }
 .empty { text-align: center; color: var(--muted); padding: 70px 20px; background: var(--panel); border-radius: var(--radius); }
+.intro { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 20px 22px; margin: 24px 0; }
+.introhead { display: flex; justify-content: space-between; align-items: center; }
+.introhead h3 { margin: 0; color: var(--strong); font-size: 19px; }
+.introx { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px; border-radius: 4px; }
+.introx:hover { color: var(--strong); background: var(--panel2); }
+.introsub { color: var(--muted); margin: 6px 0 16px; font-size: 14px; }
+.introsteps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.introstep { display: grid; grid-template-columns: 28px 1fr; gap: 12px; background: var(--panel2); border-radius: 6px; padding: 14px; }
+.introstep .in { width: 28px; height: 28px; border-radius: 4px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.introstep.done .in { background: var(--ok, #3fb950); }
+.introstep b { color: var(--strong); font-size: 14px; }
+.introstep p { color: var(--muted); font-size: 13px; margin: 4px 0 10px; line-height: 1.45; }
+.btn.sm { padding: 6px 12px; font-size: 13px; }
 .empty h2 { color: var(--strong); margin-top: 0; }
 .empty .big { font-size: 46px; }
 .panel { background: var(--panel); border-radius: var(--radius); padding: 16px 18px; }
@@ -119,7 +132,9 @@ main { padding-bottom: 80px; }
 .imgopt { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; } .imgopt b { color: var(--strong); } .imgopt label { display: flex; gap: 8px; align-items: center; cursor: pointer; } .imgopt small { color: var(--muted); }
 .btn.iconbtn.on { background: #e8a33d; color: #0b1622; }
 #nachBar { position: fixed; top: 66px; left: 50%; transform: translateX(-50%); z-index: 70; background: #e8a33d; color: #0b1622; border-radius: 999px; padding: 7px 8px 7px 16px; font-size: 13px; font-weight: 600; display: flex; gap: 10px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
-#nachBar[hidden] { display: none; }
+#nachBar[hidden], #verBar[hidden] { display: none; }
+#verBar { position: sticky; top: 0; z-index: 69; background: #e8a33d; color: #0b1622; padding: 8px 16px; font-size: 13.5px; font-weight: 600; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+#verBar button { background: rgba(11,22,34,.85); color: #fff; border: 0; border-radius: 4px; padding: 5px 12px; font-weight: 700; cursor: pointer; font-size: 12.5px; }
 #nachBar button { background: rgba(11,22,34,.85); color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; font-size: 12px; }
 .nachfix { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #1c2c3f; }
 .nachfix span { flex: 1; }
@@ -444,7 +459,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .eprow2 { display: grid; grid-template-columns: 52px 1fr auto auto auto; gap: 12px; align-items: center; padding: 7px 16px; border-bottom: 1px solid rgba(255,255,255,.05); cursor: pointer; min-height: 31px; }
 .eprow2:hover { background: rgba(255,255,255,.04); }
 .eprow2:hover .tt { color: var(--accent); }
-.eprow2 .tm { color: var(--accent); font-weight: 700; font-size: 13px; }
+.eprow2 .tm { color: var(--accent); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .eprow2 .tt { color: var(--strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .eprow2.mine .tt::before { content: "●"; color: var(--accent); font-size: 9px; margin-right: 7px; vertical-align: 2px; }
 .eprow2 .se { color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -685,7 +700,22 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umi[hidden] { display: none; }
 .eprow.flash { background: rgba(61,180,242,.16) !important; transition: background .3s; }
 .umenu-wrap[hidden], .hauth[hidden] { display: none; }
-.hright { justify-self: end; display: flex; align-items: center; }
+.hright { justify-self: end; display: flex; align-items: center; gap: 8px; }
+/* Glocke: neue Folgen von Animes aus deiner Liste (wie die Benachrichtigungen bei aniworld) */
+.bellwrap { position: relative; }
+.bellnum { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/18px inherit; font-style: normal; text-align: center; border: 2px solid var(--header); box-sizing: content-box; }
+.bellmenu { width: 340px; padding: 0; }
+.bellmenu .bmh { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.bellmenu .bmh b { color: var(--strong); font-size: 15px; }
+.bellmenu .bml { max-height: 420px; overflow-y: auto; }
+.bellmenu .bmi { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: center; padding: 9px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.04); }
+.bellmenu .bmi:hover { background: var(--panel2); }
+.bellmenu .bmi .mcover { width: 38px; height: 54px; border-radius: 4px; overflow: hidden; background: var(--panel2); }
+.bellmenu .bmi .mcover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bellmenu .bmi .bt { color: var(--strong); font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bellmenu .bmi .bs { color: var(--muted); font-size: 12px; margin-top: 3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bellmenu .bmi.new .bt::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 7px; vertical-align: 2px; }
+.bellmenu .bme { padding: 26px 18px; color: var(--muted); text-align: center; font-size: 14px; }
 .hauth { display: flex; align-items: center; gap: 6px; }
 .hauth button { height: 38px; padding: 0 18px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; cursor: pointer; transition: background .15s; }
 .hlogin { background: none; color: var(--strong); }
@@ -745,7 +775,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .awdays button.on { background: #5b6ff0; color: #fff; }
 .awdays .awarrow { flex: none; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 1; background: #1a2638; color: #fff; }
 .awdays .awarrow:disabled { opacity: .35; cursor: default; }
-.awp .eprow2 { padding: 9px 18px; min-height: 40px; grid-template-columns: 46px 1fr auto auto auto; border-bottom-color: rgba(255,255,255,.06); }
+.awp .eprow2 { padding: 9px 18px; min-height: 40px; grid-template-columns: 60px 1fr auto auto auto; border-bottom-color: rgba(255,255,255,.06); }
 .awp .eprow2 .tm { color: #4fa3e8; font-size: 14.5px; font-weight: 600; }
 .awp .eprow2 .tt { font-size: 15.5px; font-weight: 600; color: #fff; }
 .awp .eprow2 .se { font-size: 13px; color: #a9b4c2; font-weight: 500; }
@@ -768,9 +798,9 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .awswitch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #c7d0db; transition: .15s; }
 .awswitch input:checked + i { background: #5b6ff0; border-color: #5b6ff0; }
 .awswitch input:checked + i::after { left: 16px; background: #fff; }
-.calhero { margin-top: 26px; border-radius: 18px; padding: 24px 26px; background: linear-gradient(100deg, #5b6ff0 0%, #3a4fb4 45%, #2a3b5a 100%); }
+.calhero { margin-top: 26px; border-radius: 6px; padding: 22px 24px; background: var(--panel); border: 1px solid var(--line); }
 .calhero h1 { margin: 0 0 6px; font-size: 28px; color: #fff; }
-.calhero p { margin: 0; color: #e3e8ff; font-size: 15px; }
+.calhero p { margin: 0; color: var(--muted); font-size: 15px; }
 .calbar { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 12px; }
 .calbar h2 { margin: 0; font-size: 22px; color: #7d8cff; }
 .calq { width: 100%; box-sizing: border-box; font-size: 15px; padding: 11px 14px; }
@@ -1054,6 +1084,72 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umi.umout { color: var(--muted); }
 @media (max-width: 800px) { .kongrid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .authbox { padding: 22px 18px 18px; border-radius: 16px; } }
+
+/* =================== Handy (Wunsch Luftstern: ganze Website fürs Handy) =================== */
+@media (max-width: 760px) {
+  .wrap { padding: 0 14px; }
+  .topnav .wrap { display: flex; justify-content: space-between; height: 56px; gap: 8px; }
+  .navside { display: none; }
+  /* Navigation als Leiste unten, wie in Apps */
+  #navlinks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 140; display: flex; gap: 0; background: var(--header); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.35); }
+  #navlinks button { flex: 1; padding: 10px 2px; font-size: 12px; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #navlinks button.on { background: none; color: #fff; box-shadow: inset 0 2px 0 var(--accent); border-radius: 0; }
+  body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+  .toast, #toast { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  .hauth button { height: 34px; padding: 0 12px; font-size: 14px; }
+  .uavatar { width: 36px; height: 36px; }
+  .umenu { position: fixed; left: 10px; right: 10px; top: 60px; width: auto; max-height: calc(100vh - 140px); overflow-y: auto; }
+  .bellmenu .bml { max-height: calc(100vh - 220px); }
+  .spanel { position: fixed; top: 60px; left: 8px; right: 8px; width: auto; transform: none; border-radius: 10px; padding: 12px; }
+  .spanel .search input { font-size: 16px; padding: 11px 0; }
+  .spanel .schips { overflow-x: auto; flex-wrap: nowrap; }
+  .spanel .schips button { flex: none; }
+  /* Startseite */
+  .hero { height: 360px; border-radius: 6px; margin-top: 12px; }
+  .hinfo, .awstart > .hero .hinfo { left: 16px; right: 16px; bottom: 60px; max-width: none; }
+  .hinfo h1, .awstart > .hero .hinfo h1 { font-size: 28px; }
+  .awstart > .hero { height: 420px; }
+  .awstart > .hero .hslide .shade { background: linear-gradient(0deg, var(--bg) 0%, rgba(12,21,32,.85) 45%, rgba(12,21,32,.2) 100%); }
+  .hctrl, .awstart > .hero .hctrl { left: 16px; right: 16px; bottom: 16px; justify-content: flex-end; }
+  .hdots { margin-right: auto; }
+  .hdots i { width: 10px; } .hdots i.on { width: 26px; }
+  .ahead { flex-wrap: wrap; gap: 6px 12px; margin: 28px 0 12px; }
+  .ahead .hint { order: 3; flex-basis: 100%; }
+  .hslide .shade { background: linear-gradient(0deg, rgba(12,21,32,.97) 0%, rgba(12,21,32,.75) 45%, rgba(12,21,32,.15) 100%); }
+  .eppanel-head { flex-wrap: wrap; gap: 10px; padding: 12px; }
+  .epctl { width: 100%; justify-content: space-between; }
+  .epctl .clock { display: none; }
+  .epcols { grid-template-columns: 1fr; }
+  .epcols > div + div { border-left: 0; }
+  .awp .eprow2, .eprow2 { grid-template-columns: 50px 1fr auto; gap: 8px; padding: 9px 12px; }
+  .eprow2 .lchips, .eprow2 .eptags { display: none; }
+  .epday { padding: 10px 12px; flex-wrap: wrap; gap: 4px; }
+  .epmore { flex-wrap: wrap; gap: 8px; }
+  .intro { padding: 16px; margin: 14px 0; }
+  /* Listen */
+  .listpage { grid-template-columns: 1fr; gap: 14px; padding-top: 14px; }
+  .lfilters { position: static; display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding-bottom: 4px; }
+  .lfilters > * { flex: none; }
+  .lfilters h5 { display: none; }
+  .lfilters .field { width: 200px; }
+  .lfilters .lf { width: auto; gap: 8px; border-radius: 999px; background: var(--panel); padding: 7px 12px; }
+  /* Kalender */
+  .calhero { padding: 16px; margin-top: 14px; }
+  .calhero h1 { font-size: 22px; }
+  .calgrid { grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+  .calcard .mtitle { font-size: 12px; }
+  .calmeta { font-size: 11px; }
+  /* Anime-Seite */
+  .awh-in { grid-template-columns: 96px 1fr; gap: 14px; padding-top: 40px; padding-bottom: 18px; align-items: start; }
+  .awh-text h1 { font-size: 22px; }
+  /* Dialoge */
+  dialog { max-width: calc(100vw - 16px); }
+  table { display: block; overflow-x: auto; }
+}
+@media (max-width: 420px) {
+  .calgrid { grid-template-columns: repeat(2, 1fr); }
+  .hauth .hlogin { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1075,7 +1171,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
     <div class="schips"><button data-sf="alle" class="on">Alle</button><button data-sf="mine">Meine Liste</button><button data-sf="kat">Katalog</button><button data-sf="genre">Genres &amp; Listen</button></div>
     <div id="sPop" class="spop" hidden></div>
   </div>
-  <div class="hright"><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
+  <div class="hright"><div class="bellwrap" id="bellWrap" hidden><button class="uavatar bellbtn" id="bellBtn" title="Neue Folgen" aria-label="Neue Folgen" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bellnum" id="bellNum" hidden></i></button><div class="umenu bellmenu" id="bellMenu" hidden></div></div><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
   <div class="umenu-wrap" id="uWrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
   <div class="umenu" id="uMenu" hidden>
     <div class="umhead"><div id="umAcc" hidden><span class="umacc">Dein Konto</span><span class="umname" id="umName"></span></div><b id="umTitle">Anime Tracker</b><div class="storage" id="storage"></div></div>
@@ -1123,6 +1219,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="awClose">Schließen</button></div>
 </dialog>
 
+<div id="verBar" hidden><span id="verTxt"></span><button id="verOk2">Ich habe bestätigt</button><button id="verSend2">Nochmal schicken</button></div>
 <div id="nachBar" hidden><span id="nachTxt"></span><button id="nachEdit">Ändern</button><button id="nachEnd">Beenden</button></div>
 <dialog id="nachDialog" style="width:min(470px,94vw)">
   <div class="dlg-head"><h3><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg> Folgen nachtragen</h3></div>
@@ -1469,6 +1566,8 @@ async function cloudInit() {
   // Bis Firebase antwortet: wer zuletzt angemeldet war, sieht gleich das Profil-Symbol (kein kurzes „Anmelden“ beim Neuladen)
   { const was = !!localStorage.getItem("at-cloud-uid"); $("uWrap").hidden = !was; $("hAuth").hidden = was; }
   $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
+  $("verOk2").onclick = () => verifyCheck(); $("verSend2").onclick = verifySend;
+  window.addEventListener("focus", () => { if (needVerify()) verifyCheck(true); });   // nach dem Klick auf den Link im anderen Tab
   $("btnLogout").onclick = () => { $("uMenu").hidden = true; cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
   try {
@@ -1479,6 +1578,7 @@ async function cloudInit() {
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
       $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } }
+      verifyBar(); if (u && needVerify()) verifyCheck(true);
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
@@ -1487,13 +1587,44 @@ async function cloudInit() {
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
 }
 // Website: Abhaken, Status, Listen und Scannen nur mit Konto (Wunsch Luftstern). true = blockiert.
+const needVerify = () => { const u = Cloud.user; return !!(u && !u.emailVerified && u.providerData.some(p => p.providerId === "password")); };
 function needLogin(why) {
+  if (Cloud.uid && needVerify()) { verifyDialog(); return true; }   // Wunsch Luftstern: erst E-Mail bestätigen
   if (!IS_WEB || !FB_CONFIG || Cloud.off || Cloud.uid) return false;
   if (!Cloud.known) { toast("Einen Moment, deine Anmeldung wird noch geprüft …"); return true; }
   cloudLogin("login", why || "Melde dich an, um Folgen abzuhaken und Listen anzulegen.");
   return true;
 }
 let needLoginBusy = false, bgSave = false;
+function verifyBar() {
+  const b = $("verBar"); if (!b) return; b.hidden = !needVerify();
+  if (!b.hidden) $("verTxt").textContent = "Bestätige deine E-Mail-Adresse (" + (Cloud.user.email || "") + "), um abhaken zu können.";
+}
+async function verifyCheck(quiet) {
+  const u = Cloud.auth && Cloud.auth.currentUser; if (!u) return false;
+  try { await u.reload(); } catch (e) {}
+  Cloud.user = Cloud.auth.currentUser; verifyBar();
+  if (!needVerify()) { if (!quiet) toast("E-Mail bestätigt. Du kannst jetzt abhaken."); const d = $("verDlg"); if (d && d.open) d.close(); return true; }
+  if (!quiet) toast("Noch nicht bestätigt. Klick zuerst auf den Link in der E-Mail.");
+  return false;
+}
+async function verifySend() {
+  try { await Cloud.A.sendEmailVerification(Cloud.auth.currentUser); toast("Bestätigungs-E-Mail verschickt (auch im Spam-Ordner schauen)."); }
+  catch (e) { toast(AUTH_ERR[e.code] || "Fehler: " + (e.code || e.message)); }
+}
+function verifyDialog() {
+  let dl = $("verDlg");
+  if (!dl) { dl = document.createElement("dialog"); dl.id = "verDlg"; dl.className = "authdlg"; document.body.appendChild(dl); dl.addEventListener("mousedown", e => { if (e.target === dl) dl.close(); }); }
+  dl.innerHTML = `<div class="authbox">
+    <button type="button" class="authx" id="verX" aria-label="Schließen">${aui("x")}</button>
+    <h2>E-Mail bestätigen</h2>
+    <p class="authsub">Wir haben dir einen Link an <b style="color:var(--strong)">${esc(Cloud.user.email || "")}</b> geschickt. Klick darauf, dann kannst du Folgen abhaken und Listen anlegen.</p>
+    <button type="button" class="btn primary authgo" id="verOk">Ich habe bestätigt</button>
+    <p class="authsw">Keine E-Mail bekommen? <button type="button" class="link" id="verAgain">Nochmal schicken</button></p>
+  </div>`;
+  $("verX").onclick = () => dl.close(); $("verOk").onclick = () => verifyCheck(); $("verAgain").onclick = verifySend;
+  if (!dl.open) dl.showModal();
+}
 async function loginRevert(why) { // Änderung im Speicher rückgängig machen (noch nichts gespeichert) und Anmelden zeigen
   needLogin(why);
   if (needLoginBusy) return; needLoginBusy = true;
@@ -1625,10 +1756,10 @@ function cloudLogin(mode, why) {
     busy(true, reg ? "Konto wird erstellt …" : "Wird angemeldet …");
     try {
       let name;
-      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Einstellungen"; $("umName").textContent = name; }
+      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Einstellungen"; $("umName").textContent = name; try { await Cloud.A.sendEmailVerification(c.user); } catch (e) {} Cloud.user = c.user; verifyBar(); }
       else { const c = await Cloud.A.signInWithEmailAndPassword(Cloud.auth, mail, pw); name = c.user.displayName || c.user.email; }
       localStorage.setItem("at-auth-mail", mail);
-      dl.close(); toast(reg ? "Willkommen, " + name + "! Dein Konto ist erstellt." : "Angemeldet als " + name);
+      dl.close(); if (reg) verifyDialog(); else toast("Angemeldet als " + name);
     } catch (e) { err(AUTH_ERR[e.code] || "Fehler: " + (e.code || e.message)); busy(false); }
   };
   if (!dl.open) dl.showModal();
@@ -1764,20 +1895,47 @@ function cloudErr(e) { console.warn(e); if (!Cloud.errShown) { Cloud.errShown = 
 // Noch nicht bestätigte Uploads merken (falls offline), damit sie beim nächsten Laden nicht verloren gehen
 const cloudPend = () => { try { return JSON.parse(localStorage.getItem("at-cloud-pend") || "{}"); } catch (e) { return {}; } };
 function cloudPendSet(name, on) { const p = cloudPend(); if (on) p[name] = 1; else delete p[name]; localStorage.setItem("at-cloud-pend", JSON.stringify(p)); }
+// Stand, den dieses Gerät zuletzt vom Konto kannte (Zeitstempel pro Anime) – zum Erkennen, ob ein anderes Gerät inzwischen etwas geändert hat
+const cloudBase = () => { try { return JSON.parse(localStorage.getItem("at-cloud-base") || "{}"); } catch (e) { return {}; } };
+function cloudBaseSet(name, u) { const b = cloudBase(); if (u) b[name] = u; else delete b[name]; localStorage.setItem("at-cloud-base", JSON.stringify(b)); }
+// Zwei Geräte: abgehakte Folgen aus dem Konto übernehmen, alles andere (Status, Listen, Notizen) bleibt wie auf diesem Gerät
+const epKey = l => l.replace(/^\s*- \[[ xX]\] /, "").replace(/\s*✅ \d{4}-\d{2}-\d{2}\s*$/, "").trim();
+function mergeNote(local, remote) {
+  const done = {};
+  for (const l of remote.split("\n")) if (/^\s*- \[[xX]\] /.test(l)) done[epKey(l)] = l;
+  let n = 0;
+  const out = local.split("\n").map(l => { if (/^\s*- \[ \] /.test(l)) { const r = done[epKey(l)]; if (r) { n++; return r; } } return l; }).join("\n");
+  return { text: out, n };
+}
 function cloudPush(name, text) {
   clearTimeout(Cloud.t[name]); cloudPendSet(name, true);
-  Cloud.t[name] = setTimeout(() => { delete Cloud.t[name]; if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name)), { name, text, u: Date.now() }).then(() => cloudPendSet(name, false)).catch(cloudErr); }, 1200);
+  Cloud.t[name] = setTimeout(async () => {
+    delete Cloud.t[name]; if (!Cloud.uid) return;
+    const F = Cloud.fs, ref = F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name));
+    try {
+      const snap = await F.getDoc(ref), r = snap.exists() ? snap.data() : null, base = cloudBase()[name] || 0;
+      if (r && r.text && r.text !== text && (r.u || 0) > base) {
+        const m = mergeNote(text, r.text);
+        if (m.n) { text = m.text; const d = localData(); if (name in d) { d[name] = text; localStorage.setItem(LOCAL_KEY, JSON.stringify(d)); clearTimeout(Cloud.reload); Cloud.reload = setTimeout(loadAll, 300); } }
+      }
+      const u = Date.now();
+      await F.setDoc(ref, { name, text, u });
+      cloudBaseSet(name, u); cloudPendSet(name, false);
+    } catch (e) { cloudErr(e); }
+  }, 1200);
 }
-function cloudDel(name) { clearTimeout(Cloud.t[name]); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
+function cloudDel(name) { clearTimeout(Cloud.t[name]); cloudBaseSet(name, 0); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
 function cloudMeta() {
   clearTimeout(Cloud.t["@meta"]);
   Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", u: Date.now() }).catch(cloudErr); }, 1200);
 }
-async function cloudPull() {
-  if (Cloud.busy) return; Cloud.busy = true;
+async function cloudPull(quiet) {
+  if (Cloud.busy || !Cloud.uid) return; Cloud.busy = true;
   try {
     const F = Cloud.fs, snap = await F.getDocs(F.collection(Cloud.db, "users", Cloud.uid, "notes"));
-    const remote = {}; snap.forEach(d => { const x = d.data(); if (x && x.name) remote[x.name] = x.text; });
+    const remote = {}, base = {}; snap.forEach(d => { const x = d.data(); if (x && x.name) { remote[x.name] = x.text; base[x.name] = x.u || 1; } });
+    // Noch nicht hochgeladene Änderungen dieses Geräts nicht überschreiben (sie werden beim Hochladen zusammengeführt)
+    const pend0 = cloudPend(); for (const n in remote) if ((pend0[n] || Cloud.t[n]) && n in localData()) delete remote[n];
     const local = localData(); let up = 0, down = 0;
     // Was nur hier im Browser liegt (z. B. vor dem Anmelden abgehakt), kommt ins Konto
     // Nur bei der ersten Anmeldung in diesem Browser – sonst käme ein auf einem anderen Gerät gelöschter Anime wieder zurück
@@ -1786,9 +1944,10 @@ async function cloudPull() {
     // Das Konto gewinnt: so ist auf jedem Gerät derselbe Stand
     for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
     if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
+    const b0 = cloudBase(); for (const n in remote) b0[n] = base[n]; localStorage.setItem("at-cloud-base", JSON.stringify(b0));
     try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
-    if (down) await loadAll(); else render();
-    toast("✓ Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
+    if (down) await loadAll(); else if (!quiet) render();
+    if (!quiet) toast("Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
   } catch (e) { cloudErr(e); }
   Cloud.busy = false;
 }
@@ -2436,8 +2595,46 @@ function renderNav() {
 }
 
 /* =================== Ansichten =================== */
+/* =================== Glocke: neue Folgen (Wunsch Luftstern) ===================
+   Erschienene Folgen (aus „Episoden“ der aniworld-Startseite) von Animes in deiner Liste, die du noch nicht gesehen hast.
+   Gelesen-Stand pro Folge in localStorage at-bell-seen. */
+const BELL_ST = ["schaue", "watchlist", "pausiert"];
+function bellItems() {
+  const h = awHome(); if (!h) return [];
+  const mine = new Map(animes.filter(a => a.awSlug && BELL_ST.includes(a.status)).map(a => [a.awSlug, a]));
+  if (!mine.size) return [];
+  const out = [];
+  try { for (const d of fusedDays(h)) for (const x of d.items) {
+    const a = mine.get(x.slug); if (!a || !x.on || x.s == null) continue;
+    if (awEpSeen(a, x.s, x.e)) continue;
+    out.push({ a, x, datum: d.datum, k: x.slug + "|" + x.s + "|" + x.e });
+  } } catch (e) { return []; }
+  return out.sort((p, q) => (q.datum + (q.x.zeit || "")).localeCompare(p.datum + (p.x.zeit || ""))).slice(0, 40);
+}
+const bellSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("at-bell-seen") || "[]")); } catch (e) { return new Set(); } };
+function bellUpdate() {
+  const w = $("bellWrap"); if (!w) return;
+  const has = animes.some(a => BELL_ST.includes(a.status)) && !!awHome();
+  w.hidden = !has || (IS_WEB && !Cloud.uid); if (w.hidden) return;
+  const seen = bellSeen(), n = bellItems().filter(i => !seen.has(i.k)).length;
+  const b = $("bellNum"); b.hidden = !n; b.textContent = n > 9 ? "9+" : n;
+  $("bellBtn").title = n ? n + (n === 1 ? " neue Folge" : " neue Folgen") : "Keine neuen Folgen";
+}
+function bellOpen() {
+  const m = $("bellMenu"), items = bellItems(), seen = bellSeen(), td = today();
+  const when = i => (i.datum === td ? "Heute" : i.datum === leDate("gestern", 1) ? "Gestern" : dayLbl(i.datum).replace(/<\/?b>/g, "")) + (i.x.zeit ? " · " + esc(i.x.zeit) : "");
+  m.innerHTML = `<div class="bmh"><b>Neue Folgen</b>${items.length ? `<span style="color:var(--muted);font-size:12px">${items.length} ungesehen</span>` : ""}</div>
+    ${items.length ? `<div class="bml">${items.map(i => `<div class="bmi ${seen.has(i.k) ? "" : "new"}" data-bopen="${esc(i.a.file)}"><div class="mcover">${coverHTML(i.a)}</div>
+      <div><div class="bt">${esc(i.a.title)}</div><div class="bs">${i.x.s === 0 ? "Film " + i.x.e : "S" + String(i.x.s).padStart(2, "0") + " · E" + String(i.x.e).padStart(2, "0")} · ${when(i)} <span class="lchips">${langChips(i.x.langs, 2)}</span></div></div></div>`).join("")}</div>`
+      : `<div class="bme">Keine neuen Folgen von deinen Animes.<br>Neue Folgen erscheinen hier, sobald die aniworld-Startseite gescannt wurde.</div>`}`;
+  m.querySelectorAll("[data-bopen]").forEach(el => el.onclick = () => { m.hidden = true; openDetail(el.dataset.bopen); });
+  m.hidden = false;
+  const all = [...seen, ...items.map(i => i.k)]; localStorage.setItem("at-bell-seen", JSON.stringify([...new Set(all)].slice(-400)));
+  bellUpdate();
+}
 function render() {
   hidePop();
+  try { bellUpdate(); } catch (e) {}
   try { alSweep(); } catch (e) {}
   renderNav();
   if (!Store.mode) return renderWelcome();
@@ -2943,6 +3140,7 @@ function renderHome() {
   // Die Suchleiste ändert die Startseite nicht (Wunsch Luftstern) – Treffer zeigt nur das Aufklapp-Menü
   $("main").innerHTML = `<div class="wrap awstart">
     ${heroHTML(heroSlides(P))}
+    ${introHTML()}
     ${epPanelHTML(P)}
     ${contHTML(P)}
     ${collHTML()}
@@ -2954,7 +3152,31 @@ function renderHome() {
   </div>`;
   bindCards($("main"));
   bindAwHome($("main"));
+  bindIntro($("main"));
 }
+/* Einstieg für neue Freunde (Wunsch Luftstern): solange die eigene Liste leer ist, drei Schritte zeigen */
+const hasOwn = () => animes.some(a => a.status && a.status !== "keiner");
+function introHTML() {
+  if (hasOwn() || localStorage.getItem("at-intro-off")) return "";
+  const acc = IS_WEB && FB_CONFIG && !Cloud.off, logged = !!Cloud.uid;
+  const step = (n, done, t, p, btn) => `<div class="introstep ${done ? "done" : ""}"><span class="in">${done ? ic("check", 14) : n}</span><div><b>${t}</b><p>${p}</p>${btn || ""}</div></div>`;
+  let k = 1;
+  return `<section class="intro"><div class="introhead"><h3>Willkommen beim Anime Tracker</h3><button class="introx" data-introoff title="Ausblenden" aria-label="Ausblenden">${ic("x", 16)}</button></div>
+    <p class="introsub">Behalte im Blick, welche Folgen du gesehen hast und wann neue erscheinen. So legst du los:</p>
+    <div class="introsteps">
+      ${acc ? step(k++, logged, "Konto erstellen", logged ? "Du bist angemeldet. Deine Liste ist auf jedem Gerät da." : "Damit du abhaken kannst und deine Liste auf jedem Gerät da ist.", logged ? "" : `<button class="btn primary sm" data-introreg>Registrieren</button>`) : ""}
+      ${step(k++, false, "Animes finden", "Such oben mit der Lupe oder stöber im Katalog. Klick auf einen Anime und wähl einen Status.", `<button class="btn sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button>`)}
+      ${step(k++, false, "Folgen abhaken", "Auf der Anime-Seite klickst du die Folgen an, die du gesehen hast. Neue Folgen zeigt dir die Glocke oben.", "")}
+    </div></section>`;
+}
+function bindIntro() {}   // Knöpfe laufen über den Klick-Verteiler unten (gilt für jede Seite)
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-introoff],[data-introreg],[data-introkat],[data-introsearch]"); if (!b) return;
+  if (b.dataset.introoff != null) { localStorage.setItem("at-intro-off", "1"); render(); }
+  else if (b.dataset.introreg != null) cloudLogin("register");
+  else if (b.dataset.introkat != null) setView("katalog");
+  else setTimeout(() => { $("sToggle").click(); window.scrollTo(0, 0); }, 0);
+});
 
 function sortList(list) {
   const byTitle = (x, y) => x.title.localeCompare(y.title, "de");
@@ -3045,11 +3267,13 @@ function renderList() {
       <select class="field" id="sortSel">${[["title", "Titel"], ["score", "Score"], ["progress", "Fortschritt"], ["updated", "Zuletzt bearbeitet"]]
         .map(([k, l]) => `<option value="${k}" ${k === listSort ? "selected" : ""}>${l}</option>`).join("")}</select>
       <h5>Ansicht</h5>
-      <div class="seg"><button class="${listMode === "rows" ? "on" : ""}" data-mode="rows">☰ Liste</button><button class="${listMode === "grid" ? "on" : ""}" data-mode="grid">▦ Cover</button></div>
+      <div class="seg"><button class="${listMode === "rows" ? "on" : ""}" data-mode="rows">Liste</button><button class="${listMode === "grid" ? "on" : ""}" data-mode="grid">Cover</button></div>
     </aside>
-    <section>${groups.length ? groups.map(groupHTML).join("") : `<div class="empty">Hier ist noch nichts.</div>`}</section>
+    <section>${groups.length ? groups.map(groupHTML).join("") : hasOwn() ? `<div class="empty">In dieser Liste ist noch nichts.</div>`
+      : `<div class="empty"><h2>Deine Liste ist noch leer</h2><p>Such oben mit der Lupe nach einem Anime oder stöber im Katalog.<br>Klick auf einen Anime und wähl einen Status, dann taucht er hier auf.</p><p style="margin-top:16px"><button class="btn primary sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button></p></div>`}</section>
   </div>`;
   $("main").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { listFilter = b.dataset.f; render(); });
+  bindIntro($("main"));
   $("lNew").onclick = () => newList(n => { listFilter = "L:" + n; render(); });
   if (curL) { const r = $("main").querySelector("[data-lren]"), d = $("main").querySelector("[data-ldel]"); if (r) r.onclick = () => renameList(curL.name); if (d) d.onclick = () => deleteList(curL.name); }
   $("main").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { listMode = b.dataset.mode; localStorage.setItem("at-listmode", listMode); render(); });
@@ -3366,6 +3590,7 @@ function renderStats() {
   };
   const dayTxt = (minutes / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 });
   $("main").innerHTML = `<div class="wrap dash dash2">
+    ${vis.length ? "" : `<div class="intro"><div class="introhead"><h3>Noch keine Statistik</h3></div><p class="introsub" style="margin-bottom:12px">Sobald du Animes in deiner Liste hast und Folgen abhakst, siehst du hier, wie viel du geschaut hast, deine Lieblings-Genres und deinen Verlauf.</p><button class="btn primary sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button></div>`}
     <div class="dhero">
       <div class="dh-top"><div><small>Statistik</small><h1>Dein Anime-Dashboard</h1>
         <p>${fmt(vis.length)} Animes in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}</p></div>
@@ -3674,7 +3899,7 @@ function episodesHTML(a, nx) {
   const segEps = s.eps.slice(P0, P1);
   html += `<div class="shead"><h3>Staffel ${sNo}${!isSplit && s.name.includes(" · ") ? `<small> · ${esc(s.name.split(" · ").slice(1).join(" · "))}</small>` : isSplit ? `<small> · Folge ${P0 + 1}–${P1}</small>` : ""}</h3><span class="hint">${segEps.filter(Boolean).length} / ${segEps.length} gesehen</span>
       <span style="flex:1"></span>
-      <div class="seg"><button class="${epMode === "list" ? "on" : ""}" data-epmode="list" title="Folgen mit Titeln anzeigen">☰ Titel</button><button class="${epMode === "grid" ? "on" : ""}" data-epmode="grid" title="Nur die Nummern oben">▦ Kompakt</button></div>
+      <div class="seg"><button class="${epMode === "list" ? "on" : ""}" data-epmode="list" title="Folgen mit Titeln anzeigen">Titel</button><button class="${epMode === "grid" ? "on" : ""}" data-epmode="grid" title="Nur die Nummern oben">Kompakt</button></div>
       ${isSplit ? `<button class="btn small" data-rangeall="${P0}-${P1}" data-si="${si}">Alle ✓</button><button class="btn small" data-rangenone="${P0}-${P1}" data-si="${si}">Alle ✗</button>`
         : `<button class="btn small" data-all="${si}">Alle ✓</button><button class="btn small" data-none="${si}">Alle ✗</button>`}
       <button class="btn small" id="dAw" title="Deutsche Titel und Staffeln von aniworld übernehmen">${ic("download")} aniworld</button>
@@ -3795,7 +4020,8 @@ document.querySelectorAll("#navlinks [data-view]").forEach(b => b.onclick = () =
   if (b.dataset.view !== "list" && search) { search = ""; $("search").value = ""; closeSPop(); }   // Suche zurücksetzen, sonst bleibt die Seite gefiltert
   setView(b.dataset.view);
 });
-if (IS_WEB) { $("btnWebPack").remove(); $("btnImgs").hidden = true; $("btnBackup").hidden = true; } else $("btnWebPack").onclick = () => { $("uMenu").hidden = true; ghUploadDialog(); };
+$("btnWebPack").remove();   // Wunsch Luftstern: kein Knopf mehr, das Hochladen läuft nach jedem Scan automatisch
+if (IS_WEB) { $("btnImgs").hidden = true; $("btnBackup").hidden = true; }
 if (IS_WEB) $("bkHint").textContent = "Deine Liste und alles andere aus diesem Browser. Damit kannst du sie auch auf einen anderen PC mitnehmen.";
 $("storage").onclick = () => {
   if (IS_WEB) { toast("Deine Liste ist in diesem Browser gespeichert. Mach ab und zu eine Sicherung."); return; }
@@ -4441,8 +4667,8 @@ function ghUploadDialog() {
   let dl = $("ghDialog");
   if (!dl) { dl = document.createElement("dialog"); dl.id = "ghDialog"; document.body.appendChild(dl); }
   const tok = localStorage.getItem("at-gh-token") || "", repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF, last = localStorage.getItem("at-gh-last");
-  dl.innerHTML = `<div class="dlg-head"><b>Für Freunde hochladen</b></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:520px">
-    <p class="hint" style="margin:0">Lädt alle Animes, Folgen, Banner und Cover auf deine Website. Deine Freunde bekommen sie beim nächsten Öffnen automatisch.${last ? "<br>Zuletzt hochgeladen: " + esc(new Date(+last).toLocaleString("de-DE")) : ""}</p>
+  dl.innerHTML = `<div class="dlg-head"><b>Automatisch für Freunde hochladen</b></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:520px">
+    <p class="hint" style="margin:0">Nach jedem Scan werden alle Animes, Folgen, Banner und Cover automatisch auf deine Website geladen. Dafür muss GitHub einmal verbunden sein.${last ? "<br>Zuletzt hochgeladen: " + esc(new Date(+last).toLocaleString("de-DE")) : ""}</p>
     ${tok ? `<p class="hint" style="margin:0">GitHub ist verbunden (${esc(repo)}). <button class="link" id="ghForget">Trennen</button></p>` : `
     <p class="hint" style="margin:0"><b>Einmalig:</b> Erstelle auf GitHub einen Schlüssel: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer" style="color:var(--accent);font-weight:700">Neuen Token erstellen</a> → Repository access: <b>Only select repositories</b> → <b>Anime-Tracker</b> → Permissions: <b>Contents: Read and write</b> → Generate. Kopiere ihn hier hinein.</p>
     <input class="field" id="ghTok" type="password" placeholder="github_pat_…" autocomplete="off">
@@ -4460,6 +4686,21 @@ function ghUploadDialog() {
     $("ghGo").disabled = false;
   };
   if (!dl.open) dl.showModal();
+}
+// Automatisch hochladen (ersetzt den Knopf „Für Freunde hochladen“): 90 s nach dem letzten aniworld-Paket, sonst höchstens alle 10 Min.
+let autoUpT = null, autoUpBusy = false;
+function autoUploadSoon(scan) {
+  clearTimeout(autoUpT);
+  autoUpT = setTimeout(async () => {
+    if (autoUpBusy) return;
+    const last = +localStorage.getItem("at-gh-last") || 0;
+    if (!scan && Date.now() - last < 600000) return;
+    if (!localStorage.getItem("at-gh-token")) { if (!sessionStorage.getItem("at-gh-ask")) { sessionStorage.setItem("at-gh-ask", "1"); ghUploadDialog(); } return; }
+    autoUpBusy = true;
+    try { const info = await ghUpload(() => {}); localStorage.setItem("at-gh-last", String(Date.now())); toast("Für Freunde hochgeladen: " + info); }
+    catch (e) { toast("Hochladen für Freunde fehlgeschlagen: " + e.message); if (/Token/.test(e.message)) { localStorage.removeItem("at-gh-token"); ghUploadDialog(); } }
+    autoUpBusy = false;
+  }, 90000);
 }
 async function ghUpload(say) {
   const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
@@ -4748,6 +4989,7 @@ function routeAw(t, a) {
     if (d.gesamt && !d.teil) d = { gesamt: true, watchlist: d.watchlist, verlauf: d.verlauf, bericht: d.bericht };
     else if (!(d.liste && !d.katalog)) { toast("Hier kannst du nur deine Watchlist und deinen Verlauf scannen."); return false; }
   }
+  if (!IS_WEB && !d.teil) autoUploadSoon(!!d.gesamt);   // Wunsch Luftstern: nach dem Scan automatisch für Freunde hochladen
   if (d.bilder) { saveImgs(d.bilder).then(() => render()); delete d.bilder; }
   if (d.gesamt) { handleScan(d); return true; }
   if (d.liste) { handleAwList(d); return true; }
@@ -4893,6 +5135,8 @@ function doClear(day) {
   if (!confirm(n + " Folgen vom " + deDate(day) + " bleiben gesehen, verlieren aber ihr Datum (zählen dann nicht mehr im Verlauf). Fortfahren?")) return;
   toast("✓ Datum bei " + clearDay(day) + " Folgen entfernt"); drawNachDays(); if (view === "stats") render();
 }
+$("bellBtn").onclick = (e) => { e.stopPropagation(); $("uMenu").hidden = true; const m = $("bellMenu"); if (m.hidden) bellOpen(); else m.hidden = true; };
+document.addEventListener("click", (e) => { const m = $("bellMenu"); if (!m.hidden && !e.target.closest("#bellMenu")) m.hidden = true; });
 $("uBtn").onclick = (e) => { e.stopPropagation(); const m = $("uMenu"); m.hidden = !m.hidden; $("uBtn").classList.toggle("open", !m.hidden); };
 document.addEventListener("click", (e) => { if (!$("uMenu").hidden && !e.target.closest(".umenu")) { $("uMenu").hidden = true; $("uBtn").classList.remove("open"); } });
 $("uMenu").addEventListener("click", (e) => { if (e.target.closest(".umi")) { $("uMenu").hidden = true; $("uBtn").classList.remove("open"); } });
