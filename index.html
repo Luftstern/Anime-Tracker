@@ -2354,13 +2354,15 @@ function scanWidget(p) {
 function getReports() { try { return JSON.parse(localStorage.getItem("at-reports") || "[]"); } catch (e) { return []; } }
 function addReport(r) { r.zeit = new Date().toISOString(); const L = [r].concat(getReports()).slice(0, 20); try { localStorage.setItem("at-reports", JSON.stringify(L)); } catch (e) {} }
 function reportsHTML() {
-  const L = getReports(); if (!L.length) return "";
+  // Wunsch Luftstern: bei Freunden (Website) nur Berichte zum Watchlist-Scan, keine Banner- oder Katalog-Läufe
+  const L = getReports().filter(r => !IS_WEB || r.typ === "scan"); if (!L.length) return "";
   const dur = ms => { const m = Math.round((ms || 0) / 6e4); return m < 1 ? "unter 1 Min." : m < 60 ? m + " Min." : Math.floor(m / 60) + " Std. " + (m % 60) + " Min."; };
   const MOD = { komplett: "Alles neu", update: "Schnelles Update", katalog: "Ganzer Katalog", neu: "Nur ungescannte", alle: "Alle neu", wahl: "Auswahl", diese: "Ein Anime", keine: "Nur Listen", fortsetzen: "Fortgesetzt" };
   const list = (t, a, cls) => a && a.length ? `<small class="${cls || ""}">${t}: ${a.slice(0, 15).map(esc).join(", ")}${a.length > 15 ? " … (+" + (a.length - 15) + ")" : ""}</small>` : "";
-  return `<div class="ahead"><h2 class="plain">Letzte Scans &amp; Banner-Läufe</h2><button class="pillbtn" data-clearreps>Leeren</button></div><div class="panel reps">` + L.slice(0, 8).map(r => {
+  return `<div class="ahead"><h2 class="plain">${IS_WEB ? "Deine Watchlist-Scans" : "Letzte Scans &amp; Banner-Läufe"}</h2><button class="pillbtn" data-clearreps>Leeren</button></div><div class="panel reps">` + L.slice(0, 8).map(r => {
     const when = new Date(r.zeit).toLocaleString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
     if (r.typ === "banner") return `<div class="rep"><b>Banner · ${when}</b>${r.gestoppt ? " (gestoppt)" : ""}<small>${fmtN(r.gesamt)} Animes · AniList ${fmtN(r.anilist)} · Kitsu ${fmtN(r.kitsu)} · ohne AniList/Kitsu-Banner ${fmtN(r.ohneN)} · Dauer ${dur(r.dauer)}</small>${list("Ohne AniList/Kitsu-Banner", r.ohne)}${r.fehler ? `<small class="bad">Fehler: ${esc(r.fehler)}</small>` : ""}</div>`;
+    if (IS_WEB) return `<div class="rep"><b>Watchlist-Scan · ${when}</b>${r.gestoppt ? " (gestoppt)" : ""}<small>${r.wl != null ? fmtN(r.wl) + " auf deiner Watchlist · " + fmtN(r.vl || 0) + " im Verlauf" : "Watchlist und Verlauf übernommen"}${r.dauer ? " · Dauer " + dur(r.dauer) : ""}</small>${list("Neue Folgen", r.neueFolgen)}</div>`;
     return `<div class="rep"><b>Scan (${esc(MOD[r.modus] || r.modus || "Scan")}) · ${when}</b>${r.gestoppt ? " (gestoppt)" : ""}<small>${fmtN(r.animes)} Animes gescannt${r.cover ? " · " + fmtN(r.cover) + " Cover" : ""}${r.neuKat ? " · " + fmtN(r.neuKat) + " neu im Katalog" : ""} · Dauer ${dur(r.dauer)}</small>${list("Neue Folgen", r.neueFolgen)}${list("Fehler (auch nach Wiederholung)", r.fehler, "bad")}</div>`;
   }).join("") + `</div>`;
 }
@@ -3705,7 +3707,7 @@ function renderStats() {
       ${card("Häufigste Genres auf aniworld", "", topKG.length ? topKG.map(([g, c]) => hb(g, c, maxKG, fmt(c), g + ": " + c + " Animes", null, "var(--plan)")).join("") : empty("Kommt mit dem Scan."))}
       ${card("Längste Animes auf aniworld", "", longK.length ? longK.map((x, k) => hb((k + 1) + ". " + x.title, x.eps, maxLK, fmt(x.eps), x.title + ": " + x.eps + " Folgen", x.mine && x.mine.file)).join("") : empty("Kommt mit dem Scan."))}
     </div>`,
-    berichte: reportsHTML() || `<div class="panel"><p class="hint">Noch keine Berichte. Sie entstehen nach jedem Scan und jedem Banner-Laden.</p></div>`
+    berichte: reportsHTML() || `<div class="panel"><p class="hint">${IS_WEB ? "Noch keine Berichte. Hier steht, wann du deine Watchlist von aniworld übernommen hast." : "Noch keine Berichte. Sie entstehen nach jedem Scan und jedem Banner-Laden."}</p></div>`
   };
   const dayTxt = (minutes / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 });
   $("main").innerHTML = `<div class="wrap dash dash2">
@@ -4957,7 +4959,7 @@ function handleScan(d) {
   const fresh = animes.filter(a => a.newEps > 0 && (d.animes || []).some(x => x.slug === a.awSlug));
   if (fresh.length) setTimeout(() => toast("Neue Folgen bei: " + fresh.map(a => a.title + " (+" + a.newEps + ")").slice(0, 5).join(", ")), 2500);
   if (cached) parts.push(cached + " weitere geladen");
-  if (d.gesamt) { scanWidget({ hide: 1 }); const B = d.bericht || {}, catT = new Map(awCatalog().map(c => [c[0], c[1]])); addReport({ typ: "scan", modus: B.modus || "", dauer: B.dauer || 0, animes: (B.animes || 0) || scanTotal + (d.animes || []).length, cover: B.cover || 0, neuKat: newKat, gestoppt: !!B.gestoppt, neueFolgen: fresh.map(a => a.title + " (+" + a.newEps + ")"), fehler: (B.fehler || []).map(x => catT.get(x) || slugTitle(x)) }); }
+  if (d.gesamt) { scanWidget({ hide: 1 }); const B = d.bericht || {}, catT = new Map(awCatalog().map(c => [c[0], c[1]])); addReport({ typ: "scan", wl: (d.watchlist || []).length, vl: (d.verlauf || []).length, modus: B.modus || "", dauer: B.dauer || 0, animes: (B.animes || 0) || scanTotal + (d.animes || []).length, cover: B.cover || 0, neuKat: newKat, gestoppt: !!B.gestoppt, neueFolgen: fresh.map(a => a.title + " (+" + a.newEps + ")"), fehler: (B.fehler || []).map(x => catT.get(x) || slugTitle(x)) }); }
   if (scanTotal) { parts.push(scanTotal + " im Hintergrund gespeichert"); scanTotal = 0; }
   render();
   if (parts.length) toast("✓ Scan übernommen: " + parts.join(" · "));
