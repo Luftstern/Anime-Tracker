@@ -1662,7 +1662,7 @@ function cloudHint() {
   setTimeout(() => toast("Tipp: Oben rechts registrieren, dann kannst du abhaken und deine Liste ist auf jedem Gerät da."), 2500);
 }
 // Anmelde-Fenster wie bei aniworld: Anmelden / Registrieren / Passwort vergessen (mittig, Passwort-Auge, Stärke-Anzeige)
-const AUTH_ERR = { "auth/invalid-email": "Die E-Mail-Adresse ist ungültig.", "auth/missing-email": "Gib deine E-Mail-Adresse ein.", "auth/missing-password": "Gib dein Passwort ein.", "auth/email-already-in-use": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.", "auth/weak-password": "Das Passwort ist zu kurz (mindestens 8 Zeichen).", "auth/invalid-credential": "E-Mail oder Passwort stimmt nicht.", "auth/invalid-login-credentials": "E-Mail oder Passwort stimmt nicht.", "auth/wrong-password": "E-Mail oder Passwort stimmt nicht.", "auth/user-not-found": "E-Mail oder Passwort stimmt nicht.", "auth/user-disabled": "Dieses Konto ist gesperrt.", "auth/too-many-requests": "Zu viele Versuche. Warte kurz und versuch es nochmal.", "auth/network-request-failed": "Keine Verbindung. Bist du online?", "auth/popup-blocked": "Dein Browser hat das Google-Fenster blockiert. Erlaube Pop-ups für diese Seite und versuch es nochmal.", "auth/account-exists-with-different-credential": "Diese E-Mail ist schon mit Passwort registriert. Melde dich mit E-Mail und Passwort an.", "auth/unauthorized-domain": "Diese Adresse ist für die Anmeldung nicht freigeschaltet.", "auth/operation-not-allowed": "Diese Anmeldeart ist nicht eingeschaltet.", "auth/internal-error": "Da ist etwas schiefgelaufen. Versuch es nochmal.", "auth/user-mismatch": "Wähl im Google-Fenster das Konto, mit dem du gerade angemeldet bist (nicht das mit der neuen E-Mail).", "auth/provider-already-linked": "Zu dieser E-Mail gehört ein Konto, das schon mit einem anderen Google-Konto verbunden ist (zum Beispiel weil du die E-Mail geändert hast). Melde dich mit dem Google-Konto an, mit dem du dich registriert hast.", "auth/requires-recent-login": "Melde dich zur Sicherheit einmal ab und wieder an, dann versuch es nochmal." };
+const AUTH_ERR = { "auth/invalid-email": "Die E-Mail-Adresse ist ungültig.", "auth/missing-email": "Gib deine E-Mail-Adresse ein.", "auth/missing-password": "Gib dein Passwort ein.", "auth/email-already-in-use": "Mit dieser E-Mail gibt es schon ein Konto. Melde dich an.", "auth/weak-password": "Das Passwort ist zu kurz (mindestens 8 Zeichen).", "auth/invalid-credential": "E-Mail oder Passwort stimmt nicht.", "auth/invalid-login-credentials": "E-Mail oder Passwort stimmt nicht.", "auth/wrong-password": "E-Mail oder Passwort stimmt nicht.", "auth/user-not-found": "E-Mail oder Passwort stimmt nicht.", "auth/user-disabled": "Dieses Konto ist gesperrt.", "auth/too-many-requests": "Zu viele Versuche. Warte kurz und versuch es nochmal.", "auth/network-request-failed": "Keine Verbindung. Bist du online?", "auth/popup-blocked": "Dein Browser hat das Google-Fenster blockiert. Erlaube Pop-ups für diese Seite und versuch es nochmal.", "auth/account-exists-with-different-credential": "Diese E-Mail ist schon mit Passwort registriert. Melde dich mit E-Mail und Passwort an.", "auth/unauthorized-domain": "Diese Adresse ist für die Anmeldung nicht freigeschaltet.", "auth/operation-not-allowed": "Diese Anmeldeart ist nicht eingeschaltet.", "auth/internal-error": "Da ist etwas schiefgelaufen. Versuch es nochmal.", "auth/user-mismatch": "Wähl im Google-Fenster das Konto, mit dem du gerade angemeldet bist (nicht das mit der neuen E-Mail).", "auth/provider-already-linked": "Zu dieser E-Mail gehört ein Konto, das schon mit einem anderen Google-Konto verbunden ist (zum Beispiel weil du die E-Mail geändert hast). Melde dich mit dem Google-Konto an, mit dem du dich registriert hast.", "auth/requires-recent-login": "Melde dich zur Sicherheit einmal ab und wieder an, dann versuch es nochmal.", "auth/credential-already-in-use": "Dieses Google-Konto gehört schon zu einem anderen Tracker-Konto. Lösch dort das Konto oder trenn Google, dann kannst du es hier verbinden.", "auth/no-such-provider": "Google ist mit diesem Konto nicht (mehr) verbunden." };
 const AUI = {
   logo: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
   user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
@@ -1818,7 +1818,7 @@ function renderKonto() {
   const tab = konTab;
   const hasPw = u.providerData.some(p => p.providerId === "password"), viaG = u.providerData.some(p => p.providerId === "google.com"), gMail = ((u.providerData.find(p => p.providerId === "google.com") || {}).email || "");
   const name = u.displayName || (u.email || "").split("@")[0];
-  const NAV = [["daten", "Kontodaten"], ["passwort", "Passwort ändern"], ["schliessen", "Konto schließen"]];
+  const NAV = [["daten", "Kontodaten"], ["passwort", hasPw ? "Passwort ändern" : "Passwort festlegen"], ["google", "Google-Konto"], ["schliessen", "Konto schließen"]];
   const curPw = hasPw ? konField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : "";
   let title = "", body = "";
   if (tab === "daten") {
@@ -1826,7 +1826,7 @@ function renderKonto() {
     body = `${konField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}
       <p class="konnote">Nur Buchstaben, Zahlen, - und _ (3–32 Zeichen).</p>
       ${konField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"`)}
-      <p class="konnote">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Trag hier eine andere E-Mail ein: Du bekommst einen Bestätigungslink, danach gilt die neue Adresse. Zur Sicherheit öffnet sich vorher kurz das Google-Fenster. Wichtig: Anmelden kannst du dich danach weiter nur mit deinem bisherigen Google-Konto" + (gMail ? " (" + esc(gMail) + ")" : "") + ", nicht mit dem Google-Konto der neuen Adresse."}</p>
+      <p class="konnote">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Trag hier eine andere E-Mail ein: Du bekommst einen Bestätigungslink, danach gilt die neue Adresse. Zur Sicherheit öffnet sich vorher kurz das Google-Fenster. Wichtig: Mit Google meldest du dich danach weiter mit deinem bisherigen Google-Konto" + (gMail ? " (" + esc(gMail) + ")" : "") + " an. Willst du ein anderes nehmen, wechsle es unter „Google-Konto“."}</p>
       ${hasPw ? `<div id="acCurWrap" hidden>${curPw}<p class="konnote">Zum Ändern der E-Mail brauchen wir dein Passwort.</p></div>` : ""}
       <div class="konfoot">${hasPw ? `<button type="button" class="btn konsec" id="acToPw">Passwort ändern</button>` : "<span></span>"}<button type="submit" class="btn primary">Änderungen speichern</button></div>`;
   } else if (tab === "passwort") {
@@ -1835,7 +1835,22 @@ function renderKonto() {
       <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
       ${konField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
       <div class="konfoot"><span></span><button type="submit" class="btn primary">Passwort ändern</button></div>`
-      : `<p class="konp">Du bist mit Google angemeldet und hast kein eigenes Passwort. Dein Passwort verwaltest du in deinem Google-Konto.</p>`;
+      : `<p class="konp">Du meldest dich bisher nur mit Google an. Leg ein Passwort fest, dann kannst du dich auch mit ${esc(u.email || "deiner E-Mail")} und Passwort anmelden. Außerdem kannst du danach dein Google-Konto wechseln, ohne ausgesperrt zu werden.</p>
+      ${konField("acPw", "Neues Passwort", "lock", "password", "new-password")}
+      <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
+      ${konField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
+      <p class="konnote">Zur Sicherheit öffnet sich vorher kurz das Google-Fenster.</p>
+      <div class="konfoot"><span></span><button type="submit" class="btn primary">Passwort festlegen</button></div>`;
+  } else if (tab === "google") {
+    title = "Google-Konto";
+    body = viaG
+      ? `<p class="konp">Verbunden mit ${gMail ? `<b>${esc(gMail)}</b>` : "einem Google-Konto"}. Mit diesem Google-Konto kannst du dich anmelden.</p>
+        ${hasPw ? `<p class="konnote">Beim Wechseln wird dieses Google-Konto getrennt und danach wählst du das neue aus. Bricht dabei etwas ab, kommst du weiter mit E-Mail und Passwort rein.</p>
+        <div class="konfoot"><button type="button" class="btn konsec" id="acGOff">Google trennen</button><button type="button" class="btn primary" id="acGSwap">Anderes Google-Konto verbinden</button></div>`
+        : `<p class="konnote">Um das Google-Konto zu wechseln, leg zuerst ein Passwort fest. Sonst könntest du beim Wechseln ausgesperrt werden.</p>
+        <div class="konfoot"><span></span><button type="button" class="btn primary" id="acToPw2">Passwort festlegen</button></div>`}`
+      : `<p class="konp">Kein Google-Konto verbunden. Verbinde eins, dann kannst du dich auch mit Google anmelden.</p>
+        <div class="konfoot"><span></span><button type="button" class="btn primary" id="acGOn">Google-Konto verbinden</button></div>`;
   } else {
     title = "Konto schließen";
     body = `<p class="konp">Löscht dein Konto und deine gespeicherte Anime-Liste in der Cloud. Das kann man nicht rückgängig machen.</p>
@@ -1857,6 +1872,29 @@ function renderKonto() {
   $("main").querySelectorAll("[data-kt]").forEach(b => b.onclick = () => { konTab = b.dataset.kt; renderKonto(); });
   $("konOut").onclick = () => { cloudLogout(); view = "home"; toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   if ($("acToPw")) $("acToPw").onclick = () => { konTab = "passwort"; renderKonto(); };
+  if ($("acToPw2")) $("acToPw2").onclick = () => { konTab = "passwort"; renderKonto(); };
+  // Google verbinden / wechseln / trennen. Wechseln und Trennen nur mit Passwort, damit immer eine Anmeldeart übrig bleibt.
+  const gRun = async (b, fn) => {
+    msg(""); box.querySelectorAll(".konfoot .btn").forEach(x => x.disabled = true); const t = b.textContent; b.innerHTML = `<span class="authspin"></span>Einen Moment …`;
+    try { await fn(); }
+    catch (e) { if (!/popup-closed|cancelled/.test(e.code || "")) fail(e); else msg("Google-Fenster geschlossen, nichts verbunden."); renderAfter = false; }
+    if (renderAfter) return;
+    box.querySelectorAll(".konfoot .btn").forEach(x => x.disabled = false); b.textContent = t;
+  };
+  let renderAfter = false;
+  const gDone = (t) => { renderAfter = true; renderKonto(); renderNav(); msg(t, true); };
+  if ($("acGOn")) $("acGOn").onclick = () => gRun($("acGOn"), async () => {
+    const r = await Cloud.A.linkWithPopup(u, gProvider()); const m = (r.user.providerData.find(p => p.providerId === "google.com") || {}).email;
+    gDone("Google-Konto verbunden" + (m ? ": " + m : "") + ".");
+  });
+  if ($("acGOff")) $("acGOff").onclick = () => gRun($("acGOff"), async () => {
+    await Cloud.A.unlink(u, "google.com"); gDone("Google getrennt. Du meldest dich jetzt mit E-Mail und Passwort an.");
+  });
+  if ($("acGSwap")) $("acGSwap").onclick = () => gRun($("acGSwap"), async () => {
+    await Cloud.A.unlink(u, "google.com");
+    try { const r = await Cloud.A.linkWithPopup(u, gProvider()); const m = (r.user.providerData.find(p => p.providerId === "google.com") || {}).email; gDone("Google-Konto gewechselt" + (m ? " zu " + m : "") + "."); }
+    catch (e) { renderAfter = true; renderKonto(); renderNav(); if (/popup-closed|cancelled/.test(e.code || "")) msg("Das alte Google-Konto ist getrennt, ein neues wurde nicht verbunden. Du kannst jederzeit eins verbinden."); else fail(e); }
+  });
   if ($("acMail") && $("acCurWrap")) $("acMail").addEventListener("input", () => { $("acCurWrap").hidden = $("acMail").value.trim().toLowerCase() === (u.email || "").toLowerCase(); });
   bindEyes(box);
   if ($("acPw")) {
@@ -1880,6 +1918,13 @@ function renderKonto() {
         if (n !== (u.displayName || "")) { await Cloud.A.updateProfile(u, { displayName: n }); $("btnCloudT").textContent = "Einstellungen"; done.push("Benutzername geändert"); }
         if (mailNew) { await acctReauth(hasPw ? $("acCur").value : ""); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt (kommt keine Mail, gehört die Adresse vermutlich schon zu einem anderen Konto)"); }
         renderKonto(); renderNav(); msg(done.join(". ") + ".", true); return;
+      }
+      if (tab === "passwort" && !hasPw) {
+        const a = $("acPw").value;
+        if (a.length < 8) return msg("Das Passwort braucht mindestens 8 Zeichen.");
+        if (a !== $("acPw2").value) return msg("Die Passwörter sind nicht gleich.");
+        busy(true); await acctReauth(""); await Cloud.A.linkWithCredential(u, Cloud.A.EmailAuthProvider.credential(u.email, a));
+        localStorage.setItem("at-auth-mail", u.email); konTab = "passwort"; renderKonto(); renderNav(); msg("Passwort festgelegt. Du kannst dich jetzt auch mit " + u.email + " und Passwort anmelden.", true); return;
       }
       if (tab === "passwort") {
         const a = $("acPw").value;
