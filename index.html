@@ -940,6 +940,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="umenu-wrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
   <div class="umenu" id="uMenu" hidden>
     <div class="umhead"><b>Anime Tracker</b><div class="storage" id="storage"></div></div>
+    <button class="umi" id="btnCloud" hidden title="Mit Google anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
     <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b>aniworld-Knopf</b></span></button>
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
@@ -1314,6 +1315,66 @@ function toast(msg) {
 /* =================== Speicher: Starter, Vault-Ordner oder Browser =================== */
 const LOCAL_KEY = "anime-tracker-notes";
 const localData = () => JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
+/* =================== Konto (nur Website, Wunsch Luftstern) ===================
+   Freunde melden sich mit Google an. Jede Notiz liegt zusätzlich in Firestore unter users/{uid}/notes/{Datei}.
+   Regeln in Firebase: jeder darf nur users/{seine uid}/… lesen und schreiben. Leer lassen = Funktion aus. */
+const FB_CONFIG = null;
+const FB_VER = "13.5.1";
+const Cloud = { uid: null, user: null, A: null, auth: null, fs: null, db: null, t: {}, busy: false };
+async function cloudInit() {
+  if (!IS_WEB || !FB_CONFIG) return;
+  $("btnCloud").hidden = false;
+  $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? (confirm("Abmelden? Deine Liste bleibt in deinem Konto gespeichert.") && cloudLogout()) : cloudLogin(); };
+  try {
+    const base = "https://www.gstatic.com/firebasejs/" + FB_VER + "/";
+    const [app, auth, fs] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+    const A = app.initializeApp(FB_CONFIG);
+    Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
+    auth.onAuthStateChanged(Cloud.auth, u => {
+      Cloud.user = u; Cloud.uid = u ? u.uid : null;
+      $("btnCloudT").textContent = u ? "Abmelden (" + (u.displayName || u.email || "Konto") + ")" : "Mit Google anmelden";
+      renderNav(); if (u) cloudPull(); else cloudHint();
+    });
+  } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; }
+}
+function cloudHint() {
+  if (Cloud.uid || sessionStorage.getItem("at-cloud-hint")) return;
+  sessionStorage.setItem("at-cloud-hint", "1");
+  setTimeout(() => toast("Tipp: Melde dich oben rechts im Profil-Menü mit Google an, dann ist deine Liste auf jedem Gerät da."), 2500);
+}
+function cloudLogin() {
+  if (!Cloud.A) { toast("Anmelden geht gerade nicht. Seite neu laden?"); return; }
+  Cloud.A.signInWithPopup(Cloud.auth, new Cloud.A.GoogleAuthProvider()).catch(e => { if (!/popup-closed|cancelled/.test(e.code || "")) toast("Anmeldung fehlgeschlagen: " + (e.code || e.message)); });
+}
+function cloudLogout() { Cloud.A && Cloud.A.signOut(Cloud.auth); }
+const cloudId = n => encodeURIComponent(n).replace(/\./g, "%2E");
+function cloudErr(e) { console.warn(e); if (!Cloud.errShown) { Cloud.errShown = true; toast("Speichern im Konto fehlgeschlagen (" + (e.code || e.message) + "). Im Browser ist alles gespeichert."); } }
+function cloudPush(name, text) {
+  clearTimeout(Cloud.t[name]);
+  Cloud.t[name] = setTimeout(() => { delete Cloud.t[name]; if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name)), { name, text, u: Date.now() }).catch(cloudErr); }, 1200);
+}
+function cloudDel(name) { clearTimeout(Cloud.t[name]); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
+function cloudMeta() {
+  clearTimeout(Cloud.t["@meta"]);
+  Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", u: Date.now() }).catch(cloudErr); }, 1200);
+}
+async function cloudPull() {
+  if (Cloud.busy) return; Cloud.busy = true;
+  try {
+    const F = Cloud.fs, snap = await F.getDocs(F.collection(Cloud.db, "users", Cloud.uid, "notes"));
+    const remote = {}; snap.forEach(d => { const x = d.data(); if (x && x.name) remote[x.name] = x.text; });
+    const local = localData(); let up = 0, down = 0;
+    // Was nur hier im Browser liegt (z. B. vor dem Anmelden abgehakt), kommt ins Konto
+    for (const n in local) if (!(n in remote)) { cloudPush(n, local[n]); up++; }
+    // Das Konto gewinnt: so ist auf jedem Gerät derselbe Stand
+    for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
+    if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
+    try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
+    if (down) await loadAll(); else render();
+    toast("✓ Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
+  } catch (e) { cloudErr(e); }
+  Cloud.busy = false;
+}
 const Store = {
   mode: null, root: null, dir: null, pending: null,
   async list() {
@@ -1331,11 +1392,13 @@ const Store = {
     if (this.mode === "server") return api("PUT", "/api/file?name=" + encodeURIComponent(name), text);
     if (this.mode === "vault") return writeFile(this.dir, name, text);
     const d = localData(); d[name] = text; localStorage.setItem(LOCAL_KEY, JSON.stringify(d));
+    if (Cloud.uid) cloudPush(name, text);
   },
   async remove(name) {
     if (this.mode === "server") return api("DELETE", "/api/file?name=" + encodeURIComponent(name));
     if (this.mode === "vault") return this.dir.removeEntry(name);
     const d = localData(); delete d[name]; localStorage.setItem(LOCAL_KEY, JSON.stringify(d));
+    if (Cloud.uid) cloudDel(name);
   },
   async writeOverview(text) {
     if (this.mode === "server") return api("PUT", "/api/overview", text);
@@ -1400,7 +1463,7 @@ async function connectVault() {
   } catch (e) { if (e.name !== "AbortError") toast("Fehler: " + e.message); }
 }
 async function restore() {
-  if (IS_WEB) { if (!localStorage.getItem("at-mode")) localStorage.setItem("at-mode", "local"); useLocal(); loadWebPack(); return; }
+  if (IS_WEB) { if (!localStorage.getItem("at-mode")) localStorage.setItem("at-mode", "local"); useLocal(); loadWebPack(); cloudInit(); return; }
   if (location.protocol.startsWith("http")) {
     try { if ((await fetch("/api/ping")).ok) return await useServer(); } catch (e) {}
   }
@@ -1942,7 +2005,8 @@ function renderNav() {
   document.querySelectorAll("#navlinks [data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === view || (view === "detail" && b.dataset.view === prevView)));
   const st = Store.mode === "server" ? ["on", "Obsidian", "Verbunden über den Starter"]
            : Store.mode === "vault" ? ["on", "Obsidian", "Verbunden mit dem Vault-Ordner"]
-           : Store.mode === "local" ? ["local", "Browser", (IS_WEB ? "In diesem Browser gespeichert" : "Nur im Browser gespeichert – klicken zum Verbinden")]
+           : Store.mode === "local" && Cloud.uid ? ["on", "Konto", "In deinem Konto gespeichert (" + (Cloud.user.email || "") + ")"]
+           : Store.mode === "local" ? ["local", "Browser", (IS_WEB ? (FB_CONFIG ? "Nur in diesem Browser – melde dich an, damit deine Liste überall da ist" : "In diesem Browser gespeichert") : "Nur im Browser gespeichert – klicken zum Verbinden")]
            : ["", "Offline", "Nicht verbunden"];
   $("storage").innerHTML = `<i class="dot ${st[0]}"></i>${st[1]}`;
   $("storage").title = st[2];
@@ -2469,7 +2533,7 @@ function myLists() {
   animes.forEach(a => (a.lists || []).forEach(n => { if (!names.includes(n)) names.push(n); }));
   return names.map(n => ({ name: n, color: `hsl(${hue(n)},65%,60%)`, items: animes.filter(a => (a.lists || []).includes(n)) }));
 }
-function saveListReg(names) { localStorage.setItem("at-mylists", JSON.stringify(names)); }
+function saveListReg(names) { localStorage.setItem("at-mylists", JSON.stringify(names)); if (Cloud.uid) cloudMeta(); }
 function newList(then) {
   const n = (prompt("Name der neuen Liste (gern mit Emoji, z. B. „❤️ Favoriten“):") || "").replace(/[\[\]",]/g, "").trim();
   if (!n) return;
