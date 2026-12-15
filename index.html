@@ -1825,8 +1825,8 @@ function renderKonto() {
     title = "Kontodaten";
     body = `${konField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}
       <p class="konnote">Nur Buchstaben, Zahlen, - und _ (3–32 Zeichen).</p>
-      ${konField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"${hasPw ? "" : " disabled"}`)}
-      <p class="konnote">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Deine E-Mail änderst du in deinem Google-Konto."}</p>
+      ${konField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"`)}
+      <p class="konnote">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Trag hier eine andere E-Mail ein: Du bekommst einen Bestätigungslink, danach gilt die neue Adresse. Zur Sicherheit öffnet sich vorher kurz das Google-Fenster."}</p>
       ${hasPw ? `<div id="acCurWrap" hidden>${curPw}<p class="konnote">Zum Ändern der E-Mail brauchen wir dein Passwort.</p></div>` : ""}
       <div class="konfoot">${hasPw ? `<button type="button" class="btn konsec" id="acToPw">Passwort ändern</button>` : "<span></span>"}<button type="submit" class="btn primary">Änderungen speichern</button></div>`;
   } else if (tab === "passwort") {
@@ -1872,13 +1872,13 @@ function renderKonto() {
       if (tab === "daten") {
         const n = $("acName").value.trim(), m = $("acMail").value.trim(), done = [];
         if (!/^[A-Za-z0-9_-]{3,32}$/.test(n)) return msg("Benutzername: 3–32 Zeichen, nur Buchstaben, Zahlen, - und _.");
-        const mailNew = hasPw && m.toLowerCase() !== (u.email || "").toLowerCase();
+        const mailNew = m.toLowerCase() !== (u.email || "").toLowerCase();   // Wunsch Luftstern: auch mit Google-Anmeldung
         if (mailNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return msg("Die neue E-Mail-Adresse ist ungültig.");
-        if (mailNew && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein, um die E-Mail zu ändern.");
+        if (mailNew && hasPw && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein, um die E-Mail zu ändern.");
         if (n === (u.displayName || "") && !mailNew) return msg("Du hast nichts geändert.");
         busy(true);
         if (n !== (u.displayName || "")) { await Cloud.A.updateProfile(u, { displayName: n }); $("btnCloudT").textContent = "Einstellungen"; done.push("Benutzername geändert"); }
-        if (mailNew) { await acctReauth($("acCur").value); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt"); }
+        if (mailNew) { await acctReauth(hasPw ? $("acCur").value : ""); await Cloud.A.verifyBeforeUpdateEmail(u, m); done.push("Bestätigungslink an " + m + " geschickt"); }
         renderKonto(); renderNav(); msg(done.join(". ") + ".", true); return;
       }
       if (tab === "passwort") {
