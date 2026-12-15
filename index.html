@@ -1047,7 +1047,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="dlg-head"><h3>Liste von aniworld übernehmen</h3><p class="hint" id="awListInfo" style="margin:0"></p></div>
   <div class="dlg-body" id="awListBody"></div>
   <div class="dlg-foot"><button class="btn small" id="awListAll">Alle an/aus</button><label class="hint" style="display:flex;align-items:center;gap:8px">Übernehmen als <select class="field" id="awListStatus" style="padding:6px 10px">
-    <option value="nur">Nur laden (für die Suche, nicht in die Liste)</option><option value="schaue">Schaue gerade</option><option value="watchlist">Watchlist</option><option value="geschaut">Geschaut</option><option value="pausiert">Pausiert</option><option value="abgebrochen">Abgebrochen</option></select></label>
+    <option value="auto">Automatisch (Watchlist bleibt Watchlist)</option><option value="nur">Nur laden (für die Suche, nicht in die Liste)</option><option value="schaue">Schaue gerade</option><option value="watchlist">Watchlist</option><option value="geschaut">Geschaut</option><option value="pausiert">Pausiert</option><option value="abgebrochen">Abgebrochen</option></select></label>
     <span style="flex:1"></span><button class="btn small" id="awListClose">Abbrechen</button><button class="btn primary small" id="awListApply">Übernehmen</button></div>
 </dialog>
 
@@ -3977,12 +3977,13 @@ function handleScan(d) {
   if (parts.length) toast("✓ Scan übernommen: " + parts.join(" · "));
   // Watchlist und Verlauf: neue Animes und gesehene Folgen zur Auswahl anbieten
   const map = new Map();
-  for (const x of [].concat(d.watchlist || [], d.verlauf || [])) {
+  for (const x of [].concat((d.watchlist || []).map(y => ({ ...y, _wl: 1 })), d.verlauf || [])) {
     if (!map.has(x.slug)) map.set(x.slug, { slug: x.slug, titel: x.titel, cover: x.cover, folgen: [] });
+    if (x._wl) map.get(x.slug).wl = true;
     const o = map.get(x.slug); if (!o.titel && x.titel) o.titel = x.titel; if (!o.cover && x.cover) o.cover = x.cover;
     (x.folgen || []).forEach(f => { if (!o.folgen.some(g => g[0] === f[0] && g[1] === f[1])) o.folgen.push(f); });
   }
-  const list = [...map.values()].filter(x => !findAnimeFor(x.slug, x.titel) || x.folgen.length);
+  const list = [...map.values()].filter(x => { const a = findAnimeFor(x.slug, x.titel); return !a || a.status === "keiner" || x.folgen.length; });
   if (list.length) setTimeout(() => handleAwList({ liste: true, animes: list }), 900);
 }
 function handleAwList(d) {
@@ -3997,11 +3998,13 @@ function handleAwList(d) {
   const dl = $("awListDialog");
   const items = d.animes.map(x => ({ ...x, titel: x.titel || slugTitle(x.slug), have: findAnimeFor(x.slug, x.titel) }));
   const hasEps = items.some(x => x.folgen.length);
+  // Automatisch: nur auf der Watchlist (keine gesehenen Folgen) → Watchlist, mit gesehenen Folgen → Schaue gerade (alle gesehen → Geschaut)
+  const autoSt = x => x.folgen.length ? "schaue" : "watchlist";
   $("awListInfo").textContent = items.length + " Animes gefunden" + (hasEps ? " · gesehene Folgen werden abgehakt" : "") + ". Wähle aus, was übernommen werden soll:";
   $("awListBody").innerHTML = items.map((x, i) => `<label class="awli"><input type="checkbox" data-i="${i}" checked>
     <span class="awthumb">${imgSrc(x.cover, x.slug) ? `<img src="${esc(imgSrc(x.cover, x.slug))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</span>
-    <span><b>${esc(x.titel)}</b><small>${x.have ? "schon in deiner Liste" : "neu"}${x.folgen.length ? " · " + x.folgen.length + " gesehene Folgen" : ""}</small></span></label>`).join("");
-  $("awListStatus").value = hasEps ? "schaue" : "watchlist";
+    <span><b>${esc(x.titel)}</b><small>${x.have && x.have.status !== "keiner" ? "schon in deiner Liste" : "neu"} · ${x.folgen.length ? "Schaue gerade" : "Watchlist"}${x.folgen.length ? " · " + x.folgen.length + " gesehene Folgen" : ""}</small></span></label>`).join("");
+  $("awListStatus").value = "auto";
   $("awListApply").onclick = async () => {
     const st = $("awListStatus").value;
     if (st === "nur") {
@@ -4015,9 +4018,11 @@ function handleAwList(d) {
     let added = 0, eps = 0;
     for (const el of $("awListBody").querySelectorAll("input:checked")) {
       const x = items[+el.dataset.i];
+      const st1 = st === "auto" ? autoSt(x) : st;
       let a = x.have;
+      if (a && a.status === "keiner") { a.status = st1; added++; }   // Katalog-Notiz ohne Status → in die Liste
       if (!a) {
-        a = newAnime(x.titel, st); a.awSlug = x.slug; if (x.cover) a.cover = x.cover;
+        a = newAnime(x.titel, st1); a.awSlug = x.slug; if (x.cover) a.cover = x.cover;
         if (animes.some(y => y.file === a.file)) a.file = safeFileName(x.titel + " " + x.slug) + ".md";
         animes.push(a); added++;
       } else {
@@ -4031,6 +4036,7 @@ function handleAwList(d) {
       }
       x.folgen.sort((p, q) => p[0] - q[0] || p[1] - q[1]).forEach(([s, e]) => { markAwEpisode(a, s, e); eps++; });
       if (x.folgen.length && a.status === "watchlist") a.status = "schaue";
+      if (st === "auto" && x.have && x.folgen.length && a.status === "schaue") { const c = countEps(a); if (c.total && c.seen >= c.total) a.status = "geschaut"; }
       touch(a); scheduleSave(a);
     }
     dl.close(); render();
