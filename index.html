@@ -5388,6 +5388,7 @@ async function runImgLoad2(o, keep) {
     const seen = new Set(), L = list.filter(x => !seen.has(x.k) && seen.add(x.k)), ohne = L.filter(x => { const v = ALB[x.k]; return !alNeeds(x) && !(v && (v.u || v.kb)) && !x.aw; });
     addReport({ typ: "banner", gesamt: L.length, anilist: L.filter(x => ALB[x.k] && ALB[x.k].u).length, kitsu: L.filter(x => ALB[x.k] && !ALB[x.k].u && ALB[x.k].kb).length, ohneN: ohne.length, ohne: ohne.slice(0, 40).map(x => x.title), fehler: err || (list.some(alNeeds) ? list.filter(alNeeds).length + " nicht abgefragt" : ""), dauer: Date.now() - t0, gestoppt: bgStop });
     alNext = 0; if (bgStop) toast("Gestoppt"); else toast("Banner fertig – Bericht in der Statistik"); bgStop = false;
+    if (!IS_WEB) autoUploadSoon(true);   // Wunsch Luftstern: geladene Banner automatisch für Freunde hochladen (auch nach Stopp)
   }
   render();
 }
