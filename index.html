@@ -943,6 +943,29 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .awh-prog .bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
 .awh-prog .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .awh-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* Aktions-Knöpfe überarbeitet (Wunsch Luftstern): gleiche Höhe, flach, ein Hauptknopf */
+.awh-actions .btn { height: 40px !important; padding: 0 16px !important; border-radius: 6px !important; font-size: 14px; font-weight: 600; border: 1px solid transparent; }
+.awh-actions .btn .ico { opacity: 1; }
+.awh-actions .btn.awopen { background: rgba(255,255,255,.08); color: var(--strong); border-color: rgba(255,255,255,.1); }
+.awh-actions .btn.awopen:hover { background: rgba(255,255,255,.14); filter: none; }
+.awh-actions a.btn:not(.awopen) { background: none; color: var(--muted); border-color: rgba(255,255,255,.1); }
+.awh-actions a.btn:not(.awopen):hover { color: var(--strong); background: rgba(255,255,255,.06); filter: none; }
+.stpick { position: relative; }
+.stbtn { height: 40px; display: inline-flex; align-items: center; gap: 9px; padding: 0 12px 0 14px; min-width: 170px; background: rgba(255,255,255,.08); color: var(--strong); border: 1px solid rgba(255,255,255,.1); border-radius: 6px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.stbtn:hover, .stpick.open .stbtn { background: rgba(255,255,255,.14); }
+.stbtn span { flex: 1; text-align: left; }
+.stbtn .ico { transform: rotate(90deg); opacity: .7; transition: transform .15s; }
+.stpick.open .stbtn .ico { transform: rotate(-90deg); }
+.stbtn.none { color: var(--muted); }
+.stbtn .sdot, .stitem .sdot { margin: 0; flex: none; }
+.stmenu { position: fixed; left: 0; top: 0; width: max-content; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 16px 36px rgba(0,0,0,.55); padding: 4px; z-index: 60; }
+.stmenu[hidden] { display: none; }
+.stitem { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: none; border: 0; border-radius: 4px; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+.stitem:hover { background: var(--panel2); color: var(--strong); }
+.stitem span { flex: 1; }
+.stitem.on { color: var(--strong); font-weight: 600; }
+.stitem .ico { color: var(--accent); }
+.stsep { height: 1px; background: var(--line); margin: 4px 6px; }
 .awh-actions .btn, .awh-actions .status-select { width: auto; height: 38px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; }
 .awh-actions .status-select { color: #fff; border: 0; border-radius: var(--radius); font-weight: 700; }
 .awh .bsrc { position: absolute; right: 14px; bottom: 10px; z-index: 2; font-size: 11px; color: rgba(255,255,255,.75); background: rgba(6,13,34,.55); padding: 2px 8px; border-radius: 10px; }
@@ -2598,6 +2621,22 @@ function renderNav() {
 }
 
 /* =================== Ansichten =================== */
+/* Status-Auswahl als eigenes Menü (Wunsch Luftstern: statt der Browser-Auswahlliste, schlicht wie bei aniworld) */
+function stPickHTML(id, cur) {
+  const s = STATUS[cur] || STATUS.keiner;
+  const item = ([k, x]) => `<button type="button" class="stitem ${k === cur ? "on" : ""}" data-st="${k}"><i class="sdot" style="background:${x.color}"></i><span>${x.label}</span>${k === cur ? ic("check", 15) : ""}</button>`;
+  return `<div class="stpick" id="${id}"><button type="button" class="stbtn ${cur === "keiner" ? "none" : ""}" aria-haspopup="true"><i class="sdot" style="background:${s.color}"></i><span>${s.label}</span>${ic("chev", 15)}</button>
+    <div class="stmenu" hidden>${Object.entries(STATUS).filter(([k]) => k !== "keiner").map(item).join("")}<div class="stsep"></div>${item(["keiner", STATUS.keiner])}</div></div>`;
+}
+function bindStPick(id, onPick) {
+  const w = $(id); if (!w) return;
+  const m = w.querySelector(".stmenu"), b = w.querySelector(".stbtn");
+  b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; w.classList.toggle("open", !m.hidden);
+    if (!m.hidden) { const r = b.getBoundingClientRect(), h = m.offsetHeight, up = r.bottom + h + 8 > innerHeight && r.top > h + 8; m.style.left = r.left + "px"; m.style.top = (up ? r.top - h - 6 : r.bottom + 6) + "px"; m.style.minWidth = r.width + "px"; } };
+  if (!window.__stScroll) { window.__stScroll = true; addEventListener("scroll", () => document.querySelectorAll(".stpick.open").forEach(x => { x.classList.remove("open"); x.querySelector(".stmenu").hidden = true; }), { passive: true }); }
+  m.querySelectorAll("[data-st]").forEach(x => x.onclick = e => { e.stopPropagation(); m.hidden = true; w.classList.remove("open"); onPick(x.dataset.st); });
+}
+document.addEventListener("click", e => { document.querySelectorAll(".stpick.open").forEach(w => { if (!w.contains(e.target)) { w.classList.remove("open"); w.querySelector(".stmenu").hidden = true; } }); });
 /* =================== Glocke: neue Folgen (Wunsch Luftstern) ===================
    Erschienene Folgen (aus „Episoden“ der aniworld-Startseite) von Animes in deiner Liste, die du noch nicht gesehen hast.
    Gelesen-Stand pro Folge in localStorage at-bell-seen. */
@@ -3668,7 +3707,7 @@ function renderPreview() {
           ${d && d.genres && d.genres.length ? `<div class="awh-genres">${d.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
           <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>`}</div>
           <div class="awh-actions" style="margin-top:16px">
-            <select id="pvStatus" class="status-select pvstatus" style="background:${STATUS.keiner.color}" title="In eine Liste einsortieren">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === "keiner" ? "selected" : ""}>${s.hidden ? "Kein Status" : s.label}</option>`).join("")}</select>
+            ${stPickHTML("pvStatus", "keiner")}
             <a class="btn awopen" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a>
           </div>
         </div>
@@ -3720,15 +3759,15 @@ function renderPreview() {
     stampDates(a); preview = null; addAnime(a);
   });
   // Wunsch Luftstern: statt „Zu meiner Liste“ eine Status-Auswahl wie auf der Anime-Seite (Start: Kein Status)
-  $("pvStatus").onchange = (e) => {
-    const s = e.target.value; if (s === "keiner") return;
-    if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); e.target.value = "keiner"; return; }
-    if (needLogin("Melde dich an, um Animes in deine Listen einzusortieren.")) { e.target.value = "keiner"; return; }
+  bindStPick("pvStatus", s => {
+    if (s === "keiner") return false;
+    if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return false; }
+    if (needLogin("Melde dich an, um Animes in deine Listen einzusortieren.")) return false;
     const a = newAnime(P.title, s); a.awSlug = P.slug; if (P.cover) a.cover = P.cover;
     if (animes.some(y => y.file === a.file)) a.file = safeFileName(P.title + " " + P.slug) + ".md";
     if (P.d) importAll(a, P.d);
     preview = null; addAnime(a);
-  };
+  });
 }
 
 function awLinkHTML(a) {
@@ -3783,8 +3822,8 @@ function renderDetail() {
           <div class="desc clamp" id="dDesc">${desc}</div>
           <div class="awh-prog"><span><b>${seen}</b> / ${total} Folgen gesehen</span><div class="bar"><i style="width:${pct(a)}%"></i></div></div>
           <div class="awh-actions">
-            <select id="dStatus" class="status-select" style="background:${STATUS[a.status].color}">${Object.entries(STATUS).map(([k, s]) => `<option value="${k}" ${k === a.status ? "selected" : ""}>${s.hidden ? "✕ Kein Status (in keiner Liste)" : s.label}</option>`).join("")}</select>
-            ${nx ? `<button class="btn primary" id="dNext" title="${esc(nextLabel(a, nx))}">✓ ${esc(nextLabel(a, nx))}</button>` : ""}
+            ${stPickHTML("dStatus", a.status)}
+            ${nx ? `<button class="btn primary" id="dNext" title="${esc(nextLabel(a, nx))}">${ic("check", 16)} ${esc(nextLabel(a, nx))}</button>` : ""}
             ${awLinkHTML(a)}
           </div>
         </div>
@@ -3928,7 +3967,7 @@ function bindDetail(a, r) {
   const changed = () => { scheduleSave(a); render(); };
   const main = $("main");
   $("dBack").onclick = closeDetail;
-  $("dStatus").onchange = (e) => { a.status = e.target.value; changed(); };
+  bindStPick("dStatus", k => { a.status = k; changed(); });
   if ($("dNext")) $("dNext").onclick = () => markNext(a);
   $("dStars").querySelectorAll("[data-star]").forEach(b => b.onclick = () => { a.rating = +b.dataset.star === r ? "" : b.dataset.star; changed(); });
   if ($("dNotes")) $("dNotes").oninput = (e) => { a.notes = e.target.value; scheduleSave(a); };
