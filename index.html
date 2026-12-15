@@ -1116,7 +1116,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 
 /* =================== Handy (Wunsch Luftstern: ganze Website fürs Handy) =================== */
 @media (max-width: 760px) {
-  .awlink { display: none !important; }   /* Wunsch Luftstern: auf dem Handy keine aniworld-Knöpfe */
+  #btnAw { display: none !important; }   /* Wunsch Luftstern: Watchlist-Knopf im Profilmenü nicht auf dem Handy */
   .wrap { padding: 0 14px; }
   .topnav .wrap { display: flex; justify-content: space-between; height: 56px; gap: 8px; }
   .navside { display: none; }
@@ -1206,7 +1206,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="umenu" id="uMenu" hidden>
     <div class="umhead"><div id="umAcc" hidden><span class="umacc">Dein Konto</span><span class="umname" id="umName"></span></div><b id="umTitle">Anime Tracker</b><div class="storage" id="storage"></div></div>
     <button class="umi" id="btnCloud" hidden title="Anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
-    <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b>aniworld-Knopf</b></span></button>
+    <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b id="btnAwT">aniworld-Knopf</b></span></button>
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
     <button class="umi" id="btnBackup" title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
@@ -1606,7 +1606,7 @@ const FB_VER = "13.5.1";
 const Cloud = { uid: null, user: null, A: null, auth: null, fs: null, db: null, t: {}, busy: false };
 async function cloudInit() {
   if (!IS_WEB || !FB_CONFIG) return;
-  $("btnCloud").hidden = false; $("siteFoot").hidden = false;
+  $("btnCloud").hidden = false; $("siteFoot").hidden = false; $("btnAwT").textContent = "Watchlist übernehmen";
   // wie bei aniworld: abgemeldet „Anmelden“ + „Registrierung“, das Profil-Symbol erst nach der Anmeldung
   // Bis Firebase antwortet: wer zuletzt angemeldet war, sieht gleich das Profil-Symbol (kein kurzes „Anmelden“ beim Neuladen)
   { const was = !!localStorage.getItem("at-cloud-uid"); $("uWrap").hidden = !was; $("hAuth").hidden = was; }
