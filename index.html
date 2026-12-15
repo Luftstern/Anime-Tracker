@@ -1445,7 +1445,8 @@ async function cloudInit() {
   if (!IS_WEB || !FB_CONFIG) return;
   $("btnCloud").hidden = false;
   // wie bei aniworld: abgemeldet „Anmelden“ + „Registrierung“, das Profil-Symbol erst nach der Anmeldung
-  $("uWrap").hidden = true; $("hAuth").hidden = false;
+  // Bis Firebase antwortet: wer zuletzt angemeldet war, sieht gleich das Profil-Symbol (kein kurzes „Anmelden“ beim Neuladen)
+  { const was = !!localStorage.getItem("at-cloud-uid"); $("uWrap").hidden = !was; $("hAuth").hidden = was; }
   $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
   $("btnLogout").onclick = () => { $("uMenu").hidden = true; cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
@@ -2006,7 +2007,7 @@ function bannerImg(u, slug, cover, title) {
    AniList ist erreichbar (anders als aniworld), die Bilder laden direkt von anilist.co. */
 // Web-Version (Wunsch Luftstern 2026-12-15): auf einer echten Website (nicht localhost) speichert jeder im eigenen Browser, ohne Obsidian
 const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-if (IS_WEB) document.documentElement.classList.add("isweb");   // Freunde-Version: keine Lade-Anzeige unten links
+if (IS_WEB) { document.documentElement.classList.add("isweb"); try { if (FB_CONFIG && !localStorage.getItem("at-cloud-uid")) { $("uWrap").hidden = true; $("hAuth").hidden = false; } } catch (e) {} }   // Freunde-Version: keine Lade-Anzeige unten links
 let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}"); } catch (e) {}
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
 function alBanner(slug, title) { const v = ALB[alKey(slug, title)]; return (v && v.v5 && v.u) || ""; }
