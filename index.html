@@ -3234,16 +3234,22 @@ function renderList() {
   const all = filtered(animes);
   const counts = { alle: all.length };
   for (const k in STATUS) counts[k] = all.filter(a => a.status === k).length;
+  // Wunsch Luftstern: „Kein Status“ zeigt alle Animes, die in keiner Liste sind – auch Katalog-Animes ohne Notiz (z. B. auf der Website)
+  const noteSlugs = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
+  const extra = awCatalog().filter(c => c && c[0] && !noteSlugs.has(c[0])).map(c => ({ slug: c[0], title: cleanAwTitle(c[1]) || slugTitle(c[0]), cover: c[2] || "" }))
+    .filter(x => !sq || x.title.toLowerCase().includes(sq)).sort((x, y) => x.title.localeCompare(y.title, "de"));
+  if ("keiner" in counts) counts.keiner += extra.length;
   const mls = myLists(), curL = listFilter.startsWith("L:") ? mls.find(l => l.name === listFilter.slice(2)) : null;
   if (listFilter.startsWith("L:") && !curL) listFilter = "alle";
   const groups = curL ? [{ k: listFilter, s: { label: curL.name, color: curL.color }, items: sortList(all.filter(a => (a.lists || []).includes(curL.name))) }]
     : Object.keys(STATUS).filter(k => listFilter === "alle" || listFilter === k)
-    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)) })).filter(g => g.items.length);
+    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)), extra: k === "keiner" && listFilter === "keiner" ? extra : [] })).filter(g => g.items.length || g.extra.length);
   const groupHTML = (g) => {
     const s = g.s || STATUS[g.k];
     const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}</div></div>`;
+    const ex = g.extra || [];
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}${ex.map(x => `<div class="mcard" data-awslug="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
@@ -3254,6 +3260,7 @@ function renderList() {
           <div class="lprog">${progText(a)}${nx ? `<button class="plus-inline" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>
           <div class="ltype">${esc(a.format || "–")}</div>
         </div>`; }).join("")}
+        ${ex.map(x => `<div class="lrow" data-awslug="${esc(x.slug)}"><div class="lthumb" style="--c:${esc(s.color)}"><div class="tiny">${awImg(x)}</div><div class="zoom">${awImg(x)}</div></div><div class="ltitle">${esc(x.title)}</div><div class="lscore"></div><div class="lprog"></div><div class="ltype">–</div></div>`).join("")}
       </div></div>`;
   };
   $("main").innerHTML = `<div class="wrap listpage">
@@ -3280,6 +3287,7 @@ function renderList() {
   if (curL) { const r = $("main").querySelector("[data-lren]"), d = $("main").querySelector("[data-ldel]"); if (r) r.onclick = () => renameList(curL.name); if (d) d.onclick = () => deleteList(curL.name); }
   $("main").querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { listMode = b.dataset.mode; localStorage.setItem("at-listmode", listMode); render(); });
   $("sortSel").onchange = (e) => { listSort = e.target.value; render(); };
+  bindAwHome($("main"));
   $("listSearch").oninput = (e) => { search = e.target.value; $("search").value = search; const pos = e.target.selectionStart; render(); const el = $("listSearch"); el.focus(); el.setSelectionRange(pos, pos); };
   bindCards($("main"));
 }
