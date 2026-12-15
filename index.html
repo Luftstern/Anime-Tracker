@@ -415,6 +415,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .hbadges { display: flex; gap: 10px; align-items: center; }
 .hbadge { padding: 4px 11px; border-radius: 7px; font-weight: 800; font-size: 12px; color: #0c1520; }
 .hbadge.aw { background: #f4a62a; }
+.hbadge.new { background: var(--ok); }
 .hstar { color: var(--strong); font-size: 13px; font-weight: 600; }
 .hstar, .hinfo .tagp { text-shadow: none; }
 .hinfo h1 { font-size: 34px; line-height: 1.15; margin: 12px 0 6px; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -2667,6 +2668,29 @@ function bindAwHome(root) {
   bindHero();
 }
 
+function newEpSlides(h, max) {
+  if (!h || max <= 0) return [];
+  const td = today(), seen = new Set(animes.filter(a => a.status === "schaue").map(a => a.awSlug));
+  const cat = new Map(awCatalog().map(c => [c[0], c])), out = [];
+  const days = fusedDays(h).filter(d => d.datum <= td).reverse();   // neuester Tag zuerst
+  for (const d of days) for (const x of d.items.filter(y => y.on).sort((p, q) => (q.zeit || "").localeCompare(p.zeit || ""))) {
+    if (!x.slug || seen.has(x.slug)) continue; seen.add(x.slug);
+    const c = AWC[x.slug], dd = c && c.d, ct = cat.get(x.slug) || [];
+    const title = cleanAwTitle((dd && dd.serie) || x.titel || ct[1]) || slugTitle(x.slug);
+    const ban = alBanner(x.slug, title) || ((ALB[alKey(x.slug, title)] || {}).kb || "") || (awBanOk(dd && dd.banner, x.slug) ? imgCached(dd && dd.banner, x.slug, "b") : "");
+    const cov = coverImg((dd && dd.cover) || ct[2] || x.cover || "", x.slug, dd && dd.banner);
+    if (!ban && !cov) continue;
+    const day = d.datum === td ? "Heute" : d.datum === leDate("gestern", 1) ? "Gestern" : new Date(d.datum + "T12:00").toLocaleDateString("de-DE", { weekday: "long" });
+    const ep = x.s === 0 ? "Film " + x.e : x.s != null ? "Staffel " + x.s + " · Folge " + x.e : "";
+    const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
+    out.push({ ban: !!ban, title, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : { cls: "coverart", css: `background-image:url('${esc(cov)}')` }, poster: "",
+      badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>`,
+      meta: [ep, langs, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
+      desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
+      btns: `<button class="btn pill primary" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
+  }
+  return out.sort((p, q) => q.ban - p.ban).slice(0, max);   // mit echtem Banner zuerst
+}
 function heroSlides(P) {
   const slides = [];
   // Deine Animes zuerst (gerade geschaut), dann die Banner von aniworld
@@ -2678,6 +2702,8 @@ function heroSlides(P) {
       desc: a.desc || "",
       btns: `<button class="btn pill primary" data-open="${esc(a.file)}">${ic("play")} ${nx ? "Weiter: " + esc(nextLabel(a, nx)) : "Öffnen"}</button>${nx ? `<button class="btn pill" data-plus="${esc(a.file)}">✓ Gesehen</button>` : ""}` });
   }
+  // Wenig/keine eigenen Animes (z. B. neue Freunde ohne Liste): mit frisch erschienenen Folgen auffüllen (Wunsch Luftstern)
+  if (slides.length < 4) slides.push(...newEpSlides(P.h, 8 - slides.length));
   // Banner von aniworld werden nicht mehr gezeigt – nur deine Animes, die du gerade schaust
   for (const x of []) {
     const img = x.bild ? imgSrc(x.bild, x.slug, "b") : imgSrc(x.cover, x.slug);
