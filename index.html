@@ -416,6 +416,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .hbadge { padding: 4px 11px; border-radius: 7px; font-weight: 800; font-size: 12px; color: #0c1520; }
 .hbadge.aw { background: #f4a62a; }
 .hbadge.new { background: var(--ok); }
+.hlchips .lchip { font-size: 12px; padding: 3px 9px 3px 7px; }
 .hstar { color: var(--strong); font-size: 13px; font-weight: 600; }
 .hstar, .hinfo .tagp { text-shadow: none; }
 .hinfo h1 { font-size: 34px; line-height: 1.15; margin: 12px 0 6px; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -920,7 +921,8 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 @media (max-width: 760px) { .awh-in { grid-template-columns: 120px 1fr; gap: 18px; padding-top: 60px; } .awh-text h1 { font-size: 26px; } }
 
 /* Anmelde-Fenster (Website) */
-.authdlg { padding: 0; border: 0; background: transparent; width: fit-content; height: fit-content; max-width: 96vw; max-height: 96vh; overflow: auto; margin: auto; box-shadow: none; }
+.authdlg { padding: 0; border: 0; background: transparent; width: fit-content; height: fit-content; max-width: 96vw; max-height: 96vh; overflow: auto; margin: auto; box-shadow: none; scrollbar-width: none; }
+.authdlg::-webkit-scrollbar { display: none; }
 .authdlg[open] { display: block; }
 .authdlg::backdrop { background: rgba(4,8,14,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .authbox { position: relative; width: min(430px, 92vw); background: linear-gradient(180deg, var(--panel2), var(--panel) 160px); border: 1px solid rgba(255,255,255,.07); border-radius: 20px; padding: 26px 32px 22px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 30px 80px rgba(0,0,0,.55); animation: authIn .22s ease-out; }
@@ -971,6 +973,19 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .authback { position: absolute; left: 12px; top: 12px; width: 34px; height: 34px; border-radius: 10px; background: none; border: 0; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .authback:hover { background: rgba(255,255,255,.07); color: var(--strong); }
 .authfoot { text-align: center; color: var(--dim); font-size: 11.5px; margin: 12px 0 0; line-height: 1.4; }
+.acbox { width: min(470px, 92vw); }
+.achead { display: flex; align-items: center; gap: 14px; margin: 2px 40px 16px 0; }
+.achead h2 { text-align: left; font-size: 21px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.achead span { color: var(--muted); font-size: 13px; }
+.acava { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--accent), #6c5ce7); }
+.actabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--bg); border-radius: 999px; padding: 4px; margin-bottom: 6px; }
+.actabs button { height: 34px; border: 0; border-radius: 999px; background: none; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; }
+.actabs button.on { background: var(--panel2); color: var(--strong); box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.authbox .acout { background: var(--panel2); color: var(--strong); }
+.acdanger { margin-top: 18px; padding: 14px; border: 1px solid rgba(232,93,117,.35); border-radius: 14px; background: rgba(232,93,117,.06); display: flex; flex-direction: column; gap: 4px; }
+.acdanger > b { color: #ffb3c0; } .acdanger > span { color: var(--muted); font-size: 13px; }
+.authbox .acdel { background: var(--bad); color: #fff; }
+@media (max-height: 940px) { .authbox { padding-top: 20px; padding-bottom: 16px; } .authlogo { width: 42px; height: 42px; margin-bottom: 6px; } .authbox h2 { font-size: 22px; } .authsub { margin-bottom: 10px; } .authtabs { margin-bottom: 12px; } .authbox label { margin-top: 7px; } .authbox .field { height: 42px; } .authbox .authgo { margin-top: 10px; height: 46px; } .authbox .author { margin-top: 12px; } }
 @media (max-width: 480px) { .authbox { padding: 22px 18px 18px; border-radius: 16px; } }
 </style>
 </head>
@@ -999,8 +1014,8 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
     <button class="umi" id="btnCloud" hidden title="Anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
     <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b>aniworld-Knopf</b></span></button>
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
-    <button class="umi" id="btnImgs" hidden title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
-    <button class="umi" id="btnBackup" hidden title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
+    <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
+    <button class="umi" id="btnBackup" title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
     <button class="umi" id="btnWebPack" title="Alle Animes, Folgen, Banner und Cover auf die Freunde-Website hochladen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Für Freunde hochladen</b></span></button>
   </div></div>
 </div></header>
@@ -1380,7 +1395,7 @@ const Cloud = { uid: null, user: null, A: null, auth: null, fs: null, db: null, 
 async function cloudInit() {
   if (!IS_WEB || !FB_CONFIG) return;
   $("btnCloud").hidden = false;
-  $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? (confirm("Abmelden? Deine Liste bleibt in deinem Konto gespeichert.") && cloudLogout()) : cloudLogin(); };
+  $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
   try {
     // Firebase-SDK liegt als eine Datei neben der Website (firebase-sdk.js, gebaut aus npm firebase@FB_VER)
     const app = await import("./firebase-sdk.js"), auth = app, fs = app;
@@ -1388,7 +1403,7 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
-      $("btnCloudT").textContent = u ? "Abmelden (" + (u.displayName || u.email || "Konto") + ")" : "Anmelden / Registrieren";
+      $("btnCloudT").textContent = u ? "Konto (" + (u.displayName || u.email || "Konto") + ")" : "Anmelden / Registrieren";
       renderNav(); if (u) cloudPull(); else cloudHint();
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; }
@@ -1535,7 +1550,7 @@ function cloudLogin(mode, why) {
     busy(true, reg ? "Konto wird erstellt …" : "Wird angemeldet …");
     try {
       let name;
-      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Abmelden (" + name + ")"; }
+      if (reg) { name = $("auName").value.trim(); const c = await Cloud.A.createUserWithEmailAndPassword(Cloud.auth, mail, pw); await Cloud.A.updateProfile(c.user, { displayName: name }); $("btnCloudT").textContent = "Konto (" + name + ")"; }
       else { const c = await Cloud.A.signInWithEmailAndPassword(Cloud.auth, mail, pw); name = c.user.displayName || c.user.email; }
       localStorage.setItem("at-auth-mail", mail);
       dl.close(); toast(reg ? "Willkommen, " + name + "! Dein Konto ist erstellt." : "Angemeldet als " + name);
@@ -1543,6 +1558,110 @@ function cloudLogin(mode, why) {
   };
   if (!dl.open) dl.showModal();
   setTimeout(() => { const f = reg ? $("auName") : (forgot || !mailIn.value ? mailIn : $("auPw")); f && f.focus(); }, 50);
+}
+// Konto-Einstellungen wie bei aniworld: Benutzername, E-Mail, Passwort ändern, Abmelden, Konto löschen
+function acctField(id, label, icon, type, ac, extra) {
+  return `<label for="${id}">${label}<span class="authin">${aui(icon)}<input class="field${type === "password" ? " pw" : ""}" id="${id}" type="${type}" autocomplete="${ac}" ${extra || ""}>${type === "password" ? `<button type="button" class="autheye" data-for="${id}" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen">${aui("eye")}</button>` : ""}</span></label>`;
+}
+function bindEyes(root) {
+  root.querySelectorAll(".autheye").forEach(b => b.onclick = () => {
+    const inp = $(b.dataset.for), show = inp.type === "password";
+    inp.type = show ? "text" : "password"; b.innerHTML = aui(show ? "eyeoff" : "eye"); b.setAttribute("aria-pressed", show);
+    const t = show ? "Passwort verbergen" : "Passwort anzeigen"; b.setAttribute("aria-label", t); b.title = t; inp.focus();
+  });
+}
+async function acctReauth(pw) {
+  const u = Cloud.auth.currentUser, A = Cloud.A;
+  if (u.providerData.some(p => p.providerId === "password")) return A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pw));
+  return A.reauthenticateWithPopup(u, new A.GoogleAuthProvider());
+}
+function cloudAccount(tab) {
+  const u = Cloud.auth && Cloud.auth.currentUser; if (!u) return cloudLogin();
+  let dl = $("acctDlg");
+  if (!dl) { dl = document.createElement("dialog"); dl.id = "acctDlg"; dl.className = "authdlg"; document.body.appendChild(dl); dl.addEventListener("mousedown", e => { if (e.target === dl) dl.close(); }); }
+  tab = tab || "profil";
+  const hasPw = u.providerData.some(p => p.providerId === "password"), viaG = u.providerData.some(p => p.providerId === "google.com");
+  const name = u.displayName || (u.email || "").split("@")[0], ini = (name || "?").trim().charAt(0).toUpperCase();
+  const T = { profil: "Profil", email: "E-Mail", passwort: "Passwort", konto: "Konto" };
+  const pwNeed = hasPw ? acctField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : `<p class="authsub" style="text-align:left;margin:10px 0 0">Zur Sicherheit öffnet sich kurz das Google-Fenster.</p>`;
+  let body = "";
+  if (tab === "profil") body = `${acctField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}<span class="authhint">3–32 Zeichen: Buchstaben, Zahlen, - und _</span>
+    <button type="submit" class="btn primary authgo">Speichern</button>`;
+  else if (tab === "email") body = hasPw ? `<p class="authsub" style="text-align:left;margin:0 0 4px">Aktuell: <b style="color:var(--strong)">${esc(u.email || "")}</b></p>
+    ${acctField("acMail", "Neue E-Mail-Adresse", "mail", "email", "email", 'spellcheck="false"')}${pwNeed}
+    <span class="authhint">Du bekommst einen Bestätigungslink an die neue Adresse. Erst nach dem Klick darauf wird sie geändert.</span>
+    <button type="submit" class="btn primary authgo">Bestätigungslink schicken</button>`
+    : `<p class="authsub" style="text-align:left">Du bist mit Google angemeldet (<b style="color:var(--strong)">${esc(u.email || "")}</b>). Deine E-Mail-Adresse änderst du in deinem Google-Konto.</p>`;
+  else if (tab === "passwort") body = hasPw ? `${pwNeed}${acctField("acPw", "Neues Passwort", "lock", "password", "new-password")}
+    <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
+    ${acctField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
+    <button type="submit" class="btn primary authgo">Passwort ändern</button>`
+    : `<p class="authsub" style="text-align:left">Du bist mit Google angemeldet und hast kein eigenes Passwort. Dein Passwort verwaltest du in deinem Google-Konto.</p>`;
+  else body = `<button type="button" class="btn authgo acout" id="acOut">Abmelden</button>
+    <div class="acdanger"><b>Konto löschen</b><span>Löscht dein Konto und deine gespeicherte Liste in der Cloud. Das kann man nicht rückgängig machen.</span>
+    ${acctField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${hasPw ? acctField("acCur", "Passwort", "lock", "password", "current-password") : ""}
+    <button type="submit" class="btn authgo acdel">Konto endgültig löschen</button></div>`;
+  dl.innerHTML = `<form class="authbox acbox" id="acctForm" novalidate>
+    <button type="button" class="authx" id="acX" aria-label="Schließen">${aui("x")}</button>
+    <div class="achead"><div class="acava">${esc(ini)}</div><div><h2>${esc(name)}</h2><span>${esc(u.email || "")}${viaG ? " · Google" : ""}</span></div></div>
+    <div class="actabs" role="tablist">${Object.entries(T).map(([k, v]) => `<button type="button" role="tab" data-ac="${k}" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}">${v}</button>`).join("")}</div>
+    ${body}
+    <div class="autherr" id="acErr" role="alert"></div>
+  </form>`;
+  const box = $("acctForm");
+  const msg = (t, ok) => { const e = $("acErr"); e.className = "autherr" + (t ? " on" : "") + (ok ? " okmsg" : ""); e.innerHTML = t ? aui(ok ? "ok" : "alert") + `<span>${esc(t)}</span>` : ""; if (t && !ok) { box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); } };
+  const go = box.querySelector("button[type=submit]"), goT = go ? go.textContent : "";
+  const busy = on => { if (!go) return; go.disabled = on; go.innerHTML = on ? `<span class="authspin"></span>Einen Moment …` : esc(goT); };
+  const fail = e => msg(e.code === "auth/requires-recent-login" ? "Bitte melde dich kurz neu an und versuch es dann nochmal." : AUTH_ERR[e.code] || "Fehler: " + (e.code || e.message));
+  $("acX").onclick = () => dl.close();
+  box.querySelectorAll("[data-ac]").forEach(b => b.onclick = () => cloudAccount(b.dataset.ac));
+  bindEyes(box);
+  if ($("acOut")) $("acOut").onclick = () => { dl.close(); cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
+  if ($("acPw")) {
+    const COL = ["", "var(--bad)", "var(--warn)", "#9bd25a", "var(--ok)"], TXT = ["Mindestens 8 Zeichen", "Zu schwach", "Okay", "Gut", "Sehr stark"];
+    const h = (id, t, c) => { $(id).textContent = t; $(id).className = "authhint" + (c ? " " + c : ""); };
+    const upd2 = () => { const a = $("acPw").value, b = $("acPw2").value; h("acPw2H", !b ? "" : a === b ? "Passwörter stimmen überein" : "Passwörter sind nicht gleich", !b ? "" : a === b ? "good" : "bad"); };
+    $("acPw").addEventListener("input", () => { const pw = $("acPw").value, sc = pwScore(pw); $("acMeter").querySelectorAll("i").forEach((i, k) => i.style.background = k < sc ? COL[sc] : ""); h("acPwH", pw ? (pw.length < 8 ? "Noch " + (8 - pw.length) + " Zeichen" : TXT[sc]) : TXT[0]); upd2(); });
+    $("acPw2").addEventListener("input", upd2);
+  }
+  box.onsubmit = async ev => {
+    ev.preventDefault(); msg("");
+    try {
+      if (tab === "profil") {
+        const n = $("acName").value.trim();
+        if (!/^[A-Za-z0-9_-]{3,32}$/.test(n)) return msg("Benutzername: 3–32 Zeichen, nur Buchstaben, Zahlen, - und _.");
+        busy(true); await Cloud.A.updateProfile(u, { displayName: n });
+        $("btnCloudT").textContent = "Konto (" + n + ")"; renderNav(); cloudAccount("profil"); toast("Benutzername geändert"); return;
+      }
+      if (tab === "email") {
+        const m = $("acMail").value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return msg("Die neue E-Mail-Adresse ist ungültig.");
+        if (m.toLowerCase() === (u.email || "").toLowerCase()) return msg("Das ist schon deine E-Mail-Adresse.");
+        if (hasPw && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein.");
+        busy(true); await acctReauth($("acCur") && $("acCur").value); await Cloud.A.verifyBeforeUpdateEmail(u, m);
+        busy(false); msg("Link verschickt an " + m + ". Klick darauf, dann ist die neue Adresse aktiv.", true); return;
+      }
+      if (tab === "passwort") {
+        const a = $("acPw").value;
+        if (!$("acCur").value) return msg("Gib dein aktuelles Passwort ein.");
+        if (a.length < 8) return msg("Das neue Passwort braucht mindestens 8 Zeichen.");
+        if (a !== $("acPw2").value) return msg("Die neuen Passwörter sind nicht gleich.");
+        busy(true); await acctReauth($("acCur").value); await Cloud.A.updatePassword(u, a);
+        busy(false); ["acCur", "acPw", "acPw2"].forEach(i => $(i).value = ""); msg("Passwort geändert.", true); return;
+      }
+      if (tab === "konto") {
+        if ($("acDel").value.trim().toUpperCase() !== "LÖSCHEN") return msg("Tipp zum Bestätigen LÖSCHEN ein.");
+        if (hasPw && !$("acCur").value) return msg("Gib dein Passwort ein.");
+        busy(true); await acctReauth($("acCur") && $("acCur").value);
+        const F = Cloud.fs, uid = u.uid;
+        for (const d of (await F.getDocs(F.collection(Cloud.db, "users", uid, "notes"))).docs) await F.deleteDoc(d.ref);
+        try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", "einstellungen")); } catch (e) {}
+        await Cloud.A.deleteUser(u);
+        dl.close(); toast("Dein Konto wurde gelöscht."); return;
+      }
+    } catch (e) { busy(false); if (!/popup-closed|cancelled/.test(e.code || "")) fail(e); }
+  };
+  if (!dl.open) dl.showModal();
 }
 function cloudLogout() { Cloud.A && Cloud.A.signOut(Cloud.auth); }
 const cloudId = n => encodeURIComponent(n).replace(/\./g, "%2E");
@@ -2685,8 +2804,8 @@ function newEpSlides(h, max) {
     const ep = x.s === 0 ? "Film " + x.e : x.s != null ? "Staffel " + x.s + " · Folge " + x.e : "";
     const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
     out.push({ ban: !!ban, title, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : { cls: "coverart", css: `background-image:url('${esc(cov)}')` }, poster: "",
-      badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>`,
-      meta: [ep, langs, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
+      badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
+      meta: [ep, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
       desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
       btns: `<button class="btn pill primary" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
   }
@@ -3544,7 +3663,7 @@ document.querySelectorAll("#navlinks [data-view]").forEach(b => b.onclick = () =
   if (b.dataset.view !== "list" && search) { search = ""; $("search").value = ""; closeSPop(); }   // Suche zurücksetzen, sonst bleibt die Seite gefiltert
   setView(b.dataset.view);
 });
-if (IS_WEB) { $("btnWebPack").remove(); $("btnImgs").hidden = true; } else $("btnWebPack").onclick = () => { $("uMenu").hidden = true; ghUploadDialog(); };
+if (IS_WEB) { $("btnWebPack").remove(); $("btnImgs").hidden = true; $("btnBackup").hidden = true; } else $("btnWebPack").onclick = () => { $("uMenu").hidden = true; ghUploadDialog(); };
 if (IS_WEB) $("bkHint").textContent = "Deine Liste und alles andere aus diesem Browser. Damit kannst du sie auch auf einen anderen PC mitnehmen.";
 $("storage").onclick = () => {
   if (IS_WEB) { toast("Deine Liste ist in diesem Browser gespeichert. Mach ab und zu eine Sicherung."); return; }
