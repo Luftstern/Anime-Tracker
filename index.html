@@ -4855,12 +4855,29 @@ function autoUploadSoon(scan) {
     autoUpBusy = false;
   }, 90000);
 }
+/* Wunsch Luftstern: beim Hochladen nichts verlieren. Was schon im Paket auf GitHub steht, bleibt erhalten,
+   auch wenn es hier im Browser fehlt (z. B. nach dem Löschen der Websitedaten). Neues von hier gewinnt. */
+function mergeWebPack(d, old) {
+  if (!old || typeof old !== "object") return d;
+  const epN = x => ((x && x.d && x.d.staffeln) || []).reduce((n, s) => n + ((s && s.folgen) || []).length, 0);
+  if (Array.isArray(old.katalog)) { const have = new Set(d.katalog.map(c => c && c[0])); old.katalog.forEach(c => { if (Array.isArray(c) && c[0] && !have.has(c[0])) { d.katalog.push(c); have.add(c[0]); } }); }
+  if (old.alb && typeof old.alb === "object") for (const k in old.alb) {
+    const o = old.alb[k], n = d.alb[k]; if (!o) continue;
+    if (!n) { d.alb[k] = o; continue; }
+    if (n.off) continue;                                  // hier bewusst abgeschaltet → so lassen
+    const m = Object.assign({}, o); for (const f in n) if (n[f] !== "" && n[f] != null) m[f] = n[f];
+    d.alb[k] = m;
+  }
+  if (old.aw && typeof old.aw === "object") for (const k in old.aw) { const o = old.aw[k], n = d.aw[k]; if (o && o.d && (!n || epN(o) > epN(n))) d.aw[k] = o; }
+  if (old.home && (!d.home || new Date(old.home.zeit || 0) > new Date(d.home.zeit || 0))) d.home = old.home;
+  return d;
+}
 async function ghUpload(say) {
   const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
   if (!tok) throw new Error("Kein Token");
   say("Erstelle Paket …");
-  const d = await buildWebPack(), blob = new Blob([JSON.stringify(d)], { type: "application/json" });
-  const mb = blob.size / 1048576;
+  const d = await buildWebPack(); let blob = new Blob([JSON.stringify(d)], { type: "application/json" });
+  let mb = blob.size / 1048576;
   if (mb > 70) throw new Error("Paket zu groß (" + mb.toFixed(0) + " MB, GitHub erlaubt hier höchstens etwa 70 MB)");
   const url = "https://api.github.com/repos/" + repo + "/contents/webpaket.json";
   const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
@@ -4868,7 +4885,15 @@ async function ghUpload(say) {
   const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" });
   if (g.status === 401) throw new Error("Token ungültig oder abgelaufen. Bitte neu einfügen.");
   if (g.status === 403 || g.status === 404 && !(await fetch("https://api.github.com/repos/" + repo, { headers: H })).ok) throw new Error("Kein Zugriff auf " + repo + ". Hat der Token „Contents: Read and write“ für dieses Repo?");
-  const sha = g.ok ? (await g.json()).sha : undefined;
+  const meta = g.ok ? await g.json() : null, sha = meta ? meta.sha : undefined;
+  // Vorhandenes Paket holen und zusammenführen (die Contents-API liefert große Dateien ohne Inhalt, daher über download_url)
+  if (meta && meta.download_url) {
+    say("Hole vorhandenes Paket …");
+    let old = null; try { const r = await fetch(meta.download_url + (meta.download_url.includes("?") ? "&" : "?") + "ts=" + Date.now(), { cache: "no-store" }); if (r.ok) old = await r.json(); } catch (e) {}
+    if (!old) throw new Error("Vorhandenes Paket auf GitHub nicht lesbar – zur Sicherheit nichts überschrieben. Später nochmal versuchen.");
+    mergeWebPack(d, old); blob = new Blob([JSON.stringify(d)], { type: "application/json" }); mb = blob.size / 1048576;
+    if (mb > 70) throw new Error("Paket zu groß (" + mb.toFixed(0) + " MB, GitHub erlaubt hier höchstens etwa 70 MB)");
+  }
   say("Lade " + mb.toFixed(1) + " MB hoch …");
   const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Paket nicht lesbar")); r.readAsDataURL(blob); });
   const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket " + new Date().toLocaleString("de-DE"), content: b64, sha }) });
