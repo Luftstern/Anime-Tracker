@@ -995,24 +995,39 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .acdanger > b { color: #ffb3c0; } .acdanger > span { color: var(--muted); font-size: 13px; }
 .authbox .acdel { background: var(--bad); color: #fff; }
 @media (max-height: 940px) { .authbox { padding-top: 20px; padding-bottom: 16px; } .authlogo { width: 42px; height: 42px; margin-bottom: 6px; } .authbox h2 { font-size: 22px; } .authsub { margin-bottom: 10px; } .authtabs { margin-bottom: 12px; } .authbox label { margin-top: 7px; } .authbox .field { height: 42px; } .authbox .authgo { margin-top: 10px; height: 46px; } .authbox .author { margin-top: 12px; } }
-.konto { padding-top: 26px; padding-bottom: 60px; }
-.konhead { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
-.konhead h1 { margin: 0; font-size: 30px; color: var(--strong); }
-.konhead span { color: var(--muted); font-size: 14px; }
-.kongrid { display: grid; grid-template-columns: 280px 1fr; gap: 28px; align-items: start; }
-.konnav { background: var(--panel); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
-.konnav button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 20px; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
-.konnav button:last-child { border-bottom: 0; }
-.konnav button:hover { background: rgba(255,255,255,.04); color: var(--strong); }
-.konnav button.on { color: var(--accent); background: rgba(61,180,242,.08); font-weight: 700; }
+.konto { padding-top: 30px; padding-bottom: 60px; }
+.konh1 { margin: 0 0 24px; font-size: 30px; font-weight: 800; color: var(--strong); }
+.kongrid { display: grid; grid-template-columns: 300px 1fr; gap: 26px; align-items: start; }
+.konnav { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; }
+.konnav button { text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 13px 20px; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
+.konnav button:first-child { border-top: 0; }
+.konnav button:hover { background: var(--panel2); }
+.konnav button.on { color: var(--accent); }
 .konnav .konout { color: var(--muted); }
-.koncard.authbox { width: auto; max-width: none; padding: 0; gap: 0; border-radius: 12px; animation: none; box-shadow: none; background: var(--panel); border: 1px solid var(--line); overflow: hidden; }
-.konch { background: var(--panel2); padding: 16px 22px; font-weight: 800; font-size: 16px; color: var(--strong); border-bottom: 1px solid var(--line); }
-.koncb { padding: 8px 22px 22px; display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
-.konp { color: var(--muted); margin: 12px 0 4px; line-height: 1.5; }
-.konfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; }
-.konfoot .btn { height: 42px; border-radius: 10px; padding: 0 20px; font-weight: 700; }
-.konsec { background: none; border: 1px solid var(--accent); color: var(--accent); }
+.koncard { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.konch { background: var(--panel2); padding: 15px 22px; font-weight: 700; font-size: 16px; color: var(--strong); }
+.koncb { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+.kf { position: relative; background: var(--bg); border: 1px solid transparent; border-radius: 4px; padding: 8px 14px 9px; margin-top: 10px; }
+.kf:first-child { margin-top: 0; }
+.kf:focus-within { border-color: var(--accent); }
+.kf label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 1px; }
+.kfin { width: 100%; background: none; border: 0; outline: none; color: var(--strong); font: inherit; font-size: 16px; padding: 0; }
+.kfin:disabled { color: var(--muted); }
+.kf .autheye { top: 50%; transform: translateY(-50%); }
+.konnote { margin: 4px 0 6px; color: var(--text); font-size: 13.5px; }
+.konp { color: var(--text); margin: 0 0 10px; line-height: 1.5; }
+.kon .authmeter { margin-top: 6px; }
+.kon .autherr { display: none; gap: 8px; align-items: flex-start; color: #ffd3db; background: rgba(232,93,117,.12); border-radius: 4px; padding: 9px 12px; font-size: 13.5px; margin-top: 12px; }
+.kon .autherr.on { display: flex; }
+.kon .autherr.okmsg { color: #d4f5d6; background: rgba(76,202,81,.12); }
+.konfoot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+.konfoot .btn { height: 40px; border-radius: 4px; padding: 0 16px; font-weight: 600; font-size: 15px; gap: 8px; }
+.konfoot .btn.primary { background: none; border: 1px solid var(--accent); color: var(--accent); }
+.konfoot .btn.primary:hover { background: rgba(61,180,242,.1); }
+.konsec { background: none; border: 1px solid var(--line); color: var(--text); }
+.konsec:hover { border-color: var(--muted); }
+.kondel { background: none; border: 1px solid var(--bad); color: var(--bad); }
+.kondel:hover { background: rgba(232,93,117,.1); }
 .umhead .umacc { color: var(--accent); font-weight: 800; display: block; }
 .umhead .umname { color: var(--muted); font-size: 13px; }
 .umsep { height: 1px; background: var(--line); margin: 6px 4px; }
@@ -1617,6 +1632,9 @@ async function acctReauth(pw) {
   return A.reauthenticateWithPopup(u, gProvider());
 }
 let konTab = "daten";
+function konField(id, label, icon, type, ac, extra) {   // Feld wie bei aniworld: Beschriftung klein oben im Kasten
+  return `<div class="kf"><label for="${id}">${label}</label><input class="kfin" id="${id}" type="${type}" autocomplete="${ac}" ${extra || ""}>${type === "password" ? `<button type="button" class="autheye" data-for="${id}" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen">${aui("eye")}</button>` : ""}</div>`;
+}
 function cloudAccount(tab) { konTab = tab || "daten"; if (view !== "konto") prevView = view; setView("konto"); }
 function renderKonto() {
   const u = Cloud.auth && Cloud.auth.currentUser;
@@ -1625,35 +1643,35 @@ function renderKonto() {
   const hasPw = u.providerData.some(p => p.providerId === "password"), viaG = u.providerData.some(p => p.providerId === "google.com");
   const name = u.displayName || (u.email || "").split("@")[0];
   const NAV = [["daten", "Kontodaten"], ["passwort", "Passwort ändern"], ["schliessen", "Konto schließen"]];
-  const curPw = hasPw ? acctField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : "";
+  const curPw = hasPw ? konField("acCur", "Aktuelles Passwort", "lock", "password", "current-password") : "";
   let title = "", body = "";
   if (tab === "daten") {
     title = "Kontodaten";
-    body = `${acctField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}
-      <span class="authhint">3–32 Zeichen: Buchstaben, Zahlen, - und _</span>
-      ${acctField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"${hasPw ? "" : " disabled"}`)}
-      <span class="authhint">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Deine E-Mail änderst du in deinem Google-Konto."}</span>
-      ${hasPw ? `<div id="acCurWrap" hidden>${curPw}<span class="authhint">Zum Ändern der E-Mail brauchen wir dein Passwort.</span></div>` : ""}
+    body = `${konField("acName", "Benutzername", "user", "text", "username", `maxlength="32" spellcheck="false" value="${esc(u.displayName || "")}"`)}
+      <p class="konnote">Nur Buchstaben, Zahlen, - und _ (3–32 Zeichen).</p>
+      ${konField("acMail", "E-Mail-Adresse", "mail", "email", "email", `spellcheck="false" value="${esc(u.email || "")}"${hasPw ? "" : " disabled"}`)}
+      <p class="konnote">${hasPw ? "Deine aktuelle E-Mail bleibt aktiv, bis du die neue Adresse über den Bestätigungslink bestätigst." : "Du bist mit Google angemeldet. Deine E-Mail änderst du in deinem Google-Konto."}</p>
+      ${hasPw ? `<div id="acCurWrap" hidden>${curPw}<p class="konnote">Zum Ändern der E-Mail brauchen wir dein Passwort.</p></div>` : ""}
       <div class="konfoot">${hasPw ? `<button type="button" class="btn konsec" id="acToPw">Passwort ändern</button>` : "<span></span>"}<button type="submit" class="btn primary">Änderungen speichern</button></div>`;
   } else if (tab === "passwort") {
     title = "Passwort ändern";
-    body = hasPw ? `${curPw}${acctField("acPw", "Neues Passwort", "lock", "password", "new-password")}
+    body = hasPw ? `${curPw}${konField("acPw", "Neues Passwort", "lock", "password", "new-password")}
       <div class="authmeter" id="acMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="acPwH">Mindestens 8 Zeichen</span>
-      ${acctField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
+      ${konField("acPw2", "Neues Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="acPw2H"></span>
       <div class="konfoot"><span></span><button type="submit" class="btn primary">Passwort ändern</button></div>`
       : `<p class="konp">Du bist mit Google angemeldet und hast kein eigenes Passwort. Dein Passwort verwaltest du in deinem Google-Konto.</p>`;
   } else {
     title = "Konto schließen";
     body = `<p class="konp">Löscht dein Konto und deine gespeicherte Anime-Liste in der Cloud. Das kann man nicht rückgängig machen.</p>
-      ${acctField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${curPw}
+      ${konField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${curPw}
       ${hasPw ? "" : `<p class="konp" style="margin-top:8px">Zur Sicherheit öffnet sich kurz das Google-Fenster.</p>`}
-      <div class="konfoot"><span></span><button type="submit" class="btn acdel">Konto endgültig löschen</button></div>`;
+      <div class="konfoot"><span></span><button type="submit" class="btn kondel">Konto endgültig löschen</button></div>`;
   }
   $("main").innerHTML = `<div class="wrap konto">
-    <div class="konhead"><div class="acava">${esc((name || "?").charAt(0).toUpperCase())}</div><div><h1>Einstellungen</h1><span>${esc(name)} · ${esc(u.email || "")}${viaG ? " · Google" : ""}</span></div></div>
+    <h1 class="konh1">Einstellungen</h1>
     <div class="kongrid">
       <nav class="konnav">${NAV.map(([k, v]) => `<button data-kt="${k}" class="${k === tab ? "on" : ""}">${v}</button>`).join("")}<button id="konOut" class="konout">Abmelden</button></nav>
-      <form class="koncard authbox" id="acctForm" novalidate><div class="konch">${title}</div><div class="koncb">${body}<div class="autherr" id="acErr" role="alert"></div></div></form>
+      <form class="koncard kon" id="acctForm" novalidate><div class="konch">${title}</div><div class="koncb">${body}<div class="autherr" id="acErr" role="alert"></div></div></form>
     </div></div>`;
   const box = $("acctForm");
   const msg = (t, ok) => { const e = $("acErr"); e.className = "autherr" + (t ? " on" : "") + (ok ? " okmsg" : ""); e.innerHTML = t ? aui(ok ? "ok" : "alert") + `<span>${esc(t)}</span>` : ""; };
@@ -2526,7 +2544,9 @@ const FLAGSVG = {
   englisch: '<svg class="flag" viewBox="0 0 19 10"><rect width="19" height="10" fill="#b22234"/><path d="M0 1.15h19M0 2.7h19M0 4.23h19M0 5.77h19M0 7.3h19M0 8.85h19" stroke="#fff" stroke-width=".77"/><rect width="7.6" height="5.38" fill="#3c3b6e"/></svg>',
   japanisch: '<svg class="flag" viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".6" fill="#bc002d"/></svg>' };
 function langChips(L, max) {
+  const seen = new Set();   // gleiche Sprache doppelt (z. B. „Deutsch Sub“ + „Deutsch SUB“ aus Kalender) nur einmal
   const out = (L || []).map(l => { const m = String(l).match(/(deutsch|englisch|japanisch)\s*(sub|dub)/i); if (!m) return "";
+    const k = (m[1] + m[2]).toLowerCase(); if (seen.has(k)) return ""; seen.add(k);
     return `<span class="lchip ${m[2].toLowerCase()}" title="${esc(l)}">${FLAGSVG[m[1].toLowerCase()]}${m[2].toUpperCase()}</span>`; }).filter(Boolean);
   return max && out.length > max ? out.slice(0, max).join("") + `<span class="lchip more" title="${esc((L || []).join(", "))}">+${out.length - max}</span>` : out.join("");
 }
