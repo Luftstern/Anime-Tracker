@@ -682,6 +682,14 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umhead b { color: var(--strong); font-size: 14px; }
 .umi { width: 100%; display: flex; gap: 12px; align-items: center; background: none; border: 0; border-radius: 8px; padding: 10px 12px; color: var(--text); cursor: pointer; text-align: left; font: inherit; }
 .umi[hidden] { display: none; }
+.umenu-wrap[hidden], .hauth[hidden] { display: none; }
+.hright { justify-self: end; display: flex; align-items: center; }
+.hauth { display: flex; align-items: center; gap: 6px; }
+.hauth button { height: 38px; padding: 0 18px; border-radius: 999px; border: 0; font: inherit; font-size: 15px; cursor: pointer; transition: background .15s; }
+.hlogin { background: none; color: var(--strong); }
+.hlogin:hover { background: rgba(255,255,255,.07); }
+.hreg { background: var(--accent); color: #0c1520; font-weight: 700; }
+.hreg:hover { background: var(--accent-d); }
 .umi:hover { background: var(--panel2); }
 .umi .ico { flex: none; color: var(--muted); }
 .umi:hover .ico { color: var(--accent); }
@@ -1008,7 +1016,8 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
     <div class="schips"><button data-sf="alle" class="on">Alle</button><button data-sf="mine">Meine Liste</button><button data-sf="kat">Katalog</button><button data-sf="genre">Genres &amp; Listen</button></div>
     <div id="sPop" class="spop" hidden></div>
   </div>
-  <div class="umenu-wrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
+  <div class="hright"><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
+  <div class="umenu-wrap" id="uWrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
   <div class="umenu" id="uMenu" hidden>
     <div class="umhead"><b>Anime Tracker</b><div class="storage" id="storage"></div></div>
     <button class="umi" id="btnCloud" hidden title="Anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
@@ -1017,7 +1026,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
     <button class="umi" id="btnBackup" title="Daten sichern oder wiederherstellen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Sicherung</b></span></button>
     <button class="umi" id="btnWebPack" title="Alle Animes, Folgen, Banner und Cover auf die Freunde-Website hochladen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7"/><rect x="2" y="3" width="20" height="4" rx="1"/><path d="M10 12h4"/></svg><span><b>Für Freunde hochladen</b></span></button>
-  </div></div>
+  </div></div></div>
 </div></header>
 
 <main id="main"></main>
@@ -1395,6 +1404,9 @@ const Cloud = { uid: null, user: null, A: null, auth: null, fs: null, db: null, 
 async function cloudInit() {
   if (!IS_WEB || !FB_CONFIG) return;
   $("btnCloud").hidden = false;
+  // wie bei aniworld: abgemeldet „Anmelden“ + „Registrierung“, das Profil-Symbol erst nach der Anmeldung
+  $("uWrap").hidden = true; $("hAuth").hidden = false;
+  $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
   $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
   try {
     // Firebase-SDK liegt als eine Datei neben der Website (firebase-sdk.js, gebaut aus npm firebase@FB_VER)
@@ -1403,10 +1415,11 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
+      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; }
       $("btnCloudT").textContent = u ? "Konto (" + (u.displayName || u.email || "Konto") + ")" : "Anmelden / Registrieren";
       renderNav(); if (u) cloudPull(); else cloudHint();
     });
-  } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; }
+  } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
 }
 // Website: Abhaken, Status, Listen und Scannen nur mit Konto (Wunsch Luftstern). true = blockiert.
 function needLogin(why) {
