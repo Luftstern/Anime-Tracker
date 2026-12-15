@@ -683,6 +683,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umhead b { color: var(--strong); font-size: 14px; }
 .umi { width: 100%; display: flex; gap: 12px; align-items: center; background: none; border: 0; border-radius: 8px; padding: 10px 12px; color: var(--text); cursor: pointer; text-align: left; font: inherit; }
 .umi[hidden] { display: none; }
+.eprow.flash { background: rgba(61,180,242,.16) !important; transition: background .3s; }
 .umenu-wrap[hidden], .hauth[hidden] { display: none; }
 .hright { justify-self: end; display: flex; align-items: center; }
 .hauth { display: flex; align-items: center; gap: 6px; }
@@ -3440,12 +3441,18 @@ function renderPreview() {
       </div></aside>
       <section id="dEps">${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
           ${films ? `<button class="awn wide ${previewSeason === 0 ? "on" : ""}" data-pvs="0">Filme</button>` : ""}
-          ${tv.map(s => `<button class="awn ${previewSeason === s.staffel ? "on" : ""}" data-pvs="${s.staffel}">${s.staffel}</button>`).join("")}</div></div></div>
+          ${tv.map(s => `<button class="awn ${previewSeason === s.staffel ? "on" : ""}" data-pvs="${s.staffel}">${s.staffel}</button>`).join("")}</div></div>
+          ${cur && cur.folgen.length ? `<div class="awrow"><span class="awlab">${cur.staffel === 0 ? "Filme" : "Folgen"}:</span><div class="awnums">${cur.folgen.map((f, i) => `<button class="awn" data-pvj="${i}" title="${esc(cleanTitle(f.de || f.en) || "")}">${i + 1}</button>`).join("")}</div></div>` : ""}</div>
         <div class="panel nopad awtable">${cur ? cur.folgen.map((f, i) => `<div class="eprow" data-pve="${i}" title="Abhaken – legt den Anime in deiner Liste an (Shift: alle bis hier)"><span class="no">${cur.staffel === 0 ? "Film " + (i + 1) : "Folge " + (f.n || i + 1)}</span><span class="et">${esc(cleanTitle(f.de || f.en) || "–")}${f.de && f.en ? `<small>${esc(cleanTitle(f.en))}</small>` : ""}</span><span class="check" title="Gesehen">✓</span></div>`).join("") : ""}</div>`
         : `<div class="empty">Noch keine Staffeln geladen.</div>`}</section>
     </div>`;
   $("pvBack").onclick = () => { preview = null; setView(prevView || "home"); };
   $("main").querySelectorAll("[data-pvs]").forEach(b => b.onclick = () => { previewSeason = +b.dataset.pvs; render(); });
+  $("main").querySelectorAll("[data-pvj]").forEach(b => b.onclick = () => {   // Nummer anklicken → zur Folge springen
+    const row = $("main").querySelector(`[data-pve="${b.dataset.pvj}"]`); if (!row) return;
+    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" });
+    row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400);
+  });
   // Wunsch Luftstern: Folgen direkt in der Vorschau abhaken → Notiz wird automatisch angelegt (Status „Schaue gerade“)
   $("main").querySelectorAll("[data-pve]").forEach(row => row.onclick = e => {
     if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return; }
