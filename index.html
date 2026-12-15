@@ -1116,6 +1116,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 
 /* =================== Handy (Wunsch Luftstern: ganze Website fürs Handy) =================== */
 @media (max-width: 760px) {
+  .awlink { display: none !important; }   /* Wunsch Luftstern: auf dem Handy keine aniworld-Knöpfe */
   .wrap { padding: 0 14px; }
   .topnav .wrap { display: flex; justify-content: space-between; height: 56px; gap: 8px; }
   .navside { display: none; }
@@ -3215,7 +3216,7 @@ function newEpSlides(h, max) {
       badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
       meta: [ep, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
       desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
-      btns: `<button class="btn pill primary" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
+      btns: `<button class="btn pill primary awlink" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
   }
   return out.sort((p, q) => q.ban - p.ban).slice(0, max);   // mit echtem Banner zuerst
 }
@@ -3231,7 +3232,7 @@ function heroSlides(P) {
       badge: `<span class="hbadge aw">aniworld</span>${x.mine ? statusPill(x.mine) : ""}`,
       meta: esc(x.info || ""), desc: "",
       btns: x.mine ? `<button class="btn pill primary" data-open="${esc(x.mine.file)}">${ic("play")} Öffnen</button>`
-        : `<button class="btn pill primary" data-awhome="${x.key}">${ic("globe")} Auf aniworld ansehen</button><button class="btn pill" data-awadd="${x.key}">＋ Hinzufügen</button>` });
+        : `<button class="btn pill primary awlink" data-awhome="${x.key}">${ic("play")} Ansehen</button><button class="btn pill" data-awadd="${x.key}">＋ Hinzufügen</button>` });
   }
   return slides;
 }
@@ -3784,7 +3785,7 @@ function renderPreview() {
           <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>`}</div>
           <div class="awh-actions" style="margin-top:16px">
             ${stPickHTML("pvStatus", "keiner")}
-            <a class="btn awopen" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a>
+            <a class="btn awopen awlink" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>
           </div>
         </div>
       </div>
@@ -3877,15 +3878,15 @@ function renderPreview() {
 }
 
 function awLinkHTML(a) {
-  if (!a.awSlug) return `<button class="btn full awopen" id="dAwFind" title="Dieser Anime ist noch nicht mit aniworld verknüpft">${ic("globe")} Auf aniworld suchen</button>`;
+  if (!a.awSlug) return `<button class="btn full awopen awlink" id="dAwFind" title="Dieser Anime ist noch nicht verknüpft">${ic("globe")} Online suchen</button>`;
   const base = "https://aniworld.to/anime/" + encodeURIComponent(a.awSlug);
   const se = awNextSE(a);
   if (se && (se[0] > 0 || se[1] > 0)) {
     const url = base + "/staffel-" + se[0] + "/episode-" + se[1];
     const lab = se[0] === 0 ? "Film " + se[1] : "S" + se[0] + " · E" + se[1];
-    return `<a class="btn full awopen" href="${url}" target="_blank" rel="noreferrer" title="Nächste Folge auf aniworld">${ic("play")} Auf aniworld · ${lab}</a><a class="btn full" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Anime auf aniworld öffnen</a>`;
+    return `<a class="btn full awopen awlink" href="${url}" target="_blank" rel="noreferrer" title="Nächste Folge ansehen">${ic("play")} Weiterschauen · ${lab}</a><a class="btn full awlink" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Alle Folgen ansehen</a>`;
   }
-  return `<a class="btn full awopen" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Auf aniworld öffnen</a>`;
+  return `<a class="btn full awopen awlink" href="${base}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>`;
 }
 /* =================== Detailseite =================== */
 let detailSection = "folgen";
