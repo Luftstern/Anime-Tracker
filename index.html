@@ -995,6 +995,25 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .acdanger { margin-top: 18px; padding: 14px; border: 1px solid rgba(232,93,117,.35); border-radius: 14px; background: rgba(232,93,117,.06); display: flex; flex-direction: column; gap: 4px; }
 .acdanger > b { color: #ffb3c0; } .acdanger > span { color: var(--muted); font-size: 13px; }
 .authbox .acdel { background: var(--bad); color: #fff; }
+/* Anmelde-Fenster schlicht (Wunsch Luftstern: kein „AI slop“) */
+.authdlg .authbox { background: var(--panel); border: 0; border-top: 3px solid var(--accent); border-radius: 6px; padding: 28px 30px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: authIn .15s ease-out; }
+@keyframes authIn { from { opacity: 0; } to { opacity: 1; } }
+.authdlg .authbox h2 { text-align: left; font-size: 24px; font-weight: 800; margin: 0 0 14px; }
+.authdlg .authsub { text-align: left; margin: -6px 0 14px; color: var(--text); }
+.authdlg .authbox .authgoogle { border-radius: 4px; height: 44px; font-weight: 600; }
+.authdlg .authbox .author { margin: 16px 0 6px; }
+.authdlg .authbox .authgo { border-radius: 4px; height: 44px; font-size: 15px; font-weight: 700; margin-top: 14px; }
+.authdlg .authbox .authx { border-radius: 4px; }
+.authdlg .authbox .authback { display: none; }
+.authdlg .authbox .authchk { margin-top: 12px; }
+.authdlg .authbox .autherr { border-radius: 4px; border: 0; }
+.authdlg .authbox .authsw { margin-top: 14px; }
+.authdlg .kf label { display: block; margin: 0 0 1px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.authdlg .kf { margin-top: 10px; }
+.authdlg .authhint { margin-top: 3px; }
+.authdlg .kf .kfin.bad { color: #ffb3c0; }
+.authdlg .kf:has(.kfin.bad) { border-color: rgba(232,93,117,.6); }
+.authdlg .kf:has(.kfin.good) { border-color: rgba(76,202,81,.45); }
 @media (max-height: 940px) { .authbox { padding-top: 20px; padding-bottom: 16px; } .authlogo { width: 42px; height: 42px; margin-bottom: 6px; } .authbox h2 { font-size: 22px; } .authsub { margin-bottom: 10px; } .authtabs { margin-bottom: 12px; } .authbox label { margin-top: 7px; } .authbox .field { height: 42px; } .authbox .authgo { margin-top: 10px; height: 46px; } .authbox .author { margin-top: 12px; } }
 .konto { padding-top: 30px; padding-bottom: 60px; }
 .konh1 { margin: 0 0 24px; font-size: 30px; font-weight: 800; color: var(--strong); }
@@ -1515,11 +1534,10 @@ function cloudLogin(mode, why) {
   mode = mode || "login";
   const reg = mode === "reg", forgot = mode === "forgot";
   const lastMail = dl.dataset.mail || localStorage.getItem("at-auth-mail") || "";
-  const field = (id, label, icon, type, ac, extra) => `<label for="${id}">${label}<span class="authin">${aui(icon)}<input class="field${type === "password" ? " pw" : ""}" id="${id}" type="${type}" autocomplete="${ac}" ${extra || ""}>${type === "password" ? `<button type="button" class="autheye" data-for="${id}" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen">${aui("eye")}</button>` : ""}</span></label>`;
+  const field = (id, label, icon, type, ac, extra) => konField(id, label, icon, type, ac, extra).replace('class="kfin"', `class="kfin${type === "password" ? " pw" : ""}"`);
   let body;
   if (forgot) body = `
     <button type="button" class="authback" id="auBack" aria-label="Zurück">${aui("back")}</button>
-    <div class="authlogo">${aui("key", 24)}</div>
     <h2>Passwort vergessen?</h2>
     <p class="authsub">Kein Problem. Gib deine E-Mail-Adresse ein, dann schicken wir dir einen Link zum Zurücksetzen.</p>
     ${field("auMail", "E-Mail-Adresse", "mail", "email", "email", 'spellcheck="false"')}
@@ -1527,11 +1545,9 @@ function cloudLogin(mode, why) {
     <button type="submit" class="btn primary authgo" id="auGo">Link schicken</button>
     <p class="authsw"><button type="button" class="link" id="auSw">Zurück zur Anmeldung</button></p>`;
   else body = `
-    <div class="authlogo">${aui("logo", 24)}</div>
-    <h2>${reg ? "Erstelle dein Konto" : "Willkommen zurück"}</h2>
-    <p class="authsub">${why ? esc(why) : reg ? "Dann ist deine Anime-Liste auf jedem Gerät da." : "Melde dich an, um deine Liste zu laden."}</p>
-    <div class="authtabs" role="tablist"><button type="button" role="tab" id="tabLogin" class="${reg ? "" : "on"}" aria-selected="${!reg}">Anmelden</button><button type="button" role="tab" id="tabReg" class="${reg ? "on" : ""}" aria-selected="${reg}">Registrieren</button></div>
-    <button type="button" class="authgoogle" id="auGoogle">${GOOGLE_SVG}<span>Weiter mit Google</span></button>
+    <h2>${reg ? "Erstelle dein Konto" : "Anmelden"}</h2>
+    ${why ? `<p class="authsub">${esc(why)}</p>` : ""}
+    <button type="button" class="authgoogle" id="auGoogle">${GOOGLE_SVG}<span>Mit Google ${reg ? "registrieren" : "anmelden"}</span></button>
     <div class="author"><span>oder mit E-Mail</span></div>
     ${reg ? field("auName", "Benutzername", "user", "text", "username", 'maxlength="32" spellcheck="false"') + `<span class="authhint" id="auNameH">3–32 Zeichen: Buchstaben, Zahlen, - und _</span>` : ""}
     ${field("auMail", "E-Mail-Adresse", "mail", "email", "email", 'spellcheck="false"')}
@@ -1541,8 +1557,8 @@ function cloudLogin(mode, why) {
       <label class="authchk"><input type="checkbox" id="auOk"> Ich bin einverstanden, dass meine Anime-Liste in meinem Konto gespeichert wird.</label>`
       : `<span class="authhint" id="auPwH"></span><div class="authrow"><button type="button" class="link" id="auForgot">Passwort vergessen?</button></div>`}
     <div class="autherr" id="auErr" role="alert"></div>
-    <button type="submit" class="btn primary authgo" id="auGo">${reg ? "Konto erstellen" : "Anmelden"}</button>
-    <p class="authsw">${reg ? `Schon ein Konto? <button type="button" class="link" id="auSw">Anmelden</button>` : `Noch kein Konto? <button type="button" class="link" id="auSw">Kostenlos registrieren</button>`}</p>`;
+    <button type="submit" class="btn primary authgo" id="auGo">${reg ? "Registrieren" : "Anmelden"}</button>
+    <p class="authsw">${reg ? `Schon ein Konto? <button type="button" class="link" id="auSw">Anmelden</button>` : `Noch kein Konto? <button type="button" class="link" id="auSw">Registrieren</button>`}</p>`;
   dl.innerHTML = `<form class="authbox" id="authForm" novalidate>
     <button type="button" class="authx" id="authX" aria-label="Schließen">${aui("x")}</button>${body}</form>`;
   const box = $("authForm"), go = $("auGo"), goText = go.textContent;
@@ -3442,20 +3458,20 @@ function renderPreview() {
       <section id="dEps">${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
           ${films ? `<button class="awn wide ${previewSeason === 0 ? "on" : ""}" data-pvs="0">Filme</button>` : ""}
           ${tv.map(s => `<button class="awn ${previewSeason === s.staffel ? "on" : ""}" data-pvs="${s.staffel}">${s.staffel}</button>`).join("")}</div></div>
-          ${cur && cur.folgen.length ? `<div class="awrow"><span class="awlab">${cur.staffel === 0 ? "Filme" : "Folgen"}:</span><div class="awnums">${cur.folgen.map((f, i) => `<button class="awn" data-pvj="${i}" title="${esc(cleanTitle(f.de || f.en) || "")}">${i + 1}</button>`).join("")}</div></div>` : ""}</div>
+          ${cur && cur.folgen.length ? `<div class="awrow"><span class="awlab">${cur.staffel === 0 ? "Filme" : "Folgen"}:</span><div class="awnums">${cur.folgen.map((f, i) => `<button class="awn" data-pvj="${i}" title="Abhaken: ${esc(cleanTitle(f.de || f.en) || "Folge " + (i + 1))} (Shift: alle bis hier)">${i + 1}</button>`).join("")}</div></div>` : ""}</div>
         <div class="panel nopad awtable">${cur ? cur.folgen.map((f, i) => `<div class="eprow" data-pve="${i}" title="Abhaken – legt den Anime in deiner Liste an (Shift: alle bis hier)"><span class="no">${cur.staffel === 0 ? "Film " + (i + 1) : "Folge " + (f.n || i + 1)}</span><span class="et">${esc(cleanTitle(f.de || f.en) || "–")}${f.de && f.en ? `<small>${esc(cleanTitle(f.en))}</small>` : ""}</span><span class="check" title="Gesehen">✓</span></div>`).join("") : ""}</div>`
         : `<div class="empty">Noch keine Staffeln geladen.</div>`}</section>
     </div>`;
   $("pvBack").onclick = () => { preview = null; setView(prevView || "home"); };
   $("main").querySelectorAll("[data-pvs]").forEach(b => b.onclick = () => { previewSeason = +b.dataset.pvs; render(); });
-  $("main").querySelectorAll("[data-pvj]").forEach(b => b.onclick = () => {   // Nummer anklicken → zur Folge springen
-    const row = $("main").querySelector(`[data-pve="${b.dataset.pvj}"]`); if (!row) return;
-    window.scrollTo({ top: row.getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" });
-    row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 1400);
+  // Nummer anklicken = abhaken wie auf der Anime-Seite (Wunsch Luftstern; ohne Konto kommt das Anmelde-Fenster)
+  $("main").querySelectorAll("[data-pvj]").forEach(b => b.onclick = e => {
+    const row = $("main").querySelector(`[data-pve="${b.dataset.pvj}"]`); if (row) row.onclick({ shiftKey: e.shiftKey });
   });
   // Wunsch Luftstern: Folgen direkt in der Vorschau abhaken → Notiz wird automatisch angelegt (Status „Schaue gerade“)
   $("main").querySelectorAll("[data-pve]").forEach(row => row.onclick = e => {
     if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return; }
+    if (needLogin("Melde dich an, um Folgen abzuhaken.")) return;
     if (!P.d || !cur) { toast("Für diesen Anime sind noch keine Folgen geladen"); return; }
     const i = +row.dataset.pve, a = newAnime(P.title, "schaue"); a.awSlug = P.slug; if (P.cover) a.cover = P.cover;
     if (animes.some(y => y.file === a.file)) a.file = safeFileName(P.title + " " + P.slug) + ".md";
