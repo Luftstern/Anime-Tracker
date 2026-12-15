@@ -1116,7 +1116,8 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   <div class="dlg-head"><h3>aniworld-Knopf</h3></div>
   <div class="dlg-body" style="padding:0 20px 14px">
     <p class="hint">In die Lesezeichenleiste ziehen (Strg+Umschalt+B), dann auf aniworld klicken.</p>
-    <p><a id="awLink" class="btn primary" href="#" onclick="event.preventDefault(); toast('Nicht klicken, sondern in die Lesezeichenleiste ziehen');">→ Anime Tracker</a></p>
+    <p style="display:flex;gap:8px;flex-wrap:wrap"><a id="awLink" class="btn primary" href="#" draggable="true" onclick="event.preventDefault(); toast('Nicht klicken, sondern in die Lesezeichenleiste ziehen');">→ Anime Tracker</a><button class="btn" id="awCopy">Link kopieren</button></p>
+    <p class="hint" id="awCopyHint" hidden>Kopiert. In Brave: Rechtsklick auf die Lesezeichenleiste → „Lesezeichen hinzufügen“ (bzw. Strg+D auf irgendeiner Seite), Name „→ Anime Tracker“, bei URL mit Strg+V einfügen, speichern. Ein alter Knopf mit gleichem Namen kann gelöscht werden.</p>
     <div class="imgopt"><b>Neue Animes</b><select class="field" id="awNewStatus" style="padding:6px 10px"></select></div>
   </div>
   <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="awClose">Schließen</button></div>
@@ -4674,6 +4675,13 @@ function openAwDialog(a) {
     + `<option value="nur" ${newStatusPref() === "nur" ? "selected" : ""}>Nur laden (nicht in eine Liste)</option>`;
   $("awNewStatus").onchange = (e) => { if (e.target.value) localStorage.setItem("at-new-status", e.target.value); else localStorage.removeItem("at-new-status"); toast("✓ Gespeichert"); };
   $("awLink").href = AW_BOOKMARKLET;
+  $("awCopyHint").hidden = true;
+  // Falls Ziehen nicht klappt (z. B. Brave): Link kopieren und als Lesezeichen von Hand anlegen
+  $("awCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(AW_BOOKMARKLET); }
+    catch (e) { const t = document.createElement("textarea"); t.value = AW_BOOKMARKLET; dl.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    $("awCopyHint").hidden = false; toast("Link kopiert");
+  };
   $("awClose").onclick = () => dl.close();
   dl.showModal();
 }
