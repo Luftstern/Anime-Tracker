@@ -3317,18 +3317,24 @@ function deleteList(n) {
 function renderList() {
   if (listSort === "status") listSort = "title";
   const all = filtered(animes);
-  const counts = { alle: all.length };
+  // Wunsch Luftstern: Katalog-Animes ohne eigene Notiz stehen unter „Kein Status“ (neues Konto: alle dort, Status änderbar)
+  const have = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
+  const virt = awCatalog().filter(c => c && c[0] && !have.has(c[0]) && (!sq || String(c[1] || c[0]).toLowerCase().includes(sq)))
+    .map(c => ({ slug: c[0], title: c[1] || c[0], cover: c[2] || "" })).sort((x, y) => x.title.localeCompare(y.title, "de"));
+  const counts = { alle: all.length + virt.length };
   for (const k in STATUS) counts[k] = all.filter(a => a.status === k).length;
+  counts.keiner += virt.length;
   const mls = myLists(), curL = listFilter.startsWith("L:") ? mls.find(l => l.name === listFilter.slice(2)) : null;
   if (listFilter.startsWith("L:") && !curL) listFilter = "alle";
   const groups = curL ? [{ k: listFilter, s: { label: curL.name, color: curL.color }, items: sortList(all.filter(a => (a.lists || []).includes(curL.name))) }]
     : Object.keys(STATUS).filter(k => listFilter === "alle" || listFilter === k)
-    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)) })).filter(g => g.items.length);
+    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)), virt: k === "keiner" ? virt : [] })).filter(g => g.items.length || g.virt.length);
   const groupHTML = (g) => {
     const s = g.s || STATUS[g.k];
     const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}</div></div>`;
+    const vs = g.virt || [];
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
@@ -3339,6 +3345,10 @@ function renderList() {
           <div class="lprog">${progText(a)}${nx ? `<button class="plus-inline" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>
           <div class="ltype">${esc(a.format || "–")}</div>
         </div>`; }).join("")}
+        ${vs.map(x => `<div class="lrow" data-vk="${esc(x.slug)}">
+          <div class="lthumb" style="--c:${esc(STATUS.keiner.color)}"><div class="tiny">${awImg(x)}</div><div class="zoom">${awImg(x)}</div></div>
+          <div class="ltitle">${esc(x.title)}</div><div class="lscore"></div><div class="lprog"></div><div class="ltype">–</div>
+        </div>`).join("")}
       </div></div>`;
   };
   $("main").innerHTML = `<div class="wrap listpage">
@@ -3367,6 +3377,8 @@ function renderList() {
   $("sortSel").onchange = (e) => { listSort = e.target.value; render(); };
   $("listSearch").oninput = (e) => { search = e.target.value; $("search").value = search; const pos = e.target.selectionStart; render(); const el = $("listSearch"); el.focus(); el.setSelectionRange(pos, pos); };
   bindCards($("main"));
+  const vMap = new Map(virt.map(x => [x.slug, x]));
+  $("main").querySelectorAll("[data-vk]").forEach(el => el.onclick = () => { const x = vMap.get(el.dataset.vk); if (x) openPreview(x.slug, x.title, x.cover); });
 }
 
 // Folgen pro Woche aus den Daten, die beim Abhaken gespeichert werden
