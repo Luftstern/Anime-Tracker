@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anime Tracker – Luftstern's Universe</title>
+<title>Anime Tracker</title>
 <style>
 :root {
   --bg: #0c1520; --header: #111b28; --panel: #152232; --panel2: #1c2b3e; --line: #213348;
@@ -97,6 +97,9 @@ button { cursor: pointer; }
 .dot.on { background: var(--ok); } .dot.local { background: var(--warn); }
 
 main { padding-bottom: 80px; }
+.sitefoot { text-align: center; padding: 0 16px 28px; margin-top: -40px; font-size: 13px; }
+.sitefoot a { color: var(--muted); text-decoration: none; }
+.sitefoot a:hover { color: var(--strong); text-decoration: underline; }
 
 /* ---------- Abschnitte & Karten ---------- */
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin: 34px 0 14px; }
@@ -1212,6 +1215,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 </div></header>
 
 <main id="main"></main>
+<footer class="sitefoot" id="siteFoot" hidden><a href="datenschutz.html">Datenschutz</a></footer>
 <div id="pop"></div>
 
 <dialog id="addDialog">
@@ -1601,7 +1605,7 @@ const FB_VER = "13.5.1";
 const Cloud = { uid: null, user: null, A: null, auth: null, fs: null, db: null, t: {}, busy: false };
 async function cloudInit() {
   if (!IS_WEB || !FB_CONFIG) return;
-  $("btnCloud").hidden = false;
+  $("btnCloud").hidden = false; $("siteFoot").hidden = false;
   // wie bei aniworld: abgemeldet „Anmelden“ + „Registrierung“, das Profil-Symbol erst nach der Anmeldung
   // Bis Firebase antwortet: wer zuletzt angemeldet war, sieht gleich das Profil-Symbol (kein kurzes „Anmelden“ beim Neuladen)
   { const was = !!localStorage.getItem("at-cloud-uid"); $("uWrap").hidden = !was; $("hAuth").hidden = was; }
@@ -1726,7 +1730,7 @@ function cloudLogin(mode, why) {
     ${field("auPw", "Passwort", "lock", "password", reg ? "new-password" : "current-password")}
     ${reg ? `<div class="authmeter" id="auMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div><span class="authhint" id="auPwH">Mindestens 8 Zeichen</span>
       ${field("auPw2", "Passwort bestätigen", "lock", "password", "new-password")}<span class="authhint" id="auPw2H"></span>
-      <label class="authchk"><input type="checkbox" id="auOk"> Ich bin einverstanden, dass meine Anime-Liste in meinem Konto gespeichert wird.</label>`
+      <label class="authchk"><input type="checkbox" id="auOk"><span>Ich bin einverstanden, dass meine Anime-Liste in meinem Konto gespeichert wird (<a href="datenschutz.html" target="_blank" rel="noopener" style="color:var(--accent)">Datenschutz</a>).</span></label>`
       : `<span class="authhint" id="auPwH"></span><div class="authrow"><button type="button" class="link" id="auForgot">Passwort vergessen?</button></div>`}
     <div class="autherr" id="auErr" role="alert"></div>
     <button type="submit" class="btn primary authgo" id="auGo">${reg ? "Registrieren" : "Anmelden"}</button>
@@ -3515,7 +3519,7 @@ function renderKatalog() {
   const g = {}; items.forEach(x => x.genres.forEach(t => g[t] = (g[t] || 0) + 1));
   const genres = Object.entries(g).sort((x, y) => y[1] - x[1]);
   $("main").innerHTML = `<div class="wrap">
-    <div class="ahead"><h2>Katalog</h2><span class="hint">${fmtN(items.length)} Animes · ${fmtN(known)} mit Folgen und Genres${known < items.length ? ` · <button class="link" data-awhelp>mehr laden mit „Scannen …“</button>` : ""}</span>${items.some(x => !x.mine) ? `<button class="pillbtn" id="kAddAll" title="Jeden Katalog-Anime als Notiz anlegen (Kein Status), damit du alles abhaken kannst">Alle in meine Liste</button>` : ""}</div>
+    <div class="ahead"><h2>Katalog</h2><span class="hint">${fmtN(items.length)} Animes · ${fmtN(known)} mit Folgen und Genres${known < items.length ? ` · <button class="link" data-awhelp>mehr laden mit „Scannen …“</button>` : ""}</span>${!IS_WEB && items.some(x => !x.mine) ? `<button class="pillbtn" id="kAddAll" title="Jeden Katalog-Anime als Notiz anlegen (Kein Status), damit du alles abhaken kannst">Alle in meine Liste</button>` : ""}</div>
     ${items.length ? `<div class="kat-filters">
       <input class="field" id="kQ" placeholder="Titel suchen …" value="${esc(katF.q)}">
       <select class="field" id="kLen"><option value="">Alle Längen</option><option value="13">bis 13 Folgen</option><option value="26">bis 26 Folgen</option><option value="50">bis 50 Folgen</option><option value="100">bis 100 Folgen</option><option value="101">über 100 Folgen</option></select>
@@ -3530,7 +3534,7 @@ function renderKatalog() {
       <select class="field" id="kFilm"><option value="">Filme: egal</option><option value="mit">Hat Filme</option><option value="ohne">Ohne Filme</option></select>
       <button class="btn small" id="kReset" ${kfOn ? "" : "disabled"}>Filter zurücksetzen${kfOn ? " (" + kfOn + ")" : ""}</button>
     </div>
-    <div class="hint" style="margin:-4px 0 10px">Wertung, Jahr, Ausstrahlung und Studio kommen von AniList (${fmtN(withAl)} von ${fmtN(items.length)} Animes haben diese Infos, der Rest wird beim Banner-Laden ergänzt). Genre anklicken = muss dabei sein, nochmal = ausschließen, nochmal = egal.</div>
+    <div class="hint" style="margin:-4px 0 10px"${IS_WEB ? " hidden" : ""}>Wertung, Jahr, Ausstrahlung und Studio kommen von AniList (${fmtN(withAl)} von ${fmtN(items.length)} Animes haben diese Infos, der Rest wird beim Banner-Laden ergänzt). Genre anklicken = muss dabei sein, nochmal = ausschließen, nochmal = egal.</div>
     ${genres.length ? `<div class="kat-genres" id="kGen">${genres.map(([t, n]) => `<button data-g="${esc(t)}" class="${katF.genres.includes(t) ? "on" : katF.noG.includes(t) ? "no" : ""}">${katF.noG.includes(t) ? "ohne " : ""}${esc(t)}<small>${n}</small></button>`).join("")}${katF.genres.length || katF.noG.length ? `<button data-gclear>✕ Genres zurücksetzen</button>` : ""}</div>` : `<p class="hint">Genres erscheinen, sobald Animes gescannt sind.</p>`}
     <div class="hint" id="kCount" style="margin-bottom:12px"></div>
     <div class="cards" id="kGrid"></div>
