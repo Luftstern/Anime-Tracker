@@ -1566,6 +1566,20 @@ let epMode = localStorage.getItem("at-epmode") || "list";
 let epBlock = { key: "", n: 0 };
 let search = "";
 let openFile = null, prevView = "home";
+// Wunsch Luftstern: beim Neuladen auf derselben Seite bleiben (Anime-Seite, Vorschau, Einstellungen, gewählte Liste)
+const PAGE0 = (() => { try { return JSON.parse(sessionStorage.getItem("at-page") || "null"); } catch (e) { return null; } })();
+let pendingPv = null;
+if (PAGE0 && PAGE0.v) {
+  if (PAGE0.lf) listFilter = PAGE0.lf;
+  if (PAGE0.prev) prevView = PAGE0.prev;
+  if (PAGE0.v === "detail") { if (PAGE0.file) { view = "detail"; openFile = PAGE0.file; } }
+  else if (PAGE0.v === "preview") { if (PAGE0.pv && PAGE0.pv.slug) pendingPv = PAGE0.pv; }
+  else view = PAGE0.v;
+}
+function savePage() {
+  try { sessionStorage.setItem("at-page", JSON.stringify({ v: view, prev: prevView, lf: listFilter, kt: typeof konTab === "string" ? konTab : "",
+    file: view === "detail" ? openFile : null, pv: view === "preview" && preview ? { slug: preview.slug, title: preview.title, cover: preview.cover } : null })); } catch (e) {}
+}
 let detailTab = null;
 let heroIndex = 0, heroTimer = null;
 const saveTimers = {};
@@ -1807,14 +1821,14 @@ async function acctReauth(pw) {
   if (u.providerData.some(p => p.providerId === "password")) return A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, pw));
   return A.reauthenticateWithPopup(u, gProvider());
 }
-let konTab = "daten";
+let konTab = (PAGE0 && PAGE0.kt) || "daten";
 function konField(id, label, icon, type, ac, extra) {   // Feld wie bei aniworld: Beschriftung klein oben im Kasten
   return `<div class="kf"><label for="${id}">${label}</label><input class="kfin" id="${id}" type="${type}" autocomplete="${ac}" ${extra || ""}>${type === "password" ? `<button type="button" class="autheye" data-for="${id}" aria-label="Passwort anzeigen" aria-pressed="false" title="Passwort anzeigen">${aui("eye")}</button>` : ""}</div>`;
 }
 function cloudAccount(tab) { konTab = tab || "daten"; if (view !== "konto") prevView = view; setView("konto"); }
 function renderKonto() {
   const u = Cloud.auth && Cloud.auth.currentUser;
-  if (!u) { view = "home"; return renderHome(); }
+  if (!u) { if (IS_WEB && !Cloud.known) { $("main").innerHTML = `<div class="wrap konto"></div>`; return; } view = "home"; return renderHome(); }   // Anmeldung läuft noch → Seite behalten
   const tab = konTab;
   const hasPw = u.providerData.some(p => p.providerId === "password"), viaG = u.providerData.some(p => p.providerId === "google.com"), gMail = ((u.providerData.find(p => p.providerId === "google.com") || {}).email || "");
   const name = u.displayName || (u.email || "").split("@")[0];
@@ -2133,7 +2147,7 @@ async function loadAll() {
   if (!Store.mode) return;
   const files = await Store.list();
   animes = files.filter(f => /^﻿?---[\s\S]*?\ntype:\s*anime/.test(f.text)).map(f => parseNote(f.text, f.name));
-  render();
+  if (pendingPv) { const pv = pendingPv; pendingPv = null; await AWC_READY; openPreview(pv.slug, pv.title, pv.cover); } else render();
   if (!(IS_WEB && !Cloud.uid)) repairNotes();
 }
 // Repariert Einträge aus einer fehlerhaften Übernahme (Titel „Öffnen“, Profilbild als Cover, „weitere Genres anzeigen“)
@@ -2725,6 +2739,7 @@ function render() {
   try { alSweep(); } catch (e) {}
   renderNav();
   if (!Store.mode) return renderWelcome();
+  savePage();
   if (view === "detail") return renderDetail();
   if (view === "list") return renderList();
   if (view === "stats") return renderStats();
