@@ -1614,7 +1614,14 @@ async function cloudInit() {
   { const was = !!localStorage.getItem("at-cloud-uid"); $("uWrap").hidden = !was; $("hAuth").hidden = was; }
   $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
   $("verOk2").onclick = () => verifyCheck(); $("verSend2").onclick = verifySend;
-  window.addEventListener("focus", () => { if (needVerify()) verifyCheck(true); });   // nach dem Klick auf den Link im anderen Tab
+  window.addEventListener("focus", () => { if (needVerify()) verifyCheck(true); });
+  // Wunsch Luftstern (Sync verbessern): offen gebliebene Uploads nachholen, Änderungen von anderen Geräten holen
+  window.addEventListener("online", () => cloudRetry());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || !Cloud.uid) return;
+    cloudRetry();
+    if (Date.now() - (Cloud.lastPull || 0) > 60000 && view !== "konto") cloudPull(true);
+  });   // nach dem Klick auf den Link im anderen Tab
   $("btnLogout").onclick = () => { $("uMenu").hidden = true; cloudLogout(); toast("Abgemeldet. Deine Liste bleibt in deinem Konto gespeichert."); };
   $("btnCloud").onclick = () => { $("uMenu").hidden = true; Cloud.uid ? cloudAccount() : cloudLogin(); };
   try {
@@ -2012,7 +2019,7 @@ function cloudPush(name, text) {
       }
       const u = Date.now();
       await F.setDoc(ref, { name, text, u });
-      cloudBaseSet(name, u); cloudPendSet(name, false);
+      cloudBaseSet(name, u); cloudPendSet(name, false); Cloud.errShown = false;
     } catch (e) { cloudErr(e); }
   }, 1200);
 }
@@ -2021,8 +2028,12 @@ function cloudMeta() {
   clearTimeout(Cloud.t["@meta"]);
   Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", u: Date.now() }).catch(cloudErr); }, 1200);
 }
+function cloudRetry() {
+  if (!Cloud.uid) return; const local = localData(), pend = cloudPend();
+  for (const n in pend) if (n in local && !Cloud.t[n]) cloudPush(n, local[n]);
+}
 async function cloudPull(quiet) {
-  if (Cloud.busy || !Cloud.uid) return; Cloud.busy = true;
+  if (Cloud.busy || !Cloud.uid) return; Cloud.busy = true; Cloud.lastPull = Date.now();
   try {
     const F = Cloud.fs, snap = await F.getDocs(F.collection(Cloud.db, "users", Cloud.uid, "notes"));
     const remote = {}, base = {}; snap.forEach(d => { const x = d.data(); if (x && x.name) { remote[x.name] = x.text; base[x.name] = x.u || 1; } });
@@ -2031,7 +2042,7 @@ async function cloudPull(quiet) {
     const local = localData(); let up = 0, down = 0;
     // Was nur hier im Browser liegt (z. B. vor dem Anmelden abgehakt), kommt ins Konto
     // Nur bei der ersten Anmeldung in diesem Browser – sonst käme ein auf einem anderen Gerät gelöschter Anime wieder zurück
-    if (Cloud.first) { for (const n in local) if (!(n in remote)) { cloudPush(n, local[n]); up++; } }
+    if (Cloud.first) { Cloud.first = false; for (const n in local) if (!(n in remote)) { cloudPush(n, local[n]); up++; } }   // nur beim allerersten Abgleich
     else { const pend = cloudPend(); for (const n in local) if (!(n in remote)) { if (pend[n] || Cloud.t[n]) { cloudPush(n, local[n]); up++; } else { delete local[n]; down++; } } }
     // Das Konto gewinnt: so ist auf jedem Gerät derselbe Stand
     for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
@@ -4850,7 +4861,7 @@ function autoUploadSoon(scan) {
     if (!scan && Date.now() - last < 600000) return;
     if (!localStorage.getItem("at-gh-token")) { if (!sessionStorage.getItem("at-gh-ask")) { sessionStorage.setItem("at-gh-ask", "1"); ghUploadDialog(); } return; }
     autoUpBusy = true;
-    try { const info = await ghUpload(() => {}); localStorage.setItem("at-gh-last", String(Date.now())); toast("Für Freunde hochgeladen: " + info); }
+    try { const info = await ghUpload(() => {}); localStorage.setItem("at-gh-last", String(Date.now())); toast(/^unverändert/.test(info) ? "Paket für Freunde ist schon aktuell" : "Für Freunde hochgeladen: " + info); }
     catch (e) { toast("Hochladen für Freunde fehlgeschlagen: " + e.message); if (/Token/.test(e.message)) { localStorage.removeItem("at-gh-token"); ghUploadDialog(); } }
     autoUpBusy = false;
   }, 90000);
@@ -4891,7 +4902,10 @@ async function ghUpload(say) {
     say("Hole vorhandenes Paket …");
     let old = null; try { const r = await fetch(meta.download_url + (meta.download_url.includes("?") ? "&" : "?") + "ts=" + Date.now(), { cache: "no-store" }); if (r.ok) old = await r.json(); } catch (e) {}
     if (!old) throw new Error("Vorhandenes Paket auf GitHub nicht lesbar – zur Sicherheit nichts überschrieben. Später nochmal versuchen.");
-    mergeWebPack(d, old); blob = new Blob([JSON.stringify(d)], { type: "application/json" }); mb = blob.size / 1048576;
+    mergeWebPack(d, old);
+    const same = (x, y) => { const a = Object.assign({}, x), b = Object.assign({}, y); delete a.v; delete a.zeit; delete b.v; delete b.zeit; return JSON.stringify(a) === JSON.stringify(b); };
+    if (same(d, old)) return "unverändert, nichts hochgeladen";   // Freunde müssen nichts neu laden
+    blob = new Blob([JSON.stringify(d)], { type: "application/json" }); mb = blob.size / 1048576;
     if (mb > 70) throw new Error("Paket zu groß (" + mb.toFixed(0) + " MB, GitHub erlaubt hier höchstens etwa 70 MB)");
   }
   say("Lade " + mb.toFixed(1) + " MB hoch …");
