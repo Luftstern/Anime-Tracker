@@ -5234,7 +5234,23 @@ async function runQueue() {
   if (bgStop) { bgStop = false; return; }
   await runImgLoad(q, true);
 }
+/* Banner-Lauf übersteht Neuladen (Wunsch Luftstern): Auftrag in at-imgrun, Herzschlag in at-imgrun-hb.
+   Läuft er schon in einem anderen Tab, startet dieser Tab keinen zweiten (sonst teilen sich beide das AniList-Limit). */
+const IMG_TAB = Math.random().toString(36).slice(2);
+const imgRunOther = () => { try { const hb = JSON.parse(localStorage.getItem("at-imgrun-hb") || "null"); return hb && hb.id !== IMG_TAB && Date.now() - hb.t < 20000; } catch (e) { return false; } };
 async function runImgLoad(o, keep) {
+  if (imgRunOther()) { toast("Der Banner-Lauf läuft schon in einem anderen Tab"); return; }
+  localStorage.setItem("at-imgrun", JSON.stringify(Object.assign({}, o, { all: false, addAll: false })));
+  const hbBeat = () => localStorage.setItem("at-imgrun-hb", JSON.stringify({ id: IMG_TAB, t: Date.now() }));
+  hbBeat(); const hbT = setInterval(hbBeat, 5000);
+  try { await runImgLoad2(o, keep); } finally { clearInterval(hbT); localStorage.removeItem("at-imgrun-hb"); localStorage.removeItem("at-imgrun"); }
+}
+setTimeout(() => {   // nach dem Neuladen weitermachen (nur fehlende)
+  let o = null; try { o = JSON.parse(localStorage.getItem("at-imgrun") || "null"); } catch (e) {}
+  if (!o || imgRunOther() || localStorage.getItem("at-queue")) return;
+  toast("Banner-Lauf wird fortgesetzt (nur fehlende) …"); runImgLoad(o, false);
+}, 7000);
+async function runImgLoad2(o, keep) {
   if (!keep) bgStop = false;
   const L = imgLists();
   const list = [].concat(o.mine ? L.mine : [], o.home ? L.home : [], o.kat ? L.kat : []);
