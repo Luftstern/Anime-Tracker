@@ -3964,12 +3964,12 @@ function renderDetail() {
           <span class="hint">Wird automatisch in der Obsidian-Notiz gespeichert.</span>
         </div>
       </div>
-      <div class="awtools">
+      ${IS_WEB ? "" : `<div class="awtools">
           <button class="btn small" id="dAwSide">${ic("download")} ${a.awSlug ? "Von aniworld aktualisieren" : "Daten von aniworld holen"}</button>
           ${Store.mode !== "local" ? `<button class="btn small" id="dObs">${ic("note")} In Obsidian öffnen</button>` : ""}
           <button class="btn small" id="dRename">${ic("edit")} Umbenennen</button>
           <button class="btn small danger" id="dDelete">${ic("trash")} Aus Liste entfernen</button>
-      </div>
+      </div>`}
       </aside>
       <section id="dEps">${body}</section>
     </div>`;
@@ -4073,8 +4073,8 @@ function bindDetail(a, r) {
   if ($("dNext")) $("dNext").onclick = () => markNext(a);
   $("dStars").querySelectorAll("[data-star]").forEach(b => b.onclick = () => { a.rating = +b.dataset.star === r ? "" : b.dataset.star; changed(); });
   if ($("dNotes")) $("dNotes").oninput = (e) => { a.notes = e.target.value; scheduleSave(a); };
-  $("dRename").onclick = () => renameAnime(a);
-  $("dDelete").onclick = () => deleteAnime(a);
+  if ($("dRename")) $("dRename").onclick = () => renameAnime(a);
+  if ($("dDelete")) $("dDelete").onclick = () => deleteAnime(a);
   if ($("dLink")) $("dLink").onclick = () => openSearchDialog("link", a);
   if ($("dRelink")) $("dRelink").onclick = () => openSearchDialog("link", a);
   if ($("dFranchise")) $("dFranchise").onclick = () => loadFranchise(a);
