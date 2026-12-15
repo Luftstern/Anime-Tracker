@@ -1019,7 +1019,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .awinfo-grid > div b { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
 .awinfo-grid > div span { font-size: 14px; color: var(--strong); }
 .awcards .dnotes textarea { min-height: 120px; }
-.awh-actions #dNext { color: #fff; background: var(--accent); }
+.awh-actions #dNext, .awh-actions #pvNext { color: #fff; background: var(--accent); }
 .awtools { display: flex; flex-direction: column; gap: 8px; padding-bottom: 30px; }
 .awtools .btn { justify-content: center; width: 100%; }
 @media (max-width: 900px) { .awbody { grid-template-columns: 1fr; } .awside { order: 2; } }
@@ -3828,7 +3828,11 @@ function renderPreview() {
           <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>`}</div>
           <div class="awh-actions" style="margin-top:16px">
             ${stPickHTML("pvStatus", "keiner")}
-            <a class="btn awopen awlink" href="https://aniworld.to/anime/${encodeURIComponent(P.slug)}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>
+            ${(() => { const base = "https://aniworld.to/anime/" + encodeURIComponent(P.slug), t1 = tv.find(s => s.folgen.length);   // Wunsch Luftstern: gleiche Knöpfe wie auf der Anime-Seite
+              if (!t1) return `<a class="btn awopen awlink" href="${base}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>`;
+              return `<button class="btn primary" id="pvNext" title="Folge abhaken">${ic("check", 16)} ${tv.length > 1 ? "Staffel " + t1.staffel + " · " : ""}Folge 1</button>`
+                + `<a class="btn awopen awlink" href="${base}/staffel-${t1.staffel}/episode-1" target="_blank" rel="noreferrer" title="Erste Folge ansehen">${ic("play")} Ansehen · S${t1.staffel} · E1</a>`
+                + `<a class="btn awlink" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Alle Folgen ansehen</a>`; })()}
           </div>
         </div>
       </div>
@@ -3899,6 +3903,7 @@ function renderPreview() {
     if (P.d) importAll(a, P.d);
     fill(a); preview = null; return addAnime(a);
   };
+  if ($("pvNext")) $("pvNext").onclick = () => pvMake("Melde dich an, um Folgen abzuhaken.", a => { const s1 = a.seasons.find(x => !isFilm(x) && x.eps.length); if (!s1) return; s1.eps[0] = true; a.status = "schaue"; stampDates(a); toast("✓ " + a.title + " · Folge 1"); });
   $("pvStars").querySelectorAll("[data-star]").forEach(b => b.onclick = () => pvMake("Melde dich an, um Animes zu bewerten.", a => { a.rating = b.dataset.star; }));
   $("main").querySelectorAll("[data-pvl]").forEach(b => b.onclick = () => pvMake("Melde dich an, um Animes in Listen zu packen.", a => { a.lists = [b.dataset.pvl]; }));
   $("pvlNew").onclick = () => newList(n => pvMake("Melde dich an, um Animes in Listen zu packen.", a => { a.lists = [n]; }));
@@ -3927,7 +3932,7 @@ function awLinkHTML(a) {
   if (se && (se[0] > 0 || se[1] > 0)) {
     const url = base + "/staffel-" + se[0] + "/episode-" + se[1];
     const lab = se[0] === 0 ? "Film " + se[1] : "S" + se[0] + " · E" + se[1];
-    return `<a class="btn full awopen awlink" href="${url}" target="_blank" rel="noreferrer" title="Nächste Folge ansehen">${ic("play")} Weiterschauen · ${lab}</a><a class="btn full awlink" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Alle Folgen ansehen</a>`;
+    return `<a class="btn full awopen awlink" href="${url}" target="_blank" rel="noreferrer" title="Nächste Folge ansehen">${ic("play")} ${countEps(a).seen ? "Weiterschauen" : "Ansehen"} · ${lab}</a><a class="btn full awlink" href="${base}" target="_blank" rel="noreferrer">${ic("globe")} Alle Folgen ansehen</a>`;
   }
   return `<a class="btn full awopen awlink" href="${base}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>`;
 }
