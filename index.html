@@ -1766,7 +1766,7 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
-      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } }
+      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } } else if (view === "konto" && !document.querySelector("main .konto [data-kt]")) render();   /* Einstellungen nach dem Neuladen zeigen, sobald die Anmeldung da ist (Wunsch Luftstern) */
       verifyBar(); if (u && needVerify()) verifyCheck(true);
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
