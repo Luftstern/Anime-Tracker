@@ -26,6 +26,30 @@ for (const id of kTodo) {
   await sleep(700);
 }
 console.log(kn, "Kitsu-Banner gefunden");
+// TMDB-Hintergrundbilder für alles, was weder AniList- noch Kitsu-Banner hat (nur mit Secret TMDB_TOKEN)
+out.t = out.t || {};
+const TT = process.env.TMDB_TOKEN || "";
+if (TT) {
+  const titles = new Map((pack.katalog || []).map(c => [c[0], c[1]]));
+  const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
+  const tTodo = Object.entries(pack.alb || {}).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
+  console.log(tTodo.length, "TMDB-Banner zu suchen"); let tn = 0;
+  for (const k of tTodo) {
+    if (Date.now() > END) break;
+    const title = titles.get(k), q = title.replace(/\s*\((?:TV|Movie|OVA|ONA|\d{4})\)\s*$/i, ""); let url = "";
+    for (const typ of ["tv", "movie"]) {
+      let j = null;
+      try { const r = await fetch("https://api.themoviedb.org/3/search/" + typ + "?include_adult=false&query=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+        if (r.status === 429) { await sleep(10000); } else if (r.ok) j = await r.json(); else if (r.status === 401) { console.log("TMDB_TOKEN ungültig"); break; } } catch (e) {}
+      const hit = j && (j.results || []).find(x => x.backdrop_path && (() => { const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q); return a === t || b === t || (t.length > 5 && (a.startsWith(t) || t.startsWith(a))); })());
+      if (hit) { url = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path; break; }
+      await sleep(300);
+    }
+    out.t[k] = [url, Date.now()]; if (url) tn++;
+    await sleep(300);
+  }
+  console.log(tn, "TMDB-Banner gefunden");
+}
 let n = 0, fails = 0;
 for (let i = 0; i < todo.length && Date.now() < END; i++) {
   const id = todo[i]; let r;

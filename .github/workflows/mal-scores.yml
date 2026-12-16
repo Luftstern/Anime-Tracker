@@ -22,6 +22,7 @@ jobs:
       - run: node tools/mal-scores.mjs
         env:
           MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
       - name: Speichern
         run: |
           git config user.name "github-actions[bot]"

@@ -2406,6 +2406,7 @@ function bannerOpts(u, slug, cover, title) {
   if (al) o.push(["al", "AniList", al]);
   // Reihenfolge (Wunsch Luftstern): AniList → Kitsu → aniworld → Cover
   const kv = ALB[alKey(slug, title)]; if (kv && kv.kb && !kv.off) o.push(["kitsu", "Kitsu", kv.kb]);
+  if (kv && kv.tb && !kv.kb && !kv.off) o.push(["tmdb", "TMDB", kv.tb]);   // 3. Quelle: TMDB-Hintergrundbild (über GitHub, Wunsch Luftstern)
   if (aw && aw !== al) o.push(["aw", "aniworld", aw]);
   if (coverImg(cover, slug)) o.push(["cover", "Cover", ""]);
   return o;
@@ -2429,6 +2430,7 @@ if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
 if (IS_WEB) { document.documentElement.classList.add("isweb"); try { if (FB_CONFIG && !localStorage.getItem("at-cloud-uid")) { $("uWrap").hidden = true; $("hAuth").hidden = false; } } catch (e) {} }   // Freunde-Version: keine Lade-Anzeige unten links
 let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}"); } catch (e) {}
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
+function xBan(v) { return (v && !v.off && (v.kb || v.tb)) || ""; }   // Kitsu-, sonst TMDB-Banner
 function alBanner(slug, title) { const v = ALB[alKey(slug, title)]; return (v && v.v5 && v.u) || ""; }
 // AniList-Cover in hoher Auflösung (Wunsch Luftstern: bessere Cover-Qualität); aniworld-Cover nur Ersatz
 /* Fortschritt unten links (Wunsch Luftstern, wie beim Scanner): AniList X/Y · noch ca. … · fertig ca. HH:MM */
@@ -2729,6 +2731,7 @@ async function loadMalScores(fresh) {
   if (fresh || !malP) malP = fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await malP;
   if (!d || !d.s) return 0; let n = 0;
+  if (d.t) for (const k in ALB) { const v = ALB[k], x = v && !v.u && !v.kb && d.t[k]; if (x && x[0] && v.tb !== x[0]) { v.tb = x[0]; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
   if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
@@ -3507,7 +3510,7 @@ function newEpSlides(h, max) {
     if (!x.slug || seen.has(x.slug)) continue; seen.add(x.slug);
     const c = AWC[x.slug], dd = c && c.d, ct = cat.get(x.slug) || [];
     const title = cleanAwTitle((dd && dd.serie) || x.titel || ct[1]) || slugTitle(x.slug);
-    const ban = alBanner(x.slug, title) || ((ALB[alKey(x.slug, title)] || {}).kb || "") || (awBanOk(dd && dd.banner, x.slug) ? imgCached(dd && dd.banner, x.slug, "b") : "");
+    const ban = alBanner(x.slug, title) || (xBan(ALB[alKey(x.slug, title)])) || (awBanOk(dd && dd.banner, x.slug) ? imgCached(dd && dd.banner, x.slug, "b") : "");
     const cov = coverImg((dd && dd.cover) || ct[2] || x.cover || "", x.slug, dd && dd.banner);
     if (out.length >= max) break;
     const day = d.datum === td ? "Heute" : d.datum === leDate("gestern", 1) ? "Gestern" : new Date(d.datum + "T12:00").toLocaleDateString("de-DE", { weekday: "long" });
@@ -4069,7 +4072,7 @@ function renderPreview() {
   const d = P.d, st = d ? (d.staffeln || []) : [];
   const tv = st.filter(s => s.staffel > 0), films = st.find(s => s.staffel === 0);
   const eps = tv.reduce((n, s) => n + s.folgen.length, 0);
-  const ban = alBanner(P.slug, P.title) || ((ALB[alKey(P.slug, P.title)] || {}).kb || "") || (awBanOk(d && d.banner, P.slug) ? imgCached(d && d.banner, P.slug, "b") : ""), cov = coverImg(P.cover, P.slug, d && d.banner);
+  const ban = alBanner(P.slug, P.title) || (xBan(ALB[alKey(P.slug, P.title)])) || (awBanOk(d && d.banner, P.slug) ? imgCached(d && d.banner, P.slug, "b") : ""), cov = coverImg(P.cover, P.slug, d && d.banner);
   const art = ban ? `background-image:url('${esc(ban)}')` : cov ? `background-image:url('${esc(cov)}')` : `background:linear-gradient(120deg,hsl(${hue(P.title)},55%,25%),hsl(${(hue(P.title) + 60) % 360},55%,12%))`;
   if (previewSeason == null && st.length) previewSeason = (tv[0] || st[0]).staffel;
   const cur = st.find(s => s.staffel === previewSeason);
@@ -4103,7 +4106,7 @@ function renderPreview() {
           </div>
         </div>
       </div>
-      <div class="bsrc">${ban ? (alBanner(P.slug, P.title) ? "Banner: AniList" : ban === (ALB[alKey(P.slug, P.title)] || {}).kb ? "Banner: Kitsu" : "Banner: aniworld") : cov ? "Banner: Cover" : "Banner: keins"}</div>
+      <div class="bsrc">${ban ? (alBanner(P.slug, P.title) ? "Banner: AniList" : ban === (ALB[alKey(P.slug, P.title)] || {}).kb ? "Banner: Kitsu" : ban === (ALB[alKey(P.slug, P.title)] || {}).tb ? "Banner: TMDB" : "Banner: aniworld") : cov ? "Banner: Cover" : "Banner: keins"}</div>
     </div>
     <div class="wrap awbody">
       <aside class="awside"><div class="awcards">
@@ -4250,7 +4253,7 @@ function renderDetail() {
           </div>
         </div>
       </div>
-      <div class="bsrc">${(() => { const k = alKey(a.awSlug, a.title), v = ALB[k], al = alBanner(a.awSlug, a.title); return (al ? "Banner: AniList" : v && v.kb && art.css.includes(v.kb) ? "Banner: Kitsu" : "Banner: " + (art.cls ? "Cover" : /url\(/.test(art.css) ? "aniworld" : "keins")); })()}</div></div>
+      <div class="bsrc">${(() => { const k = alKey(a.awSlug, a.title), v = ALB[k], al = alBanner(a.awSlug, a.title); return (al ? "Banner: AniList" : v && v.kb && art.css.includes(v.kb) ? "Banner: Kitsu" : v && v.tb && art.css.includes(v.tb) ? "Banner: TMDB" : "Banner: " + (art.cls ? "Cover" : /url\(/.test(art.css) ? "aniworld" : "keins")); })()}</div></div>
     </div>
     <div class="wrap awbody">
       <aside class="awside">
@@ -5151,7 +5154,7 @@ function noteToAw(a) {
 }
 async function buildWebPack() {
   await AWC_READY;
-  const alb = {}; for (const k in ALB) { const v = ALB[k]; if (v && !v.off && (v.u || v.kb || v.c || v.i)) { alb[k] = Object.assign({}, v); delete alb[k].fixId; } }
+  const alb = {}; for (const k in ALB) { const v = ALB[k]; if (v && !v.off && (v.u || v.kb || v.tb || v.c || v.i)) { alb[k] = Object.assign({}, v); delete alb[k].fixId; } }
   const h = awHome(), home = h ? Object.assign({}, h, { bereiche: (h.bereiche || []).filter(b => !/weiter\s*(an)?schauen|weiterschauen|zuletzt|watchlist|abonniert|verlauf/i.test(b.titel || "")) }) : null;
   const aw = {}; for (const k in AWC) { const x = AWC[k]; if (x && !x.lite && x.d && Array.isArray(x.d.staffeln)) aw[k] = x; }   // nur Folgen-Anzahl (kleines Paket) nie hochladen
   // Animes, die als Notiz angelegt sind (fast der ganze Katalog), stecken nicht im Cache → aus der Notiz zurückbauen
