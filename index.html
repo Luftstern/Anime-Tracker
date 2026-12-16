@@ -3164,12 +3164,24 @@ function awRow(x) {
 let epOpen = {}, planMore = false, epMineOnly = false;
 const DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], DAYSL = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], MON = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 function dayLbl(datum, fb) { const d = /^\d{4}-\d\d-\d\d$/.test(datum || "") ? new Date(datum + "T12:00") : null; return d ? `<b>${DAYS[d.getDay()]}</b> ${d.getDate()}. ${MON[d.getMonth()]}` : esc(fb || ""); }
-/* aniworld nennt Zeiten in deutscher Zeit. Damit „Heute“, „kommt noch“ und die Uhr auch im Ausland stimmen (Luke in Malaysia), rechnen Episoden und Kalender in deutscher Zeit. */
+/* aniworld nennt Zeiten in deutscher Zeit; der Tracker zeigt sie in der Zeitzone des Geräts (Luke war in Malaysia, 7 Std. voraus) */
 const AW_TZ = "Europe/Berlin";
 function awISO(d) { try { return new Intl.DateTimeFormat("sv-SE", { timeZone: AW_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d || new Date()); } catch (e) { return today(); } }
-function awToday() { return awISO(new Date()); }
-const AW_OTHER_TZ = (() => { try { const n = new Date(), f = tz => n.toLocaleTimeString("de-DE", { timeZone: tz, hour: "2-digit", minute: "2-digit" }); return f(AW_TZ) !== n.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); } catch (e) { return false; } })();
-function nowClock() { let t; try { t = new Date().toLocaleTimeString("de-DE", { timeZone: AW_TZ, hour: "2-digit", minute: "2-digit" }); } catch (e) { t = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }); } return t + (AW_OTHER_TZ ? " Uhr (DE)" : " Uhr"); }
+function nowClock() { return new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"; }
+/* aniworld-Zeit (deutsche Zeit) → Datum und Uhrzeit dort, wo man gerade ist (Wunsch Luftstern) */
+function awLocal(datum, zeit) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(datum || "") || !/^\d{1,2}:\d{2}$/.test(zeit || "")) return { datum, zeit };
+  try { const [y, m, d] = datum.split("-").map(Number), [hh, mm] = zeit.split(":").map(Number), guess = Date.UTC(y, m - 1, d, hh, mm);
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: AW_TZ, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess)).map(x => [x.type, x.value]));
+    const t = new Date(guess - (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - guess));
+    return { datum: t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), zeit: String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0") };
+  } catch (e) { return { datum, zeit }; } }
+/* Kalender-Tage in Gerätezeit neu ordnen */
+function awLocalDays(tage) { const m = new Map(), other = [];
+  (tage || []).forEach(t => { if (!/^\d{4}-\d\d-\d\d$/.test(t.datum || "")) { other.push(t); return; }
+    if (!m.has(t.datum)) m.set(t.datum, []);
+    (t.items || []).forEach(x => { const L = awLocal(t.datum, x.zeit); if (!m.has(L.datum)) m.set(L.datum, []); m.get(L.datum).push(Object.assign({}, x, { zeit: L.zeit })); }); });
+  return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([datum, items]) => ({ datum, label: "", items: items.sort((a, b) => (a.zeit || "").localeCompare(b.zeit || "")) })).concat(other); }
 function epFilt(items) {
   let it = items;
   if (epMineOnly) it = it.filter(x => animes.some(a => a.awSlug === x.slug && a.status !== "keiner"));
@@ -3219,9 +3231,10 @@ function fusedDays(h) {
     (x.langs || []).forEach(l => { if (!o.langs.includes(l)) o.langs.push(l); });
     if (on) { o.on = true; if (x.zeit) o.zeit = x.zeit; } if (x.dub) o.dub = true; if (x.sub) o.sub = true;
   };
-  (h.neueste || []).forEach((d, i) => d.items.forEach(x => put(leDate(d.label, i, h.zeit), x, true)));
-  ((h.plan && h.plan.tage) || []).forEach(t => t.datum && t.items.forEach(x => put(t.datum, x, false)));
-  const now = nowClock().slice(0, 5), td = awToday();
+  const loc = (datum, x, on) => { const L = awLocal(datum, x.zeit); put(L.datum, L.zeit !== x.zeit ? Object.assign({}, x, { zeit: L.zeit }) : x, on); };
+  (h.neueste || []).forEach((d, i) => d.items.forEach(x => loc(leDate(d.label, i, h.zeit), x, true)));
+  ((h.plan && h.plan.tage) || []).forEach(t => t.datum && t.items.forEach(x => loc(t.datum, x, false)));
+  const now = nowClock().slice(0, 5), td = today();
   return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([datum, mm]) => {
     // Vergangene Tage: was im Kalender stand, ist inzwischen auf aniworld (die Liste „Neueste Episoden“ reicht nur ein paar Tage zurück)
     const items = [...mm.values()].map(x => Object.assign(x, { on: x.on || datum < td, soon: !x.on && datum >= td && (datum > td || (x.zeit || "99") > now) }))
@@ -3230,7 +3243,7 @@ function fusedDays(h) {
   });
 }
 function fusedHTML(h) {
-  const days = fusedDays(h), td = awToday();
+  const days = fusedDays(h), td = today();
   let i = planDay; if (i == null || i >= days.length) { i = days.findIndex(t => t.datum === td); if (i < 0) i = days.findIndex(t => t.datum > td); if (i < 0) i = days.length - 1; }
   const t = days[i] || { datum: td, items: [] }, list = epFilt(t.items), LIM = 24, shown = planMore ? list : list.slice(0, LIM);
   const on = list.filter(x => x.on).length, soon = list.filter(x => x.soon).length;
@@ -3246,16 +3259,16 @@ function fusedHTML(h) {
       <button class="awarrow" data-planday="${Math.min(days.length - 1, i + 1)}" ${i >= days.length - 1 ? "disabled" : ""}>›</button></div>
     <div class="epday"><span>${lbl ? lbl + " · " : ""}${dayLbl(t.datum).replace(/<\/?b>/g, "")}</span><span>${list.length} Episoden${on && soon ? ` <i>|</i> <i class="ondot"></i>${on} erschienen <i>|</i> ${soon} ${soon === 1 ? "kommt" : "kommen"} noch` : ""}</span></div>
     ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
-    <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
+    <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${ageText(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit)} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
 // Heutige Ausstrahlungen wie bei aniworld: Tages-Pillen mit Pfeilen, zwei Spalten, „Kalender“
 function planHTML(h) {
   const P = h && h.plan; if (!P || !Array.isArray(P.tage) || !P.tage.length) return "";
-  let i = planDay; if (i == null || i >= P.tage.length) { i = P.tage.findIndex(t => t.datum === awToday()); if (i < 0) i = 0; }
+  let i = planDay; if (i == null || i >= P.tage.length) { i = P.tage.findIndex(t => t.datum === today()); if (i < 0) i = 0; }
   const t = P.tage[i], list = epFilt(t.items || []), LIM = 18, shown = planMore ? list : list.slice(0, LIM);
   return `<div class="eppanel awp planpanel">
-    <div class="eppanel-head"><h3>${t.datum === awToday() ? "Heutige Ausstrahlungen" : "Ausstrahlungen"}</h3><div class="epctl"><span class="clock">${nowClock()}</span><button class="awpill" data-gocal>Kalender ${ic("chev", 14)}</button></div></div>
+    <div class="eppanel-head"><h3>${t.datum === today() ? "Heutige Ausstrahlungen" : "Ausstrahlungen"}</h3><div class="epctl"><span class="clock">${nowClock()}</span><button class="awpill" data-gocal>Kalender ${ic("chev", 14)}</button></div></div>
     <div class="awdays"><button class="awarrow" data-planday="${Math.max(0, i - 1)}" ${i === 0 ? "disabled" : ""}>‹</button>
       ${P.tage.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""}">${dayLbl(x.datum, x.label)}</button>`).join("")}
       <button class="awarrow" data-planday="${Math.min(P.tage.length - 1, i + 1)}" ${i === P.tage.length - 1 ? "disabled" : ""}>›</button></div>
@@ -3276,12 +3289,12 @@ function renderKalender() {
   html += `<div class="calbox"><div class="caltools"><label class="awswitch"><input type="checkbox" id="calMine" ${calMine ? "checked" : ""}><i></i>Nur meine Animes</label>
     <div class="seg pills"><button data-calmode="cover" class="${calMode === "cover" ? "on" : ""}">Cover</button><button data-calmode="liste" class="${calMode === "liste" ? "on" : ""}">Liste</button></div></div>`;
   let any = false;
-  for (const t of P.tage) {
-    if (/^\d{4}-\d\d-\d\d$/.test(t.datum || "") && t.datum < awToday()) continue;   // wie bei aniworld: ab heute
+  for (const t of awLocalDays(P.tage)) {
+    if (/^\d{4}-\d\d-\d\d$/.test(t.datum || "") && t.datum < today()) continue;   // wie bei aniworld: ab heute
     let items = (t.items || []).filter(x => (!calMine || animes.some(a => a.awSlug === x.slug && a.status !== "keiner")) && (!q || normTitle(cleanAwTitle(x.titel) || slugTitle(x.slug)).includes(q)));
     if (!items.length) continue; any = true;
     const d = /^\d{4}-\d\d-\d\d$/.test(t.datum || "") ? new Date(t.datum + "T12:00") : null;
-    html += `<div class="calday"><b>${d ? DAYSL[d.getDay()] : esc(t.label)}</b>${d ? `<span>${d.getDate()}. ${["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"][d.getMonth()]}</span>` : ""}${t.datum === awToday() ? `<em>Heute</em>` : ""}</div>`;
+    html += `<div class="calday"><b>${d ? DAYSL[d.getDay()] : esc(t.label)}</b>${d ? `<span>${d.getDate()}. ${["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"][d.getMonth()]}</span>` : ""}${t.datum === today() ? `<em>Heute</em>` : ""}</div>`;
     if (calMode === "liste") html += cols(items);
     else html += `<div class="calgrid">${items.map(x => { const c = cat.get(x.slug) || [], mine = animes.find(a => a.awSlug === x.slug), title = cleanAwTitle(x.titel) || c[1] || slugTitle(x.slug);
       const y = { slug: x.slug, cover: c[2] || "", title };
@@ -3474,7 +3487,7 @@ function bindAwHome(root, part) {
 
 function newEpSlides(h, max) {
   if (!h || max <= 0) return [];
-  const td = awToday(), seen = new Set();
+  const td = today(), seen = new Set();
   const cat = new Map(awCatalog().map(c => [c[0], c])), out = [];
   const days = fusedDays(h).filter(d => d.datum <= td).reverse();   // neuester Tag zuerst
   for (const d of days) for (const x of d.items.filter(y => y.on).sort((p, q) => (q.zeit || "").localeCompare(p.zeit || ""))) {
