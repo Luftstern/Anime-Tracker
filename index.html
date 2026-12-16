@@ -1335,6 +1335,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
       <button class="btn primary" id="bkAll"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Mit Bildern sichern</button>
       <button class="btn" id="bkSmall"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Ohne Bilder sichern</button>
       <button class="btn" id="bkLoad"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Wiederherstellen …</button>
+      <button class="btn" id="bkWeb" title="Deine Listen und Einträge als Datei, die du auf der Website im Admin-Modus übernehmen kannst"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Listen für die Website exportieren</button>
       <input type="file" id="bkFile" accept=".jsonl,.json,.txt" hidden>
     </div>
     <div id="bkStatus" class="hint" style="margin-top:10px"></div>
@@ -4884,13 +4885,18 @@ const GH_REPO_DEF = "Luftstern/Anime-Tracker";
 function adminDialog() {
   let dl = $("admDialog");
   if (!dl) { dl = document.createElement("dialog"); dl.id = "admDialog"; document.body.appendChild(dl); }
-  dl.innerHTML = WEB_ADMIN ? `<div class="dlg-head"><b>Admin-Modus</b></div><div style="padding:16px 20px;max-width:480px"><p class="hint" style="margin:0">Der Admin-Modus ist in diesem Browser an. Beim Beenden wird dein GitHub-Schlüssel aus diesem Browser gelöscht und du siehst wieder die Freunde-Ansicht.</p></div>
+  dl.innerHTML = WEB_ADMIN ? `<div class="dlg-head"><b>Admin-Modus</b></div><div style="padding:16px 20px;max-width:480px"><p class="hint" style="margin:0">Der Admin-Modus ist in diesem Browser an. Beim Beenden wird dein GitHub-Schlüssel aus diesem Browser gelöscht und du siehst wieder die Freunde-Ansicht.</p>
+    <p class="hint" style="margin:12px 0 8px"><b>Listen von localhost übernehmen:</b> Auf localhost unter Profil → Sicherung „Listen für die Website exportieren“ drücken, dann die Datei hier auswählen.</p>
+    <button class="btn small" id="admImp">Datei von localhost auswählen</button><input type="file" id="admFile" accept=".json" hidden><div id="admState" class="hint" style="margin-top:8px"></div></div>
     <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="admClose">Schließen</button><button class="btn small danger" id="admOff">Admin-Modus beenden</button></div>`
   : `<div class="dlg-head"><b>Admin-Modus einschalten</b></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:520px">
     <p class="hint" style="margin:0">Füge deinen GitHub-Schlüssel ein (derselbe wie im lokalen Tracker). Er wird geprüft und nur in diesem Browser gespeichert.</p>
     <input class="field" id="admTok" type="password" placeholder="github_pat_…" autocomplete="off"><div id="admState" class="hint"></div></div>
     <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="admClose">Abbrechen</button><button class="btn primary small" id="admGo">Einschalten</button></div>`;
   $("admClose").onclick = () => dl.close();
+  if ($("admImp")) { $("admImp").onclick = () => $("admFile").click(); $("admFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    $("admImp").disabled = true; try { const r = await importNotesForWeb(f, m => { $("admState").textContent = m; }); if (r) { $("admState").textContent = "✓ " + r + ". Sie werden in dein Konto gespeichert."; toast("✓ " + r); } else $("admState").textContent = ""; }
+    catch (x) { $("admState").textContent = "Fehler: " + x.message; } $("admImp").disabled = false; }; }
   if ($("admOff")) $("admOff").onclick = () => { localStorage.removeItem("at-gh-token"); location.hash = ""; location.reload(); };
   if ($("admGo")) $("admGo").onclick = async () => {
     const t = $("admTok").value.trim(), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
@@ -5314,6 +5320,28 @@ async function autoBackup() {
   try { const v = await (await fetch("/api/ping")).json(); if (!v || !(v.version >= 3)) return; } catch (e) { return; }
   try { if (await makeBackup(false, true)) localStorage.setItem("at-auto-backup", today()); } catch (e) {}
 }
+/* Listen und Einträge von localhost auf die Website mitnehmen (Wunsch Luftstern 16.12.): nur Animes, an denen du etwas gemacht hast
+   (Status, Liste, Bewertung, Notiz oder gesehene Folgen). Die übrigen Katalog-Animes zeigt die Website sowieso unter „Kein Status“. */
+function notesForWeb() { return animes.filter(a => a.status !== "keiner" || (a.lists || []).length || parseFloat(a.rating) > 0 || (a.notes || "").trim() || countEps(a).seen); }
+function exportNotesForWeb() {
+  const L = notesForWeb(), d = { animeTrackerNotes: 1, zeit: new Date().toISOString(), mylists: localStorage.getItem("at-mylists") || "[]", notes: L.map(a => ({ name: a.file, text: serializeNote(a) })) };
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); a.download = "Anime-Tracker-fuer-Website-" + today() + ".json";
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+  $("bkStatus").textContent = "✓ " + fmtN(L.length) + " Einträge exportiert. Die Datei liegt in deinem Download-Ordner. Auf der Website: Profil → Admin-Modus → Listen von localhost übernehmen.";
+}
+async function importNotesForWeb(file, say) {
+  let d; try { d = JSON.parse(await file.text()); } catch (e) {}
+  if (!d || !d.animeTrackerNotes || !Array.isArray(d.notes)) throw new Error("Das ist keine Export-Datei von localhost.");
+  if (!Cloud.uid) throw new Error("Melde dich zuerst mit deinem Konto an.");
+  const have = new Set(animes.map(a => a.file)), same = d.notes.filter(n => have.has(n.name)).length;
+  if (!confirm(fmtN(d.notes.length) + " Einträge von localhost (" + new Date(d.zeit).toLocaleString("de-DE") + ") in dein Konto übernehmen?" + (same ? "\n" + fmtN(same) + " davon gibt es schon im Konto, die werden mit localhost zusammengeführt." : ""))) return "";
+  try { const cur = JSON.parse(localStorage.getItem("at-mylists") || "[]"), add = JSON.parse(d.mylists || "[]"); saveListReg([...new Set([...cur, ...add])]); } catch (e) {}
+  let i = 0;
+  for (const n of d.notes) { if (!n || !/\.md$/i.test(n.name || "") || typeof n.text !== "string") continue;
+    await Store.write(n.name, n.text); if (++i % 25 === 0) { say("Übernehme … " + i + " / " + d.notes.length); await new Promise(r => setTimeout(r, 400)); } }
+  await loadAll();
+  return fmtN(i) + " Einträge übernommen";
+}
 async function makeBackup(withImgs, auto) {
   const st = auto ? { set textContent(v) {}, set innerHTML(v) {} } : $("bkStatus"), parts = [JSON.stringify({ animeTrackerBackup: 1, zeit: new Date().toISOString(), bilder: withImgs }) + "\n"];
   st.textContent = "Sammle Daten …";
@@ -5528,6 +5556,7 @@ $("btnBackup").onclick = async () => {
   $("bkAll").onclick = () => makeBackup(true); $("bkSmall").onclick = () => makeBackup(false);
   $("bkLoad").onclick = () => $("bkFile").click();
   $("bkFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadBackup(f); };
+  $("bkWeb").hidden = IS_WEB; $("bkWeb").onclick = exportNotesForWeb;
   $("bkClose").onclick = () => dl.close();
   dl.showModal();
 };
