@@ -3420,7 +3420,7 @@ function renderList() {
     const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
     const vs = g.virt || [];
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen) })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
