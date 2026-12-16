@@ -2746,7 +2746,7 @@ async function loadMalScores(fresh) {
   if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
   return n;
 }
-setTimeout(loadMalScores, 1200);
+setTimeout(loadMalScores, 0);
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) { if (im.naturalWidth || !im.src) im.classList.add("ld"); else imgFail(im); return; }
   if (!/aniworld\.to\//.test(im.src)) return; const r = im.getBoundingClientRect(); if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;   // nur sichtbare Bilder
   if (im.dataset.ws !== im.src) { im.dataset.ws = im.src; im.dataset.wt = Date.now(); return; }
@@ -5618,7 +5618,7 @@ function routeAw(t, a) {
     if (d.gesamt && !d.teil) d = { gesamt: true, watchlist: d.watchlist, verlauf: d.verlauf, bericht: d.bericht };
     else if (!(d.liste && !d.katalog)) { toast("Hier kannst du nur deine Watchlist und deinen Verlauf scannen."); return false; }
   }
-  if (!WEBF && !d.teil) autoUploadSoon(!!d.gesamt);   // Wunsch Luftstern: nach dem Scan automatisch für Freunde hochladen
+  if (!WEBF && !d.teil) autoUploadSoon(!!d.gesamt || !!d.slug);   // auch Einzel-Scan sofort hochladen (sonst fehlt es auf dem Handy)   // Wunsch Luftstern: nach dem Scan automatisch für Freunde hochladen
   if (d.bilder) { saveImgs(d.bilder).then(() => render()); delete d.bilder; }
   if (d.gesamt) { handleScan(d); return true; }
   if (d.liste) { handleAwList(d); return true; }
