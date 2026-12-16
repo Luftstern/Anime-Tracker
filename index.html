@@ -5029,11 +5029,11 @@ function adminDialog() {
     <input class="field" id="admTok" type="password" placeholder="github_pat_…" autocomplete="off"><div id="admState" class="hint"></div></div>
     <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="admClose">Abbrechen</button><button class="btn primary small" id="admGo">Einschalten</button></div>`;
   $("admClose").onclick = () => dl.close();
-  if ($("admBind")) $("admBind").onclick = () => { localStorage.setItem("at-gh-admin-uid", Cloud.uid); location.hash = ""; location.reload(); };   // einmalig: Schlüssel von vor der Konto-Bindung
+  if ($("admBind")) $("admBind").onclick = () => { localStorage.setItem("at-gh-admin-uid", Cloud.uid); history.replaceState(null, "", location.pathname + location.search); location.reload(); };   // einmalig: Schlüssel von vor der Konto-Bindung
   if ($("admImp")) { $("admImp").onclick = () => $("admFile").click(); $("admFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     $("admImp").disabled = true; try { const r = await importNotesForWeb(f, m => { $("admState").textContent = m; }); if (r) { $("admState").textContent = "✓ " + r + ". Sie werden in dein Konto gespeichert."; toast("✓ " + r); } else $("admState").textContent = ""; }
     catch (x) { $("admState").textContent = "Fehler: " + x.message; } $("admImp").disabled = false; }; }
-  if ($("admOff")) $("admOff").onclick = () => { localStorage.removeItem("at-gh-token"); localStorage.removeItem("at-gh-admin-uid"); location.hash = ""; location.reload(); };
+  if ($("admOff")) $("admOff").onclick = () => { localStorage.removeItem("at-gh-token"); localStorage.removeItem("at-gh-admin-uid"); history.replaceState(null, "", location.pathname + location.search); location.reload(); };
   if ($("admGo")) $("admGo").onclick = async () => {
     const t = $("admTok").value.trim(), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
     if (!t) { $("admState").textContent = "Bitte zuerst den Schlüssel einfügen."; return; }
@@ -5042,7 +5042,7 @@ function adminDialog() {
     try { const r = await fetch("https://api.github.com/repos/" + repo, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
       const j = r.ok ? await r.json() : null;
       if (!j || !j.permissions || !j.permissions.push) throw new Error(r.ok ? "Der Schlüssel darf nicht in " + repo + " schreiben." : "Schlüssel ungültig (GitHub " + r.status + ").");
-      localStorage.setItem("at-gh-token", t); localStorage.setItem("at-gh-admin-uid", Cloud.uid); location.hash = ""; location.reload();
+      localStorage.setItem("at-gh-token", t); localStorage.setItem("at-gh-admin-uid", Cloud.uid); history.replaceState(null, "", location.pathname + location.search); location.reload();
     } catch (e) { $("admState").textContent = "Fehler: " + e.message; $("admGo").disabled = false; }
   };
   if (!dl.open) dl.showModal();
