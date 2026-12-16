@@ -2556,6 +2556,7 @@ function alPick(L, q) {
   if (!ok.length) return null;                                     // nichts Passendes → aniworld-Banner bleibt
   return ok[0].bannerImage ? ok[0] : (ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]);
 }
+function awYrTxt(slug, yr) { const x = slug && typeof AWC !== "undefined" && AWC[slug], b = x && x.d && +x.d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
 function awYr(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return (x && x.d && +x.d.jahr) || 0; }   // Startjahr von aniworld (Scan)
 function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
@@ -3883,7 +3884,7 @@ function renderKatalog() {
     $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
       <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine ? listTags(x.mine) : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
-      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
+      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", awYrTxt(x.slug, x.i.yr)].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
     if (!NOHOVER) $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
     $("kGrid").querySelectorAll("[data-k]").forEach(el => el.onclick = () => { const x = items.find(y => y.slug === el.dataset.k); if (x.mine) openDetail(x.mine.file); else openPreview(x.slug, x.title, x.cover); });
@@ -4097,7 +4098,7 @@ function renderPreview() {
           ${(() => { const parts = [];
             if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`);
             if (info && (info.stu || []).length) parts.push(`<span>Studio <b>${esc(info.stu.join(", "))}</b></span>`);
-            if (info && info.yr) parts.push(`<span>Jahr <b>${info.yr}</b></span>`);
+            if (info && info.yr) parts.push(`<span>Jahr <b>${awYrTxt(P.slug, info.yr)}</b></span>`);
             if (info && info.du) parts.push(`<span><b>${info.du} min</b> pro Folge</span>`);
             if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
             return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
@@ -4245,7 +4246,7 @@ function renderDetail() {
           ${(() => { const i = alInfo(a), at = airingText(a); const parts = [];
             if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);
             if (i && (i.stu || []).length) parts.push(`<span>Studio <b>${esc(i.stu.join(", "))}</b></span>`);
-            if (i && i.yr) parts.push(`<span>Jahr <b>${i.yr}</b></span>`);
+            if (i && i.yr) parts.push(`<span>Jahr <b>${awYrTxt(a.awSlug, i.yr)}</b></span>`);
             if (i && i.du) parts.push(`<span><b>${i.du} min</b> pro Folge</span>`);
             if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
             return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
