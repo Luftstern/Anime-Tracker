@@ -143,7 +143,7 @@ main { padding-bottom: 80px; }
 #nachBar button { background: rgba(11,22,34,.85); color: #fff; border: 0; border-radius: 999px; padding: 4px 12px; font-weight: 700; cursor: pointer; font-size: 12px; }
 .nachfix { display: flex; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #1c2c3f; }
 .nachfix span { flex: 1; }
-#alWidget { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
+#alWidget { position: fixed; right: 10px; bottom: 10px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
 html, body { overflow-x: clip; }
 .awdays, .lfilters, .stabs2, .schips { scrollbar-width: none; } .awdays::-webkit-scrollbar, .lfilters::-webkit-scrollbar, .stabs2::-webkit-scrollbar, .schips::-webkit-scrollbar { display: none; }   /* Wischleisten ohne sichtbare Bildlaufleiste */   /* Wunsch Luftstern: keine waagerechte Bildlaufleiste auf der Startseite */
@@ -2457,6 +2457,7 @@ function alWidget(done, total, t0, wait, end, src) {
   src = src || "AniList";
   let el = $("alWidget");
   if (!el) { el = document.createElement("div"); el.id = "alWidget"; document.body.appendChild(el); }
+  { const sw = $("scanWidget"); el.style.bottom = sw && sw.classList.contains("show") ? (sw.offsetHeight + 20) + "px" : ""; }   /* immer rechts im Ablauf, über dem Scan-Fenster */
   if (!el.dataset.tg) { el.dataset.tg = 1; el.addEventListener("click", e => { if (imgSteps && e.target.closest(".wtoggle")) { if (localStorage.getItem("at-w-min")) localStorage.removeItem("at-w-min"); else localStorage.setItem("at-w-min", "1"); el.classList.toggle("min"); if (el._last) { const [d, t, a, w, q] = el._last; el.innerHTML = imgStepsHTML(d, t, a, w, q); } } }); }
   if (imgSteps) { el.style.pointerEvents = "auto"; el.className = "show steps" + (localStorage.getItem("at-w-min") ? " min" : "");
     if (end) { const x = imgSteps.find(z => z.k === src); if (x) { x.st = bgStop ? "stop" : "ok"; if (!x.i && total) x.i = fmtN(done) + "/" + fmtN(total); } }
@@ -2725,6 +2726,14 @@ function awProbe(n) {
   setTimeout(() => fin(false), 2500); im.onload = () => fin(im.naturalWidth > 0); im.onerror = () => fin(false); im.referrerPolicy = "no-referrer"; im.src = AWC[k].d.cover;
 }
 setTimeout(() => awProbe(0), 0);
+/* MAL-Wertungen fertig vom Server (GitHub holt sie täglich über Jikan, mal.json), weil api.jikan.moe in manchen Netzen gesperrt ist */
+async function loadMalScores() {
+  let d = null; try { const r = await fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }); if (r.ok) d = await r.json(); } catch (e) {}
+  if (!d || !d.s) return; let n = 0;
+  for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
+  if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
+}
+setTimeout(loadMalScores, 1200);
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) { if (im.naturalWidth || !im.src) im.classList.add("ld"); else imgFail(im); return; }
   if (!/aniworld\.to\//.test(im.src)) return; const r = im.getBoundingClientRect(); if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;   // nur sichtbare Bilder
   if (im.dataset.ws !== im.src) { im.dataset.ws = im.src; im.dataset.wt = Date.now(); return; }
