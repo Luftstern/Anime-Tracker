@@ -961,6 +961,31 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 @media (max-width: 760px) { .dash2 .dh-nums > div:nth-child(odd) { border-left: 0; padding-left: 0; } .sbars { grid-template-columns: 1fr; } .dash2 > .ahead { flex-wrap: wrap; gap: 6px; } .dash2 > .ahead .hint { text-align: left; } .scards, .srecs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } .scards .mtitle, .srecs .mtitle { font-size: 12.5px; } .dgrid, .dgrid.g21 { gap: 36px; } }
 
 .ph.phwait { background: var(--panel2); }
+/* ===== Fenster (Dialoge) im Stil der Seite, Wunsch Luftstern 16.12. ===== */
+dialog:not(.authdlg) { border: 1px solid rgba(255,255,255,.07); border-radius: 12px; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
+dialog:not(.authdlg)::backdrop { background: rgba(4,8,14,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+dialog:not(.authdlg) .dlg-head { padding: 20px 22px 4px; }
+dialog:not(.authdlg) .dlg-head h3, dialog:not(.authdlg) .dlg-head > b { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 19px; font-weight: 800; color: var(--strong); text-transform: none; letter-spacing: 0; }
+dialog:not(.authdlg) .dlg-head h3::before, dialog:not(.authdlg) .dlg-head > b::before { content: ""; width: 4px; height: 19px; border-radius: 2px; background: var(--accent); flex: none; }
+dialog:not(.authdlg) .dlg-head h3 .ico { display: none; }
+dialog:not(.authdlg) .dlg-body > .hint:first-child, dialog:not(.authdlg) .dlg-head + div > .hint:first-child { margin-top: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+dialog:not(.authdlg) .dlg-foot { background: none; border-top: 1px solid var(--line); padding: 14px 22px; }
+dialog:not(.authdlg) .dlg-foot .btn { height: 36px; padding: 0 16px; }
+.imgopt { gap: 6px; margin: 16px 0 4px; }
+.imgopt > b { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+.imgopt > label { background: var(--panel2); border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; color: var(--strong); font-weight: 600; transition: border-color .15s, background .15s; }
+.imgopt > label:hover { background: #22364d; }
+.imgopt > label:has(input:checked) { border-color: var(--accent); }
+.imgopt > label small { margin-left: auto; font-weight: 600; }
+.imgopt input[type=checkbox], .imgopt input[type=radio] { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; flex: none; }
+.imgopt > select.field, dialog .field { background: var(--bg); border: 1px solid rgba(255,255,255,.1); height: 40px; }
+dialog input[type=date] { background: var(--bg); color: var(--strong); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius); padding: 6px 10px; color-scheme: dark; font: inherit; }
+dialog .nachfix { border-bottom: 0; padding: 6px 0; }
+#admDialog, #ghDialog { width: min(480px, 94vw); }
+@media (max-width: 520px) { dialog:not(.authdlg) .dlg-foot > span[style*="flex:1"] { display: none; } dialog:not(.authdlg) .dlg-foot .btn { flex: 1 1 auto; } }
+dialog:not(.authdlg) .dlg-head + div { padding-left: 22px !important; padding-right: 22px !important; }
+dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ===== Anime-Seite im aniworld-Stil (v97) ===== */
 .awh { position: relative; overflow: hidden; background: var(--header); min-height: 420px; }
 .awh-bg { position: absolute; inset: 0; background-size: cover; background-position: center 25%; animation: atFade .5s ease; }
