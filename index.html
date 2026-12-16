@@ -696,7 +696,9 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .ltable { box-shadow: 0 6px 20px rgba(0,0,0,.18); }
 .lhead { color: var(--muted) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; }
 /* Warteschlange und Scan-Ablauf unten rechts (Wunsch Luftstern) */
-#alWidget.queue { left: auto; right: 18px; }
+#alWidget.queue, #alWidget.steps { left: auto; right: 18px; }
+#alWidget.steps { right: 10px; bottom: 10px; width: 320px; }
+#alWidget.steps.min { width: auto; max-width: 300px; padding: 8px 12px; } #alWidget.steps.min > :not(.alw-top) { display: none; } #alWidget.steps.min .alw-top { margin: 0; }
 #scanWidget { left: auto; right: 18px; }
 .dtext .dback { align-self: flex-start; }
 .awstart > .hero .hposter { z-index: 1; }
@@ -2436,11 +2438,29 @@ const wsleep = (() => { let w = null, id = 0; const cb = {};
   return ms => new Promise(r => { if (!w) return setTimeout(r, ms); const k = ++id; cb[k] = r; w.postMessage([k, ms]); }); })();
 let bgStop = false;   // Stopp-Knopf unten links (Wunsch Luftstern)
 function bgStopped() { return bgStop; }
+/* Banner-Lauf als Ablauf rechts unten (Wunsch Luftstern: wie die Warteschlange, mit „als Nächstes“) */
+let imgSteps = null;
+function imgStepsHTML(done, total, t0, wait, src) {
+  const i = imgSteps.findIndex(x => x.k === src); if (i >= 0) imgSteps.forEach((x, k) => { if (k < i && x.st !== "stop") x.st = "ok"; if (k === i && x.st === "wait") x.st = "run"; });
+  const IC = { ok: ic("check", 13), run: ic("refresh", 13), wait: "", stop: ic("pause", 13) }, cur = imgSteps.findIndex(x => x.st === "run");
+  const fmt = ms => { const m = Math.max(1, Math.round(ms / 6e4)); return m < 60 ? m + " Min." : Math.floor(m / 60) + " Std. " + (m % 60) + " Min."; };
+  const per = done >= 5 ? (Date.now() - t0) / done : (src === "AniList" ? 2600 / alBatch : 1150), left = per * (total - done), fin = new Date(Date.now() + left);
+  const prog = total ? `<div class="sw-prog">${fmtN(done)}/${fmtN(total)} · noch ca. <b>${fmt(left)}</b> · ca. <b>${fin.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</b></div><div class="alw-bar"><i style="width:${Math.round(done / total * 100)}%"></i></div>` : "";
+  const mini = !!localStorage.getItem("at-w-min"), cs = imgSteps[cur] || {};
+  return `<div class="alw-top wtoggle" title="Ein-/ausklappen">${ic("refresh", 14)} <b>${mini ? esc(cs.l || "Banner & Cover") + (total ? " · " + Math.round(done / total * 100) + " %" : "") : "Banner &amp; Cover · Ablauf"}</b><span class="wmin">${mini ? "▴" : "▾"}</span></div>
+    <ol class="sw-steps">${imgSteps.map((x, k) => `<li class="${x.st}"><span class="sw-ic">${IC[x.st] || ""}</span><span class="sw-l">${esc(x.l)}${k === cur + 1 && x.st === "wait" ? ' <em class="nx">als Nächstes</em>' : ""}</span>${x.i ? `<small>${esc(x.i)}</small>` : ""}${k === cur ? prog + (wait ? `<div class="alw-wait">${esc(wait)}</div>` : "") : ""}</li>`).join("")}</ol>
+    <div class="sw-foot"><button class="btn small" id="bgStopBtn">${bgStop ? "Wird gestoppt …" : "■ Stopp"}</button></div>`;
+}
 function alWidget(done, total, t0, wait, end, src) {
   if (WEBF) { const o = $("alWidget"); if (o) o.remove(); return; }   // Wunsch Luftstern: Freunde sehen keine Lade-Anzeige
   src = src || "AniList";
   let el = $("alWidget");
   if (!el) { el = document.createElement("div"); el.id = "alWidget"; document.body.appendChild(el); }
+  if (!el.dataset.tg) { el.dataset.tg = 1; el.addEventListener("click", e => { if (imgSteps && e.target.closest(".wtoggle")) { if (localStorage.getItem("at-w-min")) localStorage.removeItem("at-w-min"); else localStorage.setItem("at-w-min", "1"); el.classList.toggle("min"); if (el._last) { const [d, t, a, w, q] = el._last; el.innerHTML = imgStepsHTML(d, t, a, w, q); } } }); }
+  if (imgSteps) { el.style.pointerEvents = "auto"; el.className = "show steps" + (localStorage.getItem("at-w-min") ? " min" : "");
+    if (end) { const x = imgSteps.find(z => z.k === src); if (x) { x.st = bgStop ? "stop" : "ok"; if (!x.i && total) x.i = fmtN(done) + "/" + fmtN(total); } }
+    if (!el.dataset.bound) { el.dataset.bound = 1; el.addEventListener("click", e => { if (e.target.closest("#bgStopBtn")) { bgStop = true; localStorage.removeItem("at-queue"); e.target.closest("#bgStopBtn").textContent = "Wird gestoppt …"; toast("Wird gestoppt …"); } }); }
+    el._last = end ? [0, 0, t0, "", src] : [done, total, t0, wait, src]; el.innerHTML = imgStepsHTML(...el._last); return; }
   if (!el.dataset.bound) { el.dataset.bound = 1; el.addEventListener("click", e => { if (e.target.closest("#bgStopBtn")) { bgStop = true; localStorage.removeItem("at-queue"); e.target.closest("#bgStopBtn").textContent = "Wird gestoppt …"; toast("Wird gestoppt …"); } }); }
   el.style.pointerEvents = end || !total ? "" : "auto";
   if (end || !total) { el.innerHTML = `<div class="alw-top">${ic("refresh", 14)} <b>${src} ${bgStop ? "gestoppt" : "fertig"}</b> · ${done}/${total}</div>`; el.className = "show done"; setTimeout(() => { if (!alBusy) el.className = ""; }, 3500); return; }
@@ -5795,6 +5815,8 @@ async function runImgLoad2(o, keep) {
   else list.forEach(x => { const v = ALB[x.k]; if (v && !v.u && !v.off) { delete v.v6; if (v.kb === "") delete v.kb; } });
   try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
   toast("Lade Banner für " + fmtN(list.length) + " Animes …");
+  imgSteps = [{ k: "AniList", l: "Banner & Infos von AniList", st: "wait", i: fmtN(list.length) + " Animes" }, { k: "Kitsu", l: "Fehlende Banner von Kitsu", st: "wait" }].concat(o.mal !== false ? [{ k: "MyAnimeList", l: "Wertungen von MyAnimeList", st: "wait" }] : []);
+  alWidget(0, 0, Date.now(), alBusy || ksBusy ? "Wartet, bis das laufende Laden fertig ist …" : "Startet …", false, "AniList");
   for (let i = 0; (alBusy || ksBusy) && i < 3600; i++) await wsleep(1000);
   alNext = Date.now() + 864e5;           // automatisches Laden solange pausieren
   const t0 = Date.now(); lastAlErr = ""; let err = "";
@@ -5813,6 +5835,9 @@ async function runImgLoad2(o, keep) {
   } finally {
     const seen = new Set(), L = list.filter(x => !seen.has(x.k) && seen.add(x.k)), ohne = L.filter(x => { const v = ALB[x.k]; return !alNeeds(x) && !(v && (v.u || v.kb)) && !x.aw; });
     addReport({ typ: "banner", gesamt: L.length, anilist: L.filter(x => ALB[x.k] && ALB[x.k].u).length, kitsu: L.filter(x => ALB[x.k] && !ALB[x.k].u && ALB[x.k].kb).length, ohneN: ohne.length, ohne: ohne.slice(0, 40).map(x => x.title), fehler: err || (list.some(alNeeds) ? list.filter(alNeeds).length + " nicht abgefragt" : ""), dauer: Date.now() - t0, gestoppt: bgStop });
+    if (imgSteps) { imgSteps.forEach(x => { if (x.st !== "ok") x.st = bgStop ? "stop" : "ok"; }); const el = $("alWidget");
+      if (el) { el.innerHTML = imgStepsHTML(0, 0, Date.now(), "", "").replace("Banner &amp; Cover · Ablauf", bgStop ? "Banner &amp; Cover · gestoppt" : "Banner &amp; Cover · fertig").replace(/<div class="sw-foot">[\s\S]*$/, ""); el.style.pointerEvents = ""; setTimeout(() => { if (!imgSteps && !alBusy) el.className = ""; }, 8000); }
+      imgSteps = null; }
     alNext = 0; if (bgStop) toast("Gestoppt"); else toast("Banner fertig – Bericht in der Statistik"); bgStop = false;
     if (!WEBF) autoUploadSoon(true);   // Wunsch Luftstern: geladene Banner automatisch für Freunde hochladen (auch nach Stopp)
   }
