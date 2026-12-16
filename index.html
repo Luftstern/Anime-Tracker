@@ -2360,9 +2360,9 @@ async function saveImgs(list) {
 function imgCached(u, slug, k) { return (slug && IMG.get((k || "c") + ":" + slug)) || (u && IMG.get(u)) || ""; }   // neuestes Bild pro Anime zuerst (z. B. Cover in voller Größe aus dem Katalog)
 // Bild für ein Cover: gespeichertes Cover → gespeichertes Banner → Original-Adresse
 function coverImg(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
-   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || (IS_WEB && slug && alCover(slug)) || ""; }
+   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && !(awImgOff() && /aniworld\.to\//.test(u)) && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || (IS_WEB && slug && alCover(slug)) || ""; }
 /* aniworld-Bilder laden auf diesem Gerät nicht (z. B. gesperrt): einen Tag lang gleich AniList nehmen, statt jedes Mal erst zu warten */
-function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
+function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 7 * 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
 /* Lädt das aniworld-Cover nicht (z. B. aniworld gesperrt), springt das Bild auf das AniList-Cover, sonst auf den Platzhalter */
 function imgFb(slug, u, t) { const al = slug ? alCover(slug) : "", up = coverHi(slug);
   return ` data-ph="${esc(t)}"${al && al !== u ? ` data-al="${esc(al)}"` : ""}${up && up !== u ? ` data-up="${esc(up)}"` : ""}`; }
@@ -2668,6 +2668,18 @@ function bgFix() { document.querySelectorAll('.art[style*="aniworld.to"]').forEa
   pr.then(good => { if (good || !el.isConnected) return; if (IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }
     const al = el.dataset.slug ? alCover(el.dataset.slug) : ""; if (al) { el.classList.add("coverart"); el.style.backgroundImage = `url('${al}')`; } else el.style.backgroundImage = "none"; }); }); }
 setInterval(bgFix, 1000);
+/* Gleich beim Start einmal testen, ob aniworld-Bilder auf diesem Gerät laden (Wunsch Luftstern: auf dem Handy sofort Cover, nicht erst nach Wartezeit).
+   Klappt es nicht, sofort AniList nehmen und neu zeichnen; klappt es wieder, zurück zu aniworld. */
+function awProbe(n) {
+  if (!IS_WEB) return; const k = Object.keys(AWC || {}).find(s => AWC[s] && AWC[s].d && /aniworld\.to\//.test(AWC[s].d.cover || ""));
+  if (!k) { if (n < 40) setTimeout(() => awProbe(n + 1), 250); return; }
+  const was = awImgOff(), im = new Image(); let done = false;
+  const fin = good => { if (done) return; done = true; im.onload = im.onerror = null;
+    if (good) { awImgGood = true; localStorage.removeItem("at-awimg-off"); } else try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {}
+    if (was !== awImgOff()) { const y = scrollY; render(); scrollTo(0, y); } };
+  setTimeout(() => fin(false), 2500); im.onload = () => fin(im.naturalWidth > 0); im.onerror = () => fin(false); im.referrerPolicy = "no-referrer"; im.src = AWC[k].d.cover;
+}
+setTimeout(() => awProbe(0), 0);
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) { if (im.naturalWidth || !im.src) im.classList.add("ld"); else imgFail(im); return; }
   if (!/aniworld\.to\//.test(im.src)) return; const r = im.getBoundingClientRect(); if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;   // nur sichtbare Bilder
   if (im.dataset.ws !== im.src) { im.dataset.ws = im.src; im.dataset.wt = Date.now(); return; }
