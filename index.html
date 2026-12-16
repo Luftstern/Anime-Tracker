@@ -2656,7 +2656,7 @@ async function malSweep(list, run) {   // run = aus „Banner & Cover“ gestart
    Für alle Animes ohne AniList-Banner, kommt vor dem aniworld-Banner. 1 Anfrage alle 1,5 s, Ergebnis bleibt gespeichert. */
 let ksBusy = false;
 Object.values(ALB).forEach(v => { if (v && v.kb && (/default/i.test(v.kb) || !/cover_images?\//.test(v.kb))) v.kb = ""; if (v && v.kb === "" && !v.v6) delete v.kb; });
-function ksNeeds(x) { const v = ALB[x.k]; return v && v.v5 && !v.u && !v.off && (v.kb === undefined || (!v.kb && Date.now() - (v.kt || 0) > 7 * 864e5)); }
+function ksNeeds(x) { const v = ALB[x.k]; return v && v.v5 && !v.u && !v.off && (v.kb === undefined || (!v.kb && (Date.now() - (v.kt || 0) > 7 * 864e5 || (v.kt || 0) < 1797411600000))); }   // vor dem 16.12. (neues Kitsu-Bildformat) leer geblieben → nochmal suchen
 async function ksSweep(list) {
   if (ksBusy || alBusy) return;
   const todo = list.filter(ksNeeds).sort((a, b) => (a.title || "").localeCompare(b.title || "", "de")); if (!todo.length) return;
@@ -2665,6 +2665,12 @@ async function ksSweep(list) {
     for (const x of todo) {
       if (bgStop) break;
       alWidget(kd++, todo.length, kt0, "", false, "Kitsu");
+      const v0 = ALB[x.k] || {};
+      if (v0.mal > 0) {   // zuerst genau über die MyAnimeList-Nummer
+        let mj = null; try { const r = await fetch("https://kitsu.app/api/edge/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=" + v0.mal + "&include=item&fields[anime]=coverImage", { headers: { Accept: "application/vnd.api+json" } }); if (r.ok) mj = await r.json(); } catch (e) {}
+        const it = mj && (mj.included || []).find(y => y.type === "anime"), c = it && it.attributes && it.attributes.coverImage, u = c && (c.original || c.large);
+        if (u && !/default/i.test(u)) { v0.kb = u; v0.kt = Date.now(); ALB[x.k] = v0; got++; try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); await wsleep(700); continue; }
+      }
       let j = null;
       for (const host of ["https://kitsu.app", "https://kitsu.io"]) {
         try { const r = await fetch(host + "/api/edge/anime?filter[text]=" + encodeURIComponent(x.title) + "&page[limit]=5&fields[anime]=canonicalTitle,titles,abbreviatedTitles,coverImage", { headers: { Accept: "application/vnd.api+json" } });
