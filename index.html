@@ -1312,16 +1312,16 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><a id="awLink" class="btn primary" href="#" draggable="true" onclick="event.preventDefault(); toast('Nicht klicken, sondern in die Lesezeichenleiste ziehen');">→ Anime Tracker</a><button class="btn" id="awCopy">Link kopieren</button></p>
       <p class="hint" id="awCopyHint" hidden>Kopiert. In Brave: Rechtsklick auf die Lesezeichenleiste → „Lesezeichen hinzufügen“ (bzw. Strg+D auf irgendeiner Seite), Name „→ Anime Tracker“, bei URL mit Strg+V einfügen, speichern. Ein alter Knopf mit gleichem Namen kann gelöscht werden.</p>
     </div>
-    <div class="imgopt"><b>Automatisch, einmal am Tag</b>
-      <p class="hint" style="margin:0 0 8px" id="awAutoTxt">Sobald du aniworld öffnest und der letzte Abgleich über 20 Stunden her ist, macht ein neuer Tab im Hintergrund das schnelle Update und schließt sich danach wieder.</p>
+    <div class="imgopt"><b>Automatisch</b>
+      <p class="hint" style="margin:0 0 8px" id="awAutoTxt">Sobald du aniworld öffnest und der letzte Abgleich länger her ist als unten eingestellt, macht ein neuer Tab im Hintergrund das schnelle Update und schließt sich danach wieder.</p>
       <ol class="hint awsteps">
         <li>In Brave die Erweiterung <b>Tampermonkey</b> installieren (Chrome Web Store).</li>
-        <li>Unten auf <b>Skript kopieren</b> klicken.</li>
+        <li>Unten den Abstand wählen und auf <b>Skript kopieren</b> klicken. Änderst du den Abstand später, das Skript neu kopieren und einfügen.</li>
         <li>Tampermonkey-Symbol → „Neues Skript erstellen“, alles darin löschen, mit Strg+V einfügen, mit Strg+S speichern.</li>
         <li>Auf aniworld Pop-ups erlauben: Schloss-Symbol links neben der Adresse → Website-Einstellungen → „Pop-ups und Weiterleitungen“ auf Zulassen.</li>
         <li>Läuft das Skript nicht: In Brave unter <b>brave://extensions</b> bei Tampermonkey auf „Details“ und „Nutzerskripts zulassen“ einschalten.</li>
       </ol>
-      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button class="btn" id="awAutoCopy">Skript kopieren</button><span class="hint" id="awAutoLast" style="align-self:center"></span></p>
+      <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><select class="field" id="awAutoH" style="padding:6px 10px;width:auto"><option value="1">Jede Stunde</option><option value="3">Alle 3 Stunden</option><option value="6">Alle 6 Stunden</option><option value="12">Alle 12 Stunden</option><option value="20">Einmal am Tag</option></select><button class="btn" id="awAutoCopy">Skript kopieren</button><span class="hint" id="awAutoLast" style="align-self:center"></span></p>
     </div>
     <div class="imgopt"><b>Neue Animes</b><select class="field" id="awNewStatus" style="padding:6px 10px"></select></div>
   </div>
@@ -5280,14 +5280,14 @@ function chooseStatus(title, cover, canLoad) {
   });
 }
 /* Automatischer Abgleich (Wunsch Luftstern: keine Zeit, jeden Tag selbst zu scannen): Tampermonkey-Skript für aniworld.
-   Öffnet höchstens alle 20 Stunden einen Hintergrund-Tab mit ?atxauto=1. Dort läuft der Knopf-Code ohne Menü als schnelles Update und schließt den Tab. */
-function autoUserscript() {
+   Öffnet höchstens im gewählten Abstand (Vorgabe 6 Stunden) einen Hintergrund-Tab mit ?atxauto=1. Dort läuft der Knopf-Code ohne Menü als schnelles Update und schließt den Tab. */
+function autoUserscript(h) {
   const code = decodeURIComponent(AW_BOOKMARKLET.slice("javascript:".length));
   return `// ==UserScript==
 // @name         Anime Tracker: automatischer Abgleich
 // @namespace    luftstern-anime-tracker
-// @version      1
-// @description  Gleicht einmal am Tag aniworld mit dem Anime Tracker ab (schnelles Update)
+// @version      2
+// @description  Gleicht alle ${h || 6} Stunden aniworld mit dem Anime Tracker ab (schnelles Update)
 // @match        https://aniworld.to/*
 // @match        https://*.aniworld.to/*
 // @grant        GM_openInTab
@@ -5297,10 +5297,12 @@ function autoUserscript() {
 // ==/UserScript==
 (function () {
   if (/[?&]atxauto=1/.test(location.search)) { ${code}; return; }
-  const K = "atx-auto-last", last = +localStorage.getItem(K) || 0;
-  if (Date.now() - last < 20 * 3600e3) return;
-  localStorage.setItem(K, Date.now());
-  GM_openInTab(location.origin + "/?atxauto=1", { active: false, insert: true });
+  const K = "atx-auto-last";
+  const check = () => { const last = +localStorage.getItem(K) || 0;
+    if (Date.now() - last < ${h || 6} * 3600e3) return;
+    localStorage.setItem(K, Date.now());
+    GM_openInTab(location.origin + "/?atxauto=1", { active: false, insert: true }); };
+  check(); setInterval(check, 10 * 60e3);   // auch wenn die Seite lange offen bleibt
 })();
 `;
 }
@@ -5317,9 +5319,11 @@ function openAwDialog(a) {
     catch (e) { const t = document.createElement("textarea"); t.value = AW_BOOKMARKLET; dl.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     $("awCopyHint").hidden = false; toast("Link kopiert");
   };
-  if (WEBF) { $("awHandHint").textContent = "„Watchlist & Verlauf scannen“"; $("awAutoTxt").textContent = "Sobald du aniworld öffnest und der letzte Abgleich über 20 Stunden her ist, holt ein neuer Tab im Hintergrund deine Watchlist und deinen Verlauf und schließt sich danach wieder."; }
+  if (WEBF) { $("awHandHint").textContent = "„Watchlist & Verlauf scannen“"; $("awAutoTxt").textContent = "Sobald du aniworld öffnest und der letzte Abgleich länger her ist als unten eingestellt, holt ein neuer Tab im Hintergrund deine Watchlist und deinen Verlauf und schließt sich danach wieder."; }
   { const t = +localStorage.getItem("at-auto-scan") || 0; $("awAutoLast").textContent = t ? "Letzter automatischer Abgleich: " + new Date(t).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : ""; }
-  $("awAutoCopy").onclick = async () => { const txt = autoUserscript();
+  $("awAutoH").value = localStorage.getItem("at-auto-h") || "6";
+  $("awAutoH").onchange = e => localStorage.setItem("at-auto-h", e.target.value);
+  $("awAutoCopy").onclick = async () => { const txt = autoUserscript(+$("awAutoH").value || 6);
     try { await navigator.clipboard.writeText(txt); }
     catch (e) { const t = document.createElement("textarea"); t.value = txt; dl.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     toast("Skript kopiert"); };
