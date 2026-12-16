@@ -2736,7 +2736,7 @@ async function loadMalScores(fresh) {
   if (!d || !d.s) return 0; let n = 0;
   if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off)) continue;   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
     ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
-  if (d.t) for (const k in ALB) { const v = ALB[k], x = v && !v.u && !v.kb && d.t[k]; if (x && x[0] && v.tb !== x[0]) { v.tb = x[0]; n++; } }   // TMDB-Banner (GitHub sucht täglich)
+  if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
   if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }

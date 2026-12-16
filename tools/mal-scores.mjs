@@ -73,7 +73,7 @@ const TT = process.env.TMDB_TOKEN || "";
 if (TT) {
   const titles = new Map((pack.katalog || []).map(c => [c[0], c[1]]));
   const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
-  const tTodo = Object.entries(pack.alb || {}).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
+  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
   console.log(tTodo.length, "TMDB-Banner zu suchen"); let tn = 0;
   for (const k of tTodo) {
     if (Date.now() > END) break;
