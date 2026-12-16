@@ -277,8 +277,6 @@ html, body { overflow-x: clip; }
 .lchip { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(61,180,242,.15); color: #9fd8f7; white-space: nowrap; }
 .lchip.dub { background: rgba(240,170,60,.18); color: #ffcf8a; }
 .planpanel { margin-top: 18px; }
-.eplegend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 18px 0; font-size: 12.5px; color: var(--muted); }
-.eplegend span { display: inline-flex; align-items: center; gap: 5px; } .eplegend svg { width: 16px; height: 11px; border-radius: 2px; } .eplegend b { color: var(--strong); font-size: 11.5px; } .eplegend .lgmine { color: var(--done); font-size: 9px; }
 .ondot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--done); margin-right: 6px; vertical-align: middle; }
 .eprow2.soon .tm { opacity: .55; } .eprow2.soon .tt { opacity: .75; }
 .fused .awdays button.today:not(.on) { box-shadow: inset 0 0 0 1px var(--accent); }
@@ -486,7 +484,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .eprow2:hover .tt { color: var(--accent); }
 .eprow2 .tm { color: var(--accent); font-weight: 700; font-size: 13px; white-space: nowrap; }
 .eprow2 .tt { color: var(--strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.eprow2.mine .tt::before { content: "●"; color: var(--accent); font-size: 9px; margin-right: 7px; vertical-align: 2px; }
+.eprow2.mine .tt::before { content: "●"; color: var(--mc, var(--accent)); font-size: 9px; margin-right: 7px; vertical-align: 2px; }
 .eprow2 .se { color: var(--muted); font-size: 12px; font-weight: 600; }
 .tagp { --c: var(--accent); display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 5px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); border: 0; white-space: nowrap; }
 .tagp.add { background: rgba(255,255,255,.07); color: var(--muted); opacity: 0; transition: .15s; }
@@ -846,7 +844,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 @media (max-width: 860px) { .awdays { overflow-x: auto; } .awdays button { flex: none; padding: 8px 12px; } }
 .awp .eprow2 .eptags:empty { display: none; }
 .epseen { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done); color: #0b1622; }
-.awp .eprow2.mine .tt::before { color: var(--done); }
+.awp .eprow2.mine .tt::before { color: var(--mc, var(--done)); }
 
 /* ===== Statistik Design-Rework 2026-12-15 ===== */
 .dash2 { padding-top: 26px; }
@@ -3133,7 +3131,9 @@ function ageText(z) { const m = Math.round((Date.now() - new Date(z).getTime()) 
 function awRow(x) {
   const mine = animes.find(a => a.awSlug === x.slug), seen = mine && x.s != null && awEpSeen(mine, x.s, x.e);
   const title = cleanAwTitle(x.titel) || slugTitle(x.slug);
-  return `<div class="eprow2 ${mine ? "mine" : ""} ${x.soon ? "soon" : ""}" ${mine ? `data-open="${esc(mine.file)}"` : `data-awslug="${esc(x.slug)}"`}>
+  // Punkt nur, wenn der Anime wirklich in einer Liste ist (nicht bei „Kein Status“), in der Farbe dieser Liste (Wunsch Luftstern)
+  const mc = mine && (mine.status !== "keiner" && STATUS[mine.status] ? STATUS[mine.status].color : (mine.lists || []).length ? listColor(mine.lists[0]) : "");
+  return `<div class="eprow2 ${mc ? "mine" : ""} ${x.soon ? "soon" : ""}"${mc ? ` style="--mc:${mc}"` : ""} ${mine ? `data-open="${esc(mine.file)}"` : `data-awslug="${esc(x.slug)}"`}>
       <span class="tm" ${x.soon ? `title="Geplant, noch nicht auf aniworld"` : x.on ? `title="Schon auf aniworld"` : ""}>${x.on ? `<i class="ondot"></i>` : ""}${esc(x.zeit || "")}</span>
       <span class="tt" title="${esc(title)}">${esc(title)}</span>
       <span class="se">${x.s != null ? (x.s === 0 ? "Film " + x.e : "S" + String(x.s).padStart(2, "0") + " · E" + String(x.e).padStart(2, "0")) : ""}</span>
@@ -3203,8 +3203,6 @@ function fusedDays(h) {
     return { datum, items };
   });
 }
-/* Erklärung der Zeichen (Luke wusste nicht, wofür die farbigen Symbole stehen) */
-function epLegend() { return `<div class="eplegend"><span><i class="ondot"></i>vor der Uhrzeit: schon auf aniworld</span><span><b class="lgmine">●</b>vor dem Titel: in deiner Liste</span><span>${FLAGSVG.deutsch}${FLAGSVG.englisch} Sprache</span><span><b>SUB</b> Untertitel</span><span><b>DUB</b> Synchronisiert</span></div>`; }
 function fusedHTML(h) {
   const days = fusedDays(h), td = today();
   let i = planDay; if (i == null || i >= days.length) { i = days.findIndex(t => t.datum === td); if (i < 0) i = days.findIndex(t => t.datum > td); if (i < 0) i = days.length - 1; }
@@ -3221,7 +3219,7 @@ function fusedHTML(h) {
       ${days.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""} ${x.datum === td ? "today" : ""}">${dayLbl(x.datum)}</button>`).join("")}
       <button class="awarrow" data-planday="${Math.min(days.length - 1, i + 1)}" ${i >= days.length - 1 ? "disabled" : ""}>›</button></div>
     <div class="epday"><span>${lbl ? lbl + " · " : ""}${dayLbl(t.datum).replace(/<\/?b>/g, "")}</span><span>${list.length} Episoden${on && soon ? ` <i>|</i> <i class="ondot"></i>${on} erschienen <i>|</i> ${soon} ${soon === 1 ? "kommt" : "kommen"} noch` : ""}</span></div>
-    ${shown.length ? cols(shown) + epLegend() : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
+    ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
     <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
@@ -3402,7 +3400,10 @@ function overviewHTML() {
     </div>`;
 }
 
-function bindAwHome(root) {
+/* Nur den Episoden-Kasten neu zeichnen (Tag, Sprache, „Nur meine“): Banner und Cover oben bleiben stehen */
+function epRefresh() { const box = $("epBox"); if (!box || view !== "home") return render(); const y = scrollY, sx = (box.querySelector(".awdays") || {}).scrollLeft || 0;
+  box.innerHTML = epPanelHTML(awParts()); bindAwHome(box, true); const d = box.querySelector(".awdays"); if (d) d.scrollLeft = sx; scrollTo(0, y); }
+function bindAwHome(root, part) {
   const h = awHome();
   const item = (key) => { const [bi, i] = key.split(":").map(Number); const x = h.bereiche[bi].animes[i], c = new Map(awCatalog().map(c => [c[0], c])).get(x.slug) || [];
     return { x, title: x.titel || c[1] || slugTitle(x.slug), cover: x.cover || c[2] || "" }; };
@@ -3428,21 +3429,21 @@ function bindAwHome(root) {
     });
   }
   root.querySelectorAll("[data-awslug]").forEach(el => el.onclick = () => openPreview(el.dataset.awslug));
-  root.querySelectorAll("[data-epf]").forEach(b => b.onclick = () => { epFilter = b.dataset.epf; epMore = false; render(); });
-  root.querySelectorAll("[data-epmore]").forEach(b => b.onclick = () => { epMore = !epMore; render(); });
-  root.querySelectorAll("[data-epday]").forEach(b => b.onclick = () => { epDay = +b.dataset.epday; epMore = false; render(); });
-  root.querySelectorAll("[data-eplang]").forEach(b => b.onclick = () => { epLang = b.dataset.eplang; epMore = false; render(); });
-  root.querySelectorAll("[data-planday]").forEach(b => b.onclick = () => { planDay = +b.dataset.planday; planMore = false; render(); });
-  root.querySelectorAll("[data-planmore]").forEach(b => b.onclick = () => { planMore = !planMore; render(); });
-  root.querySelectorAll("[data-epopen]").forEach(b => b.onclick = () => { epOpen[b.dataset.epopen] = !epOpen[b.dataset.epopen]; render(); });
-  root.querySelectorAll("[data-epmine]").forEach(b => b.onchange = () => { epMineOnly = b.checked; render(); });
+  root.querySelectorAll("[data-epf]").forEach(b => b.onclick = () => { epFilter = b.dataset.epf; epMore = false; epRefresh(); });
+  root.querySelectorAll("[data-epmore]").forEach(b => b.onclick = () => { epMore = !epMore; epRefresh(); });
+  root.querySelectorAll("[data-epday]").forEach(b => b.onclick = () => { epDay = +b.dataset.epday; epMore = false; epRefresh(); });
+  root.querySelectorAll("[data-eplang]").forEach(b => b.onclick = () => { epLang = b.dataset.eplang; epMore = false; epRefresh(); });
+  root.querySelectorAll("[data-planday]").forEach(b => b.onclick = () => { planDay = +b.dataset.planday; planMore = false; epRefresh(); });
+  root.querySelectorAll("[data-planmore]").forEach(b => b.onclick = () => { planMore = !planMore; epRefresh(); });
+  root.querySelectorAll("[data-epopen]").forEach(b => b.onclick = () => { epOpen[b.dataset.epopen] = !epOpen[b.dataset.epopen]; epRefresh(); });
+  root.querySelectorAll("[data-epmine]").forEach(b => b.onchange = () => { epMineOnly = b.checked; epRefresh(); });
   root.querySelectorAll("[data-gocal]").forEach(b => b.onclick = () => setView("kalender"));
   root.querySelectorAll("[data-awaddslug]").forEach(b => b.onclick = (e) => { e.stopPropagation(); const c = awCatalog().find(x => x[0] === b.dataset.awaddslug) || []; addFromCatalog(b.dataset.awaddslug, b.dataset.t, c[2] || ""); });
   root.querySelectorAll("[data-awhelp]").forEach(b => b.onclick = () => $("btnAw").click());
   root.querySelectorAll("[data-clearreps]").forEach(b => b.onclick = () => { localStorage.removeItem("at-reports"); render(); });
   root.querySelectorAll("[data-goto]").forEach(b => b.onclick = () => { listFilter = b.dataset.goto; setView("list"); });
   if ($("hStats")) $("hStats").onclick = () => setView("stats");
-  bindHero();
+  if (!part) bindHero();
 }
 
 function newEpSlides(h, max) {
@@ -3496,7 +3497,7 @@ function renderHome() {
   $("main").innerHTML = `<div class="wrap awstart">
     ${heroHTML(heroSlides(P))}
     ${introHTML()}
-    ${epPanelHTML(P)}
+    <div id="epBox">${epPanelHTML(P)}</div>
     ${contHTML(P)}
     ${collHTML()}
     ${(() => { // Wunsch Luftstern: „Entdecken“ direkt unter „Neu auf aniworld“
