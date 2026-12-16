@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://image.tmdb.org"><link rel="preconnect" href="https://s4.anilist.co"><link rel="preconnect" href="https://media.kitsu.app">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anime Tracker</title>
 <style>
@@ -5137,7 +5138,13 @@ function loadFullPack() {   // volles Paket (Beschreibungen, Folgentitel), höch
     if (view === "preview" || view === "detail") { const y = scrollY; render(); scrollTo(0, y); }
   })());
 }
-function needFullPack(slug) { const x = slug && AWC[slug]; if (IS_WEB && x && x.lite) loadFullPack(); }
+function needFullPack(slug) { const x = slug && AWC[slug]; if (IS_WEB && x && x.lite) setTimeout(loadFullPack, 2500); }   // erst nach dem Banner laden (Paket ist mehrere MB groß und bremst sonst das Bild)
+/* Banner schon beim Draufzeigen vorladen, damit die Anime-Seite sofort ein Bild hat (Wunsch Luftstern: TMDB-Banner kamen erst nach 2–3 s) */
+const banPre = new Set();
+document.addEventListener("pointerover", e => { const el = e.target.closest && e.target.closest("[data-k],[data-awslug],[data-pop],[data-open]"); if (!el) return;
+  let slug = el.dataset.k || el.dataset.awslug || "", t = ""; const pop = el.dataset.pop || el.dataset.open || "";
+  if (!slug && pop) { if (pop.startsWith("aw:")) slug = pop.slice(3); else { const a = animes.find(x => x.file === pop); if (a) { slug = a.awSlug || ""; t = a.title; } } }
+  if (!slug && !t) return; const v = ALB[alKey(slug, t)], u = (v && v.v5 && v.u) || xBan(v); if (!u || banPre.has(u)) return; banPre.add(u); const im = new Image(); im.src = u; }, { passive: true });
 async function loadWebPack() {
   const have = +(localStorage.getItem("at-web-pack") || 0);
   let d = null; try { const r = await fetch("paket-lite.json", { cache: "no-cache" }); if (r.ok) d = await r.json(); } catch (e) {}

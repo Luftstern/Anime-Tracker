@@ -20,7 +20,7 @@ function alSim(q, y) {
   return best;
 }
 {
-  const NOW = Date.now(), aTodo = (pack.katalog || []).filter(c => c[1] && !(pack.alb[c[0]] && pack.alb[c[0]].id) && (!out.a[c[0]] || (!out.a[c[0]].id && (out.a[c[0]].v !== 3 || NOW - out.a[c[0]].t > 7 * 864e5))));
+  const NOW = Date.now(), aTodo = (pack.katalog || []).filter(c => c[1] && !(pack.alb[c[0]] && pack.alb[c[0]].id) && (!out.a[c[0]] || (out.a[c[0]].id && !out.a[c[0]].fx && out.a[c[0]].v !== 4) || (!out.a[c[0]].id && (out.a[c[0]].v !== 3 || NOW - out.a[c[0]].t > 7 * 864e5))));
   console.log(aTodo.length, "AniList-Zuordnungen zu suchen"); let an = 0, miss = [];
   const F = "format title{romaji english} synonyms id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}}";
   for (let i = 0; i < aTodo.length; ) {
@@ -37,7 +37,7 @@ function alSim(q, y) {
     part.forEach((c, k) => { let ok = []; for (const [jj, n] of al) { if (jj !== k || ok.length) continue; ok = ((j.data["a" + jj + "_" + n] || {}).media || []).filter(Boolean).filter(y => alSim(c[1], y) >= 0.6); }
       const m = ok.length ? (ok[0].bannerImage ? ok[0] : ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]) : null;
       if (!m) { out.a[c[0]] = { t: Date.now(), v: 3 }; miss.push(c[1]); return; }
-      an++; out.a[c[0]] = { t: Date.now(), id: String(m.id), mal: m.idMal || 0, u: m.bannerImage || "", c: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
+      an++; console.log("AniList:", c[1], "=>", m.title.romaji, "/", m.title.english, m.seasonYear || "", "#" + m.id); out.a[c[0]] = { t: Date.now(), v: 4, id: String(m.id), mal: m.idMal || 0, u: m.bannerImage || "", c: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
         i: { sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2) } }; });
     i += part.length; await sleep0(4000);
   }
@@ -90,7 +90,7 @@ const TT = process.env.TMDB_TOKEN || "";
 if (TT) {
   const titles = new Map((pack.katalog || []).map(c => [c[0], c[1]]));
   const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
-  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && (out.t[k][2] !== 2 || now - out.t[k][1] > 30 * 864e5)))).map(([k]) => k);
+  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (out.t[k][2] !== 3 && !out.t[k][3]) || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
   console.log(tTodo.length, "TMDB-Banner zu suchen"); let tn = 0;
   // weitere Titel von AniList (romaji, englisch, japanisch, Synonyme), damit TMDB auch unter dem Originaltitel gefunden wird
   const alt = new Map(), withId = tTodo.filter(k => pack.alb[k] && /^\d+$/.test(String(pack.alb[k].id || "")));
@@ -110,13 +110,14 @@ if (TT) {
       let j = null;
       try { const r = await fetch("https://api.themoviedb.org/3/search/" + typ + "?include_adult=false&query=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
         if (r.status === 429) { await sleep(10000); } else if (r.ok) j = await r.json(); else if (r.status === 401) { console.log("TMDB_TOKEN ungültig"); break; } } catch (e) {}
-      const hit = j && (j.results || []).find(x => x.backdrop_path && (() => { const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q);
+      const hit = j && (j.results || []).find(x => x.backdrop_path && (x.genre_ids || []).includes(16) && (() => {   // nur Animationsserien/-filme (sonst Realserie mit gleichem Namen)
+ const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q);
         if (!t) return (x.original_name || x.original_title || "").replace(/\s/g, "") === q.replace(/\s/g, "");   // japanischer Titel: genau gleich
         return a === t || b === t || (t.length > 5 && (a.startsWith(t) || t.startsWith(a))); })());
-      if (hit) { url = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path; break; }
+      if (hit) { url = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path; console.log("TMDB:", title, "=>", hit.name || hit.title, (hit.first_air_date || hit.release_date || "").slice(0, 4), typ + "/" + hit.id); break; }
       await sleep(300);
     } }
-    out.t[k] = [url, Date.now(), 2]; if (url) tn++;
+    out.t[k] = [url, Date.now(), 3]; if (url) tn++;
     await sleep(300);
   }
   console.log(tn, "TMDB-Banner gefunden");
