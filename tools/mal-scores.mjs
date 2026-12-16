@@ -12,11 +12,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), save = () => { out.zeit
 let n = 0, fails = 0;
 for (let i = 0; i < todo.length && Date.now() < END; i++) {
   const id = todo[i]; let r;
-  try { r = await fetch("https://api.jikan.moe/v4/anime/" + id); } catch (e) { if (++fails > 20) break; await sleep(5000); i--; continue; }
+  try { r = await fetch("https://api.jikan.moe/v4/anime/" + id); } catch (e) { console.log("Fehler", id, e.message, e.cause && e.cause.code); if (++fails > 20) break; await sleep(5000); i--; continue; }
   if (r.status === 429) { await sleep(5000); i--; continue; }
   if (r.ok) { const j = await r.json().catch(() => null); out.s[id] = [(j && j.data && j.data.score) || 0, Date.now()]; n++; fails = 0; }
   else if (r.status === 404) out.s[id] = [0, Date.now()];
-  else { if (++fails > 20) break; await sleep(5000); }
+  else { console.log("Status", id, r.status, (await r.text().catch(() => "")).slice(0, 200)); if (++fails > 20) break; await sleep(5000); }
   if (n % 100 === 0) save();
   await sleep(1100);
 }
