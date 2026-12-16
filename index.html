@@ -146,6 +146,7 @@ main { padding-bottom: 80px; }
 #alWidget { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
 .isweb:not(.isadmin) #alWidget { display: none !important; }
+.isweb:not(.isadmin) .bsrc { display: none !important; }   /* Wunsch Luftstern: Banner-Quelle (Debug) sehen Freunde nicht */
 #scanWidget { position: fixed; left: 330px; bottom: 18px; z-index: 60; width: 320px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
 #scanWidget.show { display: block; } #scanWidget .alw-top { color: var(--strong); margin-bottom: 4px; } #scanWidget .alw-top .ico { vertical-align: -2px; color: var(--accent); animation: alSpin 1.4s linear infinite; } #scanWidget small { color: var(--muted); display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #scanWidget { width: 360px; max-height: 70vh; overflow: auto; }
