@@ -4,6 +4,42 @@ import fs from "fs";
 const pack = JSON.parse(fs.readFileSync("webpaket.json", "utf8"));
 let out = { v: 1, zeit: 0, s: {} };
 try { out = JSON.parse(fs.readFileSync("mal.json", "utf8")); } catch (e) {}
+const sleep0 = ms => new Promise(r => setTimeout(r, ms));
+// AniList-Zuordnung für Katalog-Animes ohne Treffer (bessere Titelsuche als früher im Browser)
+out.a = out.a || {};
+const normT = t => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const cmpT = t => normT(t).replace(/ /g, "").replace(/uu/g, "u").replace(/ou/g, "o").replace(/oo/g, "o");
+const qClean = t => String(t || "").replace(/[’‘´`]/g, "'").replace(/\s*\((?:\d{4}|TV)\)\s*$/i, "").replace(/\s*~.*~\s*$/, "").trim();
+function alSim(q, y) {
+  q = qClean(q); const w = normT(q).split(" ").filter(Boolean); if (!w.length) return 0;
+  const raw = [y.title && y.title.romaji, y.title && y.title.english].concat(y.synonyms || []).filter(Boolean), cq = cmpT(q);
+  if (raw.some(t => { const c = cmpT(t); return c === cq || (cq.length >= 8 && (c.startsWith(cq) || (cq.startsWith(c) && c.length >= 8))); })) return 1;
+  const qs = " " + w.join(" ") + " "; let best = 0;
+  raw.map(t => " " + normT(t) + " ").forEach(c => { const hit = w.filter(t => c.includes(" " + t + " ")).length / w.length, cw = c.trim().split(" ").filter(Boolean);
+    const rev = cw.length >= 2 || (cw[0] || "").length >= 6 ? cw.filter(t => qs.includes(" " + t + " ")).length / cw.length : 0; best = Math.max(best, hit, rev); });
+  return best;
+}
+{
+  const NOW = Date.now(), aTodo = (pack.katalog || []).filter(c => c[1] && !(pack.alb[c[0]] && pack.alb[c[0]].id) && (!out.a[c[0]] || (!out.a[c[0]].id && NOW - out.a[c[0]].t > 7 * 864e5)));
+  console.log(aTodo.length, "AniList-Zuordnungen zu suchen"); let an = 0, miss = [];
+  const F = "format title{romaji english} synonyms id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}}";
+  for (let i = 0; i < aTodo.length; ) {
+    const part = aTodo.slice(i, i + 5), vars = {};
+    const q = "query(" + part.map((_, j) => "$s" + j + ":String").join(",") + "){" + part.map((c, j) => { vars["s" + j] = qClean(c[1]); return "a" + j + ":Page(perPage:8){media(search:$s" + j + ",type:ANIME,sort:SEARCH_MATCH){" + F + "}}"; }).join(" ") + "}";
+    let r = null; try { r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: q, variables: vars }), signal: AbortSignal.timeout(20000) }); } catch (e) {}
+    if (!r || r.status === 429) { await sleep0(65000); continue; }
+    const j = await r.json().catch(() => null); if (!j || !j.data) { console.log("AniList", r.status, JSON.stringify(j && j.errors).slice(0, 200)); await sleep0(10000); i += part.length; continue; }
+    part.forEach((c, k) => { const M = ((j.data["a" + k] || {}).media || []).filter(Boolean), ok = M.filter(y => alSim(c[1], y) >= 0.6);
+      const m = ok.length ? (ok[0].bannerImage ? ok[0] : ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]) : null;
+      if (!m) { out.a[c[0]] = { t: Date.now() }; miss.push(c[1]); return; }
+      an++; out.a[c[0]] = { t: Date.now(), id: String(m.id), mal: m.idMal || 0, u: m.bannerImage || "", c: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
+        i: { sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2) } }; });
+    i += part.length; await sleep0(2500);
+  }
+  console.log(an, "AniList-Zuordnungen gefunden. Ohne Treffer:", miss.join(" | "));
+}
+// gefundene Zuordnungen für die weiteren Schritte mitbenutzen
+for (const k in out.a) if (out.a[k].id) pack.alb[k] = Object.assign({}, pack.alb[k] || {}, out.a[k], { i: Object.assign({}, (pack.alb[k] || {}).i || {}, out.a[k].i) });
 const ids = [...new Set(Object.values(pack.alb || {}).map(x => x && x.mal).filter(x => x > 0))];
 const WEEK = 7 * 864e5, now = Date.now(), END = now + (+process.env.MAX_MIN || 300) * 6e4;
 const todo = ids.filter(id => !out.s[id] || now - out.s[id][1] > WEEK).sort((a, b) => (out.s[a] ? 1 : 0) - (out.s[b] ? 1 : 0));

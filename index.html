@@ -2535,7 +2535,10 @@ function reportsHTML() {
     return `<div class="rep"><b>Scan (${esc(MOD[r.modus] || r.modus || "Scan")}) · ${when}</b>${r.gestoppt ? " (gestoppt)" : ""}<small>${fmtN(r.animes)} Animes gescannt${r.cover ? " · " + fmtN(r.cover) + " Cover" : ""}${r.neuKat ? " · " + fmtN(r.neuKat) + " neu im Katalog" : ""} · Dauer ${dur(r.dauer)}</small>${list("Neue Folgen", r.neueFolgen)}${list("Fehler (auch nach Wiederholung)", r.fehler, "bad")}</div>`;
   }).join("") + `</div>`;
 }
+const alQ = t => String(t || "").replace(/[’‘´`]/g, "'").replace(/\s*\((?:\d{4}|TV)\)\s*$/i, "").replace(/\s*~.*~\s*$/, "").trim();   // Suchtitel säubern (typografische Apostrophe, Jahreszahl)
+const alCmp = t => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "").replace(/uu/g, "u").replace(/ou/g, "o").replace(/oo/g, "o");
 function alSim(q, y) {
+  q = alQ(q); { const cq = alCmp(q); if ([y.title && y.title.romaji, y.title && y.title.english].concat(y.synonyms || []).filter(Boolean).some(t => { const c = alCmp(t); return c === cq || (cq.length >= 8 && (c.startsWith(cq) || (cq.startsWith(c) && c.length >= 8))); })) return 1; }   // „Dragonball“ = „Dragon Ball“, „Shippuden“ = „Shippuuden“
   const w = normTitle(q).split(" ").filter(Boolean); if (!w.length) return 0;
   const cand = [y.title && y.title.romaji, y.title && y.title.english].concat(y.synonyms || []).filter(Boolean).map(t => " " + normTitle(t) + " ");
   const qs = " " + w.join(" ") + " ";
@@ -2587,7 +2590,7 @@ async function fetchAlBanners(list) {
       const part = todo.slice(i, i + alBatch), vars = {};   // mehrere Animes pro Anfrage: AniList zählt Anfragen, nicht Animes
       const isId = x => /^\d+$/.test(x.id || ""), sv = part.map((x, j) => isId(x) ? "" : "$s" + j + ":String").filter(Boolean);
       // nur benutzte Variablen deklarieren – sonst lehnt AniList die ganze Abfrage ab (Bug: Animes mit anilist_id)
-      const q = "query" + (sv.length ? "(" + sv.join(",") + ")" : "") + "{" + part.map((x, j) => { if (!isId(x)) vars["s" + j] = x.title;
+      const q = "query" + (sv.length ? "(" + sv.join(",") + ")" : "") + "{" + part.map((x, j) => { if (!isId(x)) vars["s" + j] = alQ(x.title);
         return isId(x) ? "a" + j + ":Media(id:" + x.id + ",type:ANIME){id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}" : "a" + j + ":Page(perPage:" + (alBatch > 6 ? 4 : 6) + "){media(search:$s" + j + ",type:ANIME,sort:SEARCH_MATCH){format title{romaji english} synonyms id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}}"; }).join(" ") + "}";
       label("lädt " + done + "/" + todo.length + " …");
       let j, r;
@@ -2731,6 +2734,8 @@ async function loadMalScores(fresh) {
   if (fresh || !malP) malP = fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await malP;
   if (!d || !d.s) return 0; let n = 0;
+  if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off)) continue;   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
+    ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
   if (d.t) for (const k in ALB) { const v = ALB[k], x = v && !v.u && !v.kb && d.t[k]; if (x && x[0] && v.tb !== x[0]) { v.tb = x[0]; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
