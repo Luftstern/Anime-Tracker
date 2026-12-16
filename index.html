@@ -2300,7 +2300,7 @@ async function saveImgs(list) {
 function imgCached(u, slug, k) { return (slug && IMG.get((k || "c") + ":" + slug)) || (u && IMG.get(u)) || ""; }   // neuestes Bild pro Anime zuerst (z. B. Cover in voller Größe aus dem Katalog)
 // Bild für ein Cover: gespeichertes Cover → gespeichertes Banner → Original-Adresse
 function coverImg(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
-   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (IS_WEB && slug && alCover(slug)) || u || ""; }
+   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (IS_WEB && slug && alCover(slug)) || u || (slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover) || ""; }   // zuletzt: aniworld-Cover aus dem Paket
 /* Banner-Reihenfolge: AniList → aniworld (nur Ersatz) */
 /* aniworld-Banner nur, wenn die Bild-Adresse zum Anime gehört (aniworld: …/backdrop/desktop/<slug>-xxxx).
    Sonst hat der Knopf ein Bild von einem anderen Anime erwischt (z. B. #Compass → Witch Hat Atelier). */
@@ -2542,7 +2542,8 @@ function imgSrc(u, slug, k) { return (u && IMG.get(u)) || (slug && IMG.get((k ||
 /* =================== Hilfsfunktionen =================== */
 /* Bilder als geladen markieren (für das Einblenden) */
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);
-document.addEventListener("error", e => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);
+document.addEventListener("error", e => { const t = e.target; if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
+  if (t.dataset.ph != null && t.isConnected) t.outerHTML = phHTML(t.dataset.ph); }, true);   // Cover lädt nicht (z. B. aniworld gesperrt): Platzhalter statt kaputtem Bild
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) im.classList.add("ld"); }), 1500);
 function hsArrows() {
   document.querySelectorAll(".awrowcards, .cwrow").forEach(row => {
@@ -2568,7 +2569,7 @@ function hue(t) { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) %
 function coverHTML(a) {
   const u = coverImg(a.cover, a.awSlug, a.banner);
   return u
-    ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+    ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(a.title)}">`
     : `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(a.title)},60%,40%),hsl(${(hue(a.title) + 50) % 360},60%,22%))">${esc(initials(a.title))}</div>`;
 }
 function artStyle(a) {
@@ -2876,7 +2877,7 @@ function awParts() {
 }
 
 function phHTML(t) { return `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(t)},60%,40%),hsl(${(hue(t) + 50) % 360},60%,22%))">${esc(initials(t))}</div>`; }
-function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : phHTML(x.title); }
+function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(x.title)}">` : phHTML(x.title); }
 function epLabel(s, e) { return s === 0 ? "Film " + e : "S" + String(s).padStart(2, "0") + " E" + String(e).padStart(2, "0"); }
 // Hat der Nutzer diese aniworld-Folge schon abgehakt?
 function awEpSeen(a, s, e) {
