@@ -3084,7 +3084,7 @@ function epPanelHTML(P) {
     ${days.length ? days.slice(0, epMore ? days.length : 3).map(({ d, i, items }) => { const open = epOpen[i], shown = open ? items : items.slice(0, LIM);
       return `<div class="epday"><span>${esc(d.label || "")}</span><span>${items.length} Episoden${items.length > LIM ? ` <i>|</i> <button class="link" data-epopen="${i}">${open ? "Weniger anzeigen" : "Alle anzeigen"}</button>` : ""}</span></div>${cols(shown)}`; }).join("")
       : `<div class="epempty">Keine Folgen${epMineOnly ? " von Animes aus deiner Liste" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
-    <div class="epmore">${days.length > 3 ? `<button class="awmore" data-epmore>${epMore ? "Weniger Tage anzeigen" : "Ältere Tage anzeigen (" + (days.length - 3) + ")"}</button>` : ""}<span class="epstand">Stand ${new Date(h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${ageText(h.zeit)} · <button class="link" data-awhelp>aktualisieren</button></span></div>
+    <div class="epmore">${days.length > 3 ? `<button class="awmore" data-epmore>${epMore ? "Weniger Tage anzeigen" : "Ältere Tage anzeigen (" + (days.length - 3) + ")"}</button>` : ""}<span class="epstand">Stand ${new Date(h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${ageText(h.zeit)} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
 // Datum eines „Neueste Episoden“-Tages (aniworld schreibt „Heute“, „Gestern“ oder ein Datum)
@@ -3137,7 +3137,7 @@ function fusedHTML(h) {
       <button class="awarrow" data-planday="${Math.min(days.length - 1, i + 1)}" ${i >= days.length - 1 ? "disabled" : ""}>›</button></div>
     <div class="epday"><span>${lbl ? lbl + " · " : ""}${dayLbl(t.datum).replace(/<\/?b>/g, "")}</span><span>${list.length} Episoden${on && soon ? ` <i>|</i> <i class="ondot"></i>${on} erschienen <i>|</i> ${soon} ${soon === 1 ? "kommt" : "kommen"} noch` : ""}</span></div>
     ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
-    <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · <button class="link" data-awhelp>aktualisieren</button></span></div>
+    <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
 // Heutige Ausstrahlungen wie bei aniworld: Tages-Pillen mit Pfeilen, zwei Spalten, „Kalender“
@@ -3205,7 +3205,7 @@ function epPanelOld(P) {
     <div class="eppanel-head"><h3>${esc(b.titel)}</h3><div class="seg">${[["alle", "Alle"], ["meine", "Meine Animes"]].map(([k, l]) => `<button data-epf="${k}" class="${epFilter === k ? "on" : ""}">${l}</button>`).join("")}</div></div>
     ${(() => { const age = (Date.now() - when.getTime()) / 3600000; return age > 24 ? `<div class="epstale">${ic("alert")} Diese Liste ist ${age > 48 ? Math.floor(age / 24) + " Tage" : "über 1 Tag"} alt. Bitte aktualisieren: auf der aniworld-Startseite den Knopf „→ Anime Tracker“ drücken. <button class="link" data-awhelp>So geht's</button></div>` : ""; })()}
     <div class="eppanel-sub"><span>Stand ${when.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" })} · ${when.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} <i class="epage">(${(() => { const m = Math.round((Date.now() - when.getTime()) / 60000); return m < 60 ? "vor " + Math.max(1, m) + " Min." : m < 1440 ? "vor " + Math.round(m / 60) + " Std." : "vor " + Math.round(m / 1440) + (Math.round(m / 1440) === 1 ? " Tag" : " Tagen"); })()})</i></span>
-      <span>${items.length} Episoden | <button class="link" data-awhelp>aktualisieren</button></span></div>
+      <span>${items.length} Episoden${WEBF ? "" : ` | <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
     ${shown.length ? `<div class="epcols"><div>${shown.slice(0, half).map(row).join("")}</div><div>${shown.slice(half).map(row).join("")}</div></div>`
       : `<div class="epempty">Keine neuen Folgen von Animes aus deiner Liste.</div>`}
     ${items.length > 10 ? `<div class="epmore"><button class="pillbtn" data-epmore>${epMore ? "weniger anzeigen ▴" : `mehr anzeigen <span>+${items.length - 10}</span> ▾`}</button></div>` : ""}
@@ -3270,7 +3270,7 @@ function discHTML(P) {
   if (recent.length) extra.push({ titel: "Zuletzt bearbeitet", items: recent.slice(0, 5).map(a => ({ a, sub: STATUS[a.status].label + (countMain(a).total ? " · " + progText(a) : "") })) });
   const allAw = freshAw(P.rows.concat(P.lists).flatMap(b => b.items));
   for (let i = allAw.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [allAw[i], allAw[j]] = [allAw[j], allAw[i]]; }
-  if (allAw.length) extra.push({ titel: "Zufallstipps", items: allAw.slice(0, 5).map(x => ({ x })) });
+  if (allAw.length) extra.push({ titel: "Zufallstipps", items: allAw.slice(0, 5).map(x => ({ x: { ...x, title: (x.title || "").replace(/^\d+\.\s+/, ""), info: x.info || (((AWC[x.slug] || {}).d || {}).genres || [])[0] || "" } })) });   // ohne Platz aus „Angesagt“
   const done = animes.filter(a => a.status === "geschaut").sort(byRecent);
   if (done.length) extra.push({ titel: "Zuletzt fertig", items: done.slice(0, 5).map(a => ({ a, sub: (a.rating ? "★ " + a.rating + " · " : "") + (a.genres[0] || "Geschaut") })) });
   const paused = animes.filter(a => a.status === "pausiert").sort(byRecent);
@@ -4075,7 +4075,7 @@ function renderDetail() {
   const r = Math.round(parseFloat(a.rating) || 0);
   const { total, seen } = countMain(a);
   const desc = a.desc ? esc(a.desc).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
-  const body = episodesHTML(a, nx) + `<div class="morebar"><span class="hint" style="flex:1">${ic("bulb")} Shift + Klick auf eine Folge: alles bis dorthin gesehen. Shift + Klick auf eine gesehene Folge: ab dort wieder ungesehen.</span><button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button></div>`;
+  const body = episodesHTML(a, nx) + `<div class="morebar"><span class="hint" style="flex:1">${ic("bulb")} Shift + Klick auf eine Folge: alles bis dorthin gesehen. Shift + Klick auf eine gesehene Folge: ab dort wieder ungesehen.</span>${WEBF ? "" : `<button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button>`}</div>`;
 
   // Anime-Seite im aniworld-Stil (Wunsch Luftstern): großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen
   $("main").innerHTML = `
@@ -4220,16 +4220,15 @@ function episodesHTML(a, nx) {
       <span style="flex:1"></span>
       ${isSplit ? `<button class="btn small" data-rangeall="${P0}-${P1}" data-si="${si}">Alle ✓</button><button class="btn small" data-rangenone="${P0}-${P1}" data-si="${si}">Alle ✗</button>`
         : `<button class="btn small" data-all="${si}">Alle ✓</button><button class="btn small" data-none="${si}">Alle ✗</button>`}
-      <button class="btn small" id="dAw" title="Deutsche Titel und Staffeln von aniworld übernehmen">${ic("download")} aniworld</button>
-      <details class="tools"><summary class="btn small" title="Mehr">⋯</summary><div class="tools-pop">
+      ${WEBF ? "" : `<button class="btn small" id="dAw" title="Deutsche Titel und Staffeln von aniworld übernehmen">${ic("download")} aniworld</button>`}
+      ${WEBF ? "" : `<details class="tools"><summary class="btn small" title="Mehr">⋯</summary><div class="tools-pop">
       <button class="btn small" id="dSplit" title="Staffeln wie bei aniworld aufteilen">${ic("scissors")} Staffeln aufteilen</button>
       <button class="btn small" data-addep="${si}" title="Folge hinzufügen">＋ Folge</button><button class="btn small" data-delep="${si}" title="Letzte Folge entfernen">− Folge</button>
       ${s.aid ? `<button class="btn small" data-move="${si}" title="Ist keine echte Staffel? Zu Filme &amp; Extras verschieben">↔ Zu Extras</button>` : ""}
-      <button class="btn small danger" data-delseason="${si}" title="Staffel entfernen">${ic("trash")} Staffel entfernen</button></div></details></div>`;
+      <button class="btn small danger" data-delseason="${si}" title="Staffel entfernen">${ic("trash")} Staffel entfernen</button></div></details>`}</div>`;
   if (s.eps.length && epMode === "list") html += `<div class="panel nopad awtable">${s.eps.slice(from, to).map((d, k) => { const ei = from + k, t = epTitle(titles[ei]);
       return `<div class="eprow ${d ? "done" : ""} ${nx && nx.si === si && nx.ei === ei ? "next" : ""}" data-s="${si}" data-e="${ei}">
       <span class="no">Folge ${ei - P0 + 1}${isSplit ? `<small>#${ei + 1}</small>` : ""}</span><span class="et">${esc(t.main || "Folge " + (ei + 1))}${t.sub ? `<small>${esc(t.sub)}</small>` : ""}</span><span class="check" title="Gesehen">✓</span></div>`; }).join("")}</div>`;
-  html += `<p class="hint" style="margin-top:10px">Tipp: Shift+Klick hakt alle Folgen bis zur angeklickten ab.</p>`;
   return html;
 }
 // Folgentitel: alter Cache = String, neuer Cache = [englisch, romaji]
