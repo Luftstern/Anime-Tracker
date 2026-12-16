@@ -2328,11 +2328,14 @@ async function saveImgs(list) {
 function imgCached(u, slug, k) { return (slug && IMG.get((k || "c") + ":" + slug)) || (u && IMG.get(u)) || ""; }   // neuestes Bild pro Anime zuerst (z. B. Cover in voller Größe aus dem Katalog)
 // Bild für ein Cover: gespeichertes Cover → gespeichertes Banner → Original-Adresse
 function coverImg(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
-   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || u || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover) || (IS_WEB && slug && alCover(slug)) || ""; }
+   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || (IS_WEB && slug && alCover(slug)) || ""; }
 /* aniworld-Bilder laden auf diesem Gerät nicht (z. B. gesperrt): einen Tag lang gleich AniList nehmen, statt jedes Mal erst zu warten */
 function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
 /* Lädt das aniworld-Cover nicht (z. B. aniworld gesperrt), springt das Bild auf das AniList-Cover, sonst auf den Platzhalter */
-function imgFb(slug, u, t) { const al = IS_WEB && slug ? alCover(slug) : ""; return ` data-ph="${esc(t)}"${al && al !== u ? ` data-al="${esc(al)}"` : ""}`; }
+function imgFb(slug, u, t) { const al = slug ? alCover(slug) : "", up = coverHi(slug);
+  return ` data-ph="${esc(t)}"${al && al !== u ? ` data-al="${esc(al)}"` : ""}${up && up !== u ? ` data-up="${esc(up)}"` : ""}`; }
+/* Scharfes Cover (Wunsch Luftstern: Cover waren teils unscharf): aniworld in doppelter Größe, sonst AniList. Ist das geladene Bild klein, wird es dagegen getauscht. */
+function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; if (c && !awImgOff() && /aniworld\.to\//.test(c)) return c.replace("/channel/desktop/", "/channel/2x-desktop/"); return (slug && alCover(slug)) || ""; }
 /* Banner-Reihenfolge: AniList → aniworld (nur Ersatz) */
 /* aniworld-Banner nur, wenn die Bild-Adresse zum Anime gehört (aniworld: …/backdrop/desktop/<slug>-xxxx).
    Sonst hat der Knopf ein Bild von einem anderen Anime erwischt (z. B. #Compass → Witch Hat Atelier). */
@@ -2580,9 +2583,11 @@ function imgSrc(u, slug, k) { return (u && IMG.get(u)) || (slug && IMG.get((k ||
 /* Bilder als geladen markieren (für das Einblenden) */
 let awImgFail = 0, awImgGood = false;
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld");
+  { const t = e.target; if (t.dataset.up && t.naturalWidth && t.naturalWidth < 260 && t.closest(".mcover,.dcover,.rcov")) { const up = t.dataset.up; delete t.dataset.up; t.classList.remove("ld"); t.src = up; } }
   if (IS_WEB && /aniworld\.to\//.test(e.target.src)) { awImgGood = true; if (localStorage.getItem("at-awimg-off")) localStorage.removeItem("at-awimg-off"); } } }, true);
 document.addEventListener("error", e => { const t = e.target; if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
   if (/aniworld\.to\//.test(t.src) && IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }   // erst nach 5 Fehlern ohne einen Erfolg
+  if (t.src.includes("/channel/2x-desktop/") && !t.dataset.lo) { t.dataset.lo = 1; t.classList.remove("ld"); t.src = t.src.replace("/channel/2x-desktop/", "/channel/desktop/"); return; }   // große Fassung fehlt: normale aniworld-Größe
   if (t.dataset.al) { const al = t.dataset.al; delete t.dataset.al; t.classList.remove("ld"); t.src = al; return; }
   if (t.dataset.ph != null && t.isConnected) t.outerHTML = phHTML(t.dataset.ph); }, true);   // Cover lädt nicht (z. B. aniworld gesperrt): Platzhalter statt kaputtem Bild
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) im.classList.add("ld"); }), 1500);
@@ -3857,7 +3862,7 @@ function renderPreview() {
     <div class="awh">
       <div class="awh-bg art ${ban ? "" : "coverart"}" style="${art}"></div><div class="awh-shade"></div>
       <div class="wrap awh-in">
-        <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer">` : phHTML(P.title)}</div></div>
+        <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer"${imgFb(P.slug, cov, P.title)}>` : phHTML(P.title)}</div></div>
         <div class="awh-text">
           <button id="pvBack" class="dback">← Zurück</button>
           <h1>${esc(P.title)}</h1>
