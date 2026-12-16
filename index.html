@@ -1606,7 +1606,7 @@ let animes = [];
 let view = localStorage.getItem("at-view") || "home";
 if (view === "detail") view = "home";
 let listFilter = "alle", listSort = "status", listMode = localStorage.getItem("at-listmode") || "grid";
-let epMode = localStorage.getItem("at-epmode") || "list";
+const epMode = "list";   // Wunsch Luftstern: Umschalter Titel/Kompakt entfernt, immer mit Titeln
 let epBlock = { key: "", n: 0 };
 let search = "";
 let openFile = null, prevView = "home";
@@ -4114,7 +4114,6 @@ function episodesHTML(a, nx) {
   const segEps = s.eps.slice(P0, P1);
   html += `<div class="shead"><h3>Staffel ${sNo}${!isSplit && s.name.includes(" · ") ? `<small> · ${esc(s.name.split(" · ").slice(1).join(" · "))}</small>` : isSplit ? `<small> · Folge ${P0 + 1}–${P1}</small>` : ""}</h3><span class="hint">${segEps.filter(Boolean).length} / ${segEps.length} gesehen</span>
       <span style="flex:1"></span>
-      <div class="seg"><button class="${epMode === "list" ? "on" : ""}" data-epmode="list" title="Folgen mit Titeln anzeigen">Titel</button><button class="${epMode === "grid" ? "on" : ""}" data-epmode="grid" title="Nur die Nummern oben">Kompakt</button></div>
       ${isSplit ? `<button class="btn small" data-rangeall="${P0}-${P1}" data-si="${si}">Alle ✓</button><button class="btn small" data-rangenone="${P0}-${P1}" data-si="${si}">Alle ✗</button>`
         : `<button class="btn small" data-all="${si}">Alle ✓</button><button class="btn small" data-none="${si}">Alle ✗</button>`}
       <button class="btn small" id="dAw" title="Deutsche Titel und Staffeln von aniworld übernehmen">${ic("download")} aniworld</button>
@@ -4200,7 +4199,6 @@ function bindDetail(a, r) {
     detailTab = null; scheduleSave(a); render();
   };
   main.querySelectorAll("[data-epblock]").forEach(b => b.onclick = () => { epBlock.n = +b.dataset.epblock; render(); });
-  main.querySelectorAll("[data-epmode]").forEach(b => b.onclick = () => { epMode = b.dataset.epmode; localStorage.setItem("at-epmode", epMode); render(); });
   main.querySelectorAll("[data-film]").forEach(el => el.onclick = () => { const s = a.seasons[+el.dataset.film]; s.eps.fill(!s.eps.every(Boolean)); afterProgress(a); });
   main.querySelectorAll("[data-move]").forEach(b => b.onclick = () => moveSeason(a, +b.dataset.move));
   main.querySelectorAll("[data-s]").forEach(el => el.onclick = (e) => {
