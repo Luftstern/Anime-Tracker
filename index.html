@@ -2653,12 +2653,25 @@ let awImgFail = 0, awImgGood = false;
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld");
   { const t = e.target; if (t.dataset.up && t.naturalWidth && t.naturalWidth < 260 && t.closest(".mcover,.dcover,.rcov")) { const up = t.dataset.up; delete t.dataset.up; t.classList.remove("ld"); t.src = up; } }
   if (IS_WEB && /aniworld\.to\//.test(e.target.src)) { awImgGood = true; if (localStorage.getItem("at-awimg-off")) localStorage.removeItem("at-awimg-off"); } } }, true);
-document.addEventListener("error", e => { const t = e.target; if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
+document.addEventListener("error", e => imgFail(e.target), true);
+/* Bild lädt nicht. Auch wenn es nur hängt (z. B. aniworld auf dem Handy gesperrt, ohne Fehlermeldung, Wunsch Luftstern): Ersatz nehmen */
+function imgFail(t, hang) { if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
   if (/aniworld\.to\//.test(t.src) && IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }   // erst nach 5 Fehlern ohne einen Erfolg
-  if (t.src.includes("/channel/2x-desktop/") && !t.dataset.lo) { t.dataset.lo = 1; t.classList.remove("ld"); t.src = t.src.replace("/channel/2x-desktop/", "/channel/desktop/"); return; }   // große Fassung fehlt: normale aniworld-Größe
+  if (!hang && t.src.includes("/channel/2x-desktop/") && !t.dataset.lo) { t.dataset.lo = 1; t.classList.remove("ld"); t.src = t.src.replace("/channel/2x-desktop/", "/channel/desktop/"); return; }   // große Fassung fehlt: normale aniworld-Größe
   if (t.dataset.al) { const al = t.dataset.al; delete t.dataset.al; t.classList.remove("ld"); t.src = al; return; }
-  if (t.dataset.ph != null && t.isConnected) t.outerHTML = phHTML(t.dataset.ph); }, true);   // Cover lädt nicht (z. B. aniworld gesperrt): Platzhalter statt kaputtem Bild
-setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) im.classList.add("ld"); }), 1500);
+  if (t.dataset.ph != null && t.isConnected) t.outerHTML = phHTML(t.dataset.ph); }   // Cover lädt nicht (z. B. aniworld gesperrt): Platzhalter statt kaputtem Bild
+/* Hintergrundbilder (Startseiten-Banner, Anime-Seite) von aniworld: laden sie nicht oder hängen, AniList-Cover oder Farbfläche nehmen */
+const bgProbe = new Map();
+function bgFix() { document.querySelectorAll('.art[style*="aniworld.to"]').forEach(el => {
+  const u = (el.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1]; if (!u || el.dataset.bgp === u) return; el.dataset.bgp = u;
+  let pr = bgProbe.get(u); if (!pr) { pr = new Promise(ok => { const im = new Image(); const t = setTimeout(() => { im.src = ""; ok(false); }, 7000); im.onload = () => { clearTimeout(t); ok(im.naturalWidth > 0); }; im.onerror = () => { clearTimeout(t); ok(false); }; im.referrerPolicy = "no-referrer"; im.src = u; }); bgProbe.set(u, pr); }
+  pr.then(good => { if (good || !el.isConnected) return; if (IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }
+    const al = el.dataset.slug ? alCover(el.dataset.slug) : ""; if (al) { el.classList.add("coverart"); el.style.backgroundImage = `url('${al}')`; } else el.style.backgroundImage = "none"; }); }); }
+setInterval(bgFix, 1000);
+setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) { if (im.naturalWidth || !im.src) im.classList.add("ld"); else imgFail(im); return; }
+  if (!/aniworld\.to\//.test(im.src)) return; const r = im.getBoundingClientRect(); if (!r.width || r.bottom < -300 || r.top > innerHeight + 300) return;   // nur sichtbare Bilder
+  if (im.dataset.ws !== im.src) { im.dataset.ws = im.src; im.dataset.wt = Date.now(); return; }
+  if (Date.now() - im.dataset.wt > 7000) { im.removeAttribute("data-ws"); imgFail(im, true); } }), 1500);
 function hsArrows() {
   document.querySelectorAll(".awrowcards, .cwrow").forEach(row => {
     if (row.parentNode.classList.contains("hsw")) return upd(row);
@@ -3037,7 +3050,7 @@ function heroHTML(slides) {
   if (!slides.length) return "";
   return `<div class="hero" id="hero">
     ${slides.map((sl, i) => `<div class="hslide ${i === 0 ? "on" : ""} ${sl.mob ? "hasmob" : ""}" data-i="${i}">
-      <div class="art ${sl.art.cls}" style="${sl.art.css}"></div>${sl.mob ? `<div class="art mobcov" style="background-image:url('${esc(sl.mob)}')"></div>` : ""}${sl.poster ? `<div class="hposter">${sl.poster}</div>` : ""}<div class="shade"></div>
+      <div class="art ${sl.art.cls}"${sl.slug ? ` data-slug="${esc(sl.slug)}"` : ""} style="${sl.art.css}"></div>${sl.mob ? `<div class="art mobcov"${sl.slug ? ` data-slug="${esc(sl.slug)}"` : ""} style="background-image:url('${esc(sl.mob)}')"></div>` : ""}${sl.poster ? `<div class="hposter">${sl.poster}</div>` : ""}<div class="shade"></div>
       <div class="hinfo">
         <div class="hbadges">${sl.badge}</div>
         <h1${sl.slug ? ` class="hlink" data-awslug="${esc(sl.slug)}" title="Zur Anime-Seite"` : ""}>${esc(sl.title)}</h1>
@@ -3964,7 +3977,7 @@ function renderPreview() {
   // Vorschau im selben Stil wie die Anime-Seite (Wunsch Luftstern)
   $("main").innerHTML = `
     <div class="awh">
-      <div class="awh-bg art ${ban ? "" : "coverart"}" style="${art}"></div><div class="awh-shade"></div>
+      <div class="awh-bg art ${ban ? "" : "coverart"}" data-slug="${esc(P.slug || "")}" style="${art}"></div><div class="awh-shade"></div>
       <div class="wrap awh-in">
         <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer"${imgFb(P.slug, cov, P.title)}>` : phHTML(P.title)}</div></div>
         <div class="awh-text">
@@ -4112,7 +4125,7 @@ function renderDetail() {
   // Anime-Seite im aniworld-Stil (Wunsch Luftstern): großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen
   $("main").innerHTML = `
     <div class="awh">
-      <div class="awh-bg art ${art.cls}" style="${art.css}"></div><div class="awh-shade"></div>
+      <div class="awh-bg art ${art.cls}" data-slug="${esc(a.awSlug || "")}" style="${art.css}"></div><div class="awh-shade"></div>
       <div class="wrap awh-in">
         <div class="awh-cover"><div class="dcover">${coverHTML(a)}</div></div>
         <div class="awh-text">
