@@ -800,7 +800,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .awdays button.on { background: #5b6ff0; color: #fff; }
 .awdays .awarrow { flex: none; width: 34px; height: 34px; padding: 0; font-size: 20px; line-height: 1; background: #1a2638; color: #fff; }
 .awdays .awarrow:disabled { opacity: .35; cursor: default; }
-.awdays { overflow-x: auto; } .awdays .awarrow { position: sticky; z-index: 1; box-shadow: 0 0 0 8px #22324a; } .awdays .awarrow:first-child { left: 0; box-shadow: -12px 0 0 10px #22324a; } .awdays .awarrow:last-child { right: 0; box-shadow: 12px 0 0 10px #22324a; } .awdays .awarrow:disabled { opacity: 1; color: #5d6b80; }   /* Pfeile bleiben sichtbar, auch wenn viele Tage da sind */
+.awdays button.awhide { display: none; }   /* nur ganze Tage zeigen, Fenster um den gewählten Tag */
 .awp .eprow2 { padding: 9px 18px; min-height: 40px; grid-template-columns: 60px 1fr auto auto auto; border-bottom-color: rgba(255,255,255,.06); }
 .awp .eprow2 .tm { color: #4fa3e8; font-size: 14.5px; font-weight: 600; }
 .awp .eprow2 .tt { font-size: 15.5px; font-weight: 600; color: #fff; }
@@ -844,7 +844,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .caltime { position: absolute; left: 8px; top: 8px; background: rgba(11,22,34,.88); color: #fff; font-weight: 800; font-size: 12.5px; border-radius: 999px; padding: 3px 9px; }
 .calcard .mtitle { margin-top: 8px; font-weight: 700; color: #fff; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .calmeta { display: flex; align-items: center; gap: 8px; color: #a9b4c2; font-size: 12.5px; margin-top: 4px; flex-wrap: wrap; }
-@media (max-width: 860px) { .awdays { overflow-x: auto; } .awdays button { flex: none; padding: 8px 12px; } }
+@media (max-width: 860px) { .awdays { gap: 6px; padding: 12px 14px; } .awdays button { min-width: 0; padding: 8px 4px; font-size: 13px; } }
 .awp .eprow2 .eptags:empty { display: none; }
 .epseen { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--done); color: #0b1622; }
 .awp .eprow2.mine .tt::before { color: var(--mc, var(--done)); }
@@ -3256,13 +3256,15 @@ function fusedHTML(h) {
       <span class="clock">${nowClock()}</span><button class="awpill" data-gocal>Kalender ${ic("chev", 14)}</button></div></div>
     ${staleHTML(h)}
     <div class="awdays"><button class="awarrow" data-planday="${Math.max(0, i - 1)}" ${i === 0 ? "disabled" : ""}>‹</button>
-      ${days.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""} ${x.datum === td ? "today" : ""}">${dayLbl(x.datum)}</button>`).join("")}
+      ${(w => days.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""} ${x.datum === td ? "today" : ""} ${w(k)}">${dayLbl(x.datum)}</button>`).join(""))(dayWin(days.length, i))}
       <button class="awarrow" data-planday="${Math.min(days.length - 1, i + 1)}" ${i >= days.length - 1 ? "disabled" : ""}>›</button></div>
     <div class="epday"><span>${lbl ? lbl + " · " : ""}${dayLbl(t.datum).replace(/<\/?b>/g, "")}</span><span>${list.length} Episoden${on && soon ? ` <i>|</i> <i class="ondot"></i>${on} erschienen <i>|</i> ${soon} ${soon === 1 ? "kommt" : "kommen"} noch` : ""}</span></div>
     ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
     <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${ageText(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit)} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
+let dwK = 0; addEventListener("resize", () => { const k = innerWidth < 360 ? 2 : innerWidth < 520 ? 3 : innerWidth < 860 ? 5 : innerWidth < 1100 ? 7 : 9; if (dwK && k !== dwK && view === "home" && $("epBox")) epRefresh(); });   /* Fenstergröße geändert: Tagesleiste neu */
+function dayWin(n, i) { const k = innerWidth < 360 ? 2 : innerWidth < 520 ? 3 : innerWidth < 860 ? 5 : innerWidth < 1100 ? 7 : 9; dwK = k; const a = Math.max(0, Math.min(n - k, i - Math.floor(k / 2))); return x => x < a || x >= a + k ? "awhide" : ""; }
 // Heutige Ausstrahlungen wie bei aniworld: Tages-Pillen mit Pfeilen, zwei Spalten, „Kalender“
 function planHTML(h) {
   const P = h && h.plan; if (!P || !Array.isArray(P.tage) || !P.tage.length) return "";
@@ -3271,7 +3273,7 @@ function planHTML(h) {
   return `<div class="eppanel awp planpanel">
     <div class="eppanel-head"><h3>${t.datum === today() ? "Heutige Ausstrahlungen" : "Ausstrahlungen"}</h3><div class="epctl"><span class="clock">${nowClock()}</span><button class="awpill" data-gocal>Kalender ${ic("chev", 14)}</button></div></div>
     <div class="awdays"><button class="awarrow" data-planday="${Math.max(0, i - 1)}" ${i === 0 ? "disabled" : ""}>‹</button>
-      ${P.tage.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""}">${dayLbl(x.datum, x.label)}</button>`).join("")}
+      ${(w => P.tage.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""} ${w(k)}">${dayLbl(x.datum, x.label)}</button>`).join(""))(dayWin(P.tage.length, i))}
       <button class="awarrow" data-planday="${Math.min(P.tage.length - 1, i + 1)}" ${i === P.tage.length - 1 ? "disabled" : ""}>›</button></div>
     ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ist nichts geplant${epMineOnly ? " (von deinen Animes)" : ""}.</div>`}
     ${list.length > LIM ? `<div class="epmore"><button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Mehr anzeigen (" + (list.length - LIM) + ")"}</button></div>` : ""}
@@ -3441,11 +3443,10 @@ function overviewHTML() {
 }
 
 /* Nur den Episoden-Kasten neu zeichnen (Tag, Sprache, „Nur meine“): Banner und Cover oben bleiben stehen */
-function epRefresh() { const box = $("epBox"); if (!box || view !== "home") return render(); const y = scrollY, sx = (box.querySelector(".awdays") || {}).scrollLeft || 0;
-  box.innerHTML = epPanelHTML(awParts()); bindAwHome(box, true); const d = box.querySelector(".awdays"); if (d) { d.scrollLeft = sx; const on = d.querySelector("button.on:not(.awarrow)"), a = d.querySelector(".awarrow"); if (on && a) { const l = on.offsetLeft - d.scrollLeft, w = a.offsetWidth + 14; if (l < w) d.scrollLeft -= w - l; else if (l + on.offsetWidth > d.clientWidth - w) d.scrollLeft += l + on.offsetWidth - d.clientWidth + w; } } scrollTo(0, y); }
+function epRefresh() { const box = $("epBox"); if (!box || view !== "home") return render(); const y = scrollY;
+  box.innerHTML = epPanelHTML(awParts()); bindAwHome(box, true); scrollTo(0, y); }
 function bindAwHome(root, part) {
   const h = awHome();
-  if (!part) root.querySelectorAll(".awdays").forEach(d => { const on = d.querySelector("button.on:not(.awarrow)"); if (on && d.scrollWidth > d.clientWidth) d.scrollLeft = on.offsetLeft - d.clientWidth / 2 + on.offsetWidth / 2; });   /* gewählten Tag in die Mitte holen */
   const item = (key) => { const [bi, i] = key.split(":").map(Number); const x = h.bereiche[bi].animes[i], c = new Map(awCatalog().map(c => [c[0], c])).get(x.slug) || [];
     return { x, title: x.titel || c[1] || slugTitle(x.slug), cover: x.cover || c[2] || "" }; };
   if (h) {
