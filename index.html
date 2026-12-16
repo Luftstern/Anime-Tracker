@@ -2779,6 +2779,7 @@ function bindCards(root) {
 /* Hover-Karte neben dem Cover */
 let popTimer = null;
 function showPop(el) {
+  if (el.dataset.pop.startsWith("aw:")) return showPopAw(el, el.dataset.pop.slice(3));
   const a = animes.find(x => x.file === el.dataset.pop);
   if (!a || !document.body.contains(el)) return;
   const nx = nextEp(a), col = coverColor(a);
@@ -2796,6 +2797,33 @@ function showPop(el) {
   pop.style.left = (right ? r.right + 14 : r.left - 14 - w) + window.scrollX + "px";
   pop.style.top = r.top + window.scrollY + "px";
   pop.className = "show " + (right ? "r" : "l");
+}
+function placePop(el) {
+  const pop = $("pop"), r = el.getBoundingClientRect(), w = 290;
+  const right = r.right + 14 + w < window.innerWidth;
+  pop.style.left = (right ? r.right + 14 : r.left - 14 - w) + window.scrollX + "px";
+  pop.style.top = r.top + window.scrollY + "px";
+  pop.className = "show " + (right ? "r" : "l");
+}
+/* Hover-Karte auch für Animes ohne Eintrag (Wunsch Luftstern: bei jedem Anime) – Daten aus dem aniworld-Paket */
+function showPopAw(el, slug) {
+  if (!slug || !document.body.contains(el)) return;
+  const mine = animes.find(a => a.awSlug === slug); if (mine) { el.dataset.pop = mine.file; return showPop(el); }
+  const d = (AWC[slug] && AWC[slug].d) || {}, ct = (awCatalog().find(c => c[0] === slug)) || [];
+  const title = cleanAwTitle(d.serie || ct[1]) || slugTitle(slug), fa = { awSlug: slug, title, seasons: [], genres: d.genres || [] };
+  const st = (d.staffeln || []), n = x => (x.folgen ? x.folgen.length : x.n) || 0;
+  const tv = st.filter(x => x.staffel > 0), eps = tv.reduce((k, x) => k + n(x), 0), films = st.filter(x => x.staffel === 0).reduce((k, x) => k + n(x), 0);
+  const parts = [tv.length ? tv.length + (tv.length === 1 ? " Staffel" : " Staffeln") : "", eps ? eps + (eps === 1 ? " Folge" : " Folgen") : "", films ? films + (films === 1 ? " Film" : " Filme") : ""].filter(Boolean).join(" · ");
+  const i = alInfo(fa); let at = ""; try { at = airingText(fa); } catch (e) {}
+  const col = coverColor(fa);
+  $("pop").innerHTML = `
+    <div class="pop-head"><span>Anime</span></div>
+    <div class="pop-title">${esc(title)}</div>
+    <div class="pop-line" style="color:${STATUS.keiner.color}">● ${STATUS.keiner.label}</div>
+    <div class="pop-line">${esc(parts || "Noch keine Folgen")}</div>
+    ${i && (i.sc || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[i.sc ? "AniList " + i.sc + " %" : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""}
+    <div class="pop-genres">${(d.genres || []).slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
+  placePop(el);
 }
 function hidePop() { $("pop").className = ""; }
 
@@ -3141,7 +3169,7 @@ function renderKalender() {
     if (calMode === "liste") html += cols(items);
     else html += `<div class="calgrid">${items.map(x => { const c = cat.get(x.slug) || [], mine = animes.find(a => a.awSlug === x.slug), title = cleanAwTitle(x.titel) || c[1] || slugTitle(x.slug);
       const y = { slug: x.slug, cover: c[2] || "", title };
-      return `<div class="calcard" ${mine ? `data-open="${esc(mine.file)}" data-pop="${esc(mine.file)}"` : `data-awslug="${esc(x.slug)}"`}><div class="mcover">${mine ? coverHTML(mine) : awImg(y)}<span class="caltime">${esc(x.zeit || "")}</span></div>
+      return `<div class="calcard" ${mine ? `data-open="${esc(mine.file)}" data-pop="${esc(mine.file)}"` : `data-awslug="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"`}><div class="mcover">${mine ? coverHTML(mine) : awImg(y)}<span class="caltime">${esc(x.zeit || "")}</span></div>
         <div class="mtitle">${esc(title)}</div><div class="calmeta">${x.s != null ? (x.s === 0 ? "Film " + x.e : "S" + String(x.s).padStart(2, "0") + " · E" + String(x.e).padStart(2, "0")) : ""} <span class="lchips">${langChips(x.langs, 2)}</span></div></div>`; }).join("")}</div>`;
   }
   if (!any) html += `<div class="epempty">Nichts gefunden.</div>`;
@@ -3198,7 +3226,7 @@ function contHTML(P) {
           <div class="cwmenu" hidden><b>Aus „Weiter anschauen“ entfernen</b><button data-cwset="geschaut">Fertig geschaut</button><button data-cwset="pausiert">Pausiert</button><button data-cwset="abgebrochen">Nicht mehr schauen</button><button data-cwset="">Doch nicht</button></div>
           <div class="cwbar"><i style="width:${pct(a)}%"></i></div></div>
         <div class="mtitle">${esc(a.title)}</div><div class="cwlast">${esc(lastLabel(a, nx))}</div><div class="cwnext">Weiter: ${esc(seLabel(a, nx))} →</div>${airingText(a, 1) ? `<div class="cwair">${esc(airingText(a, 1))}</div>` : ""}</div>`).join("")}
-      ${aw.map(x => `<div class="awcard" data-awhome="${x.key}"${x.mine ? ` data-pop="${esc(x.mine.file)}"` : ""} title="${esc(x.title)}"><div class="mcover">${awImg(x)}${x.mine ? "" : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
+      ${aw.map(x => `<div class="awcard" data-awhome="${x.key}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}"><div class="mcover">${awImg(x)}${x.mine ? "" : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
         <div class="mtitle">${esc(x.title)}</div><div class="cwlast">${x.s != null ? "St. " + x.s + " · Ep. " + x.e : "auf aniworld"}</div></div>`).join("")}</div>`;
   if (plan.length) html += `<div class="ahead"><h2>Deine Watchlist</h2><button class="pillbtn" data-goto="watchlist">Alle anzeigen ›</button></div>
     <div class="awrowcards cwposters">${plan.slice(0, 30).map(a => `<div class="awcard" data-open="${esc(a.file)}" data-pop="${esc(a.file)}" title="${esc(a.title)}"><div class="mcover">${coverHTML(a)}</div><div class="mtitle">${esc(a.title)}</div></div>`).join("")}</div>`;
@@ -3248,7 +3276,7 @@ function discHTML(P) {
   return `<div class="ahead"><h2>Entdecken</h2></div>
     <div class="discgrid">${cols.map(c => `<div class="disc"><h4>${esc(c.titel)}</h4>${c.items.map(({ x, a, sub }) => a
       ? `<div class="ditem" data-open="${esc(a.file)}" data-pop="${esc(a.file)}"><div class="th">${coverHTML(a)}</div><div class="dt"><b>${esc(a.title)}</b><small>${esc(sub)}</small></div></div>`
-      : `<div class="ditem" ${x.mine ? `data-open="${esc(x.mine.file)}" data-pop="${esc(x.mine.file)}"` : x.key ? `data-awhome="${x.key}"` : `data-awslug="${esc(x.slug)}"`}><div class="th">${awImg(x)}</div>
+      : `<div class="ditem" ${x.mine ? `data-open="${esc(x.mine.file)}" data-pop="${esc(x.mine.file)}"` : x.key ? `data-awhome="${x.key}" data-pop="aw:${esc(x.slug)}"` : `data-awslug="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"`}><div class="th">${awImg(x)}</div>
           <div class="dt"><b>${esc(x.title)}</b><small>${x.mine ? esc(STATUS[x.mine.status].label) : esc(x.info || "aniworld")}</small></div>
           ${x.mine ? `<i class="sdot" style="background:${STATUS[x.mine.status].color}"></i>` : x.key ? `<button class="dadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>` : ""}</div>`).join("")}</div>`).join("")}</div>`;
 }
@@ -3257,7 +3285,7 @@ function rowsHTML(P) {
   return P.rows.map(b => `<div class="ahead"><h2>${esc(b.titel)}</h2></div>
     <div class="awrowcards">${b.items.slice(0, 40).map(x => {
       const ep = x.s != null && x.e != null ? epLabel(x.s, x.e) : "";
-      return `<div class="awcard" data-awhome="${x.key}"${x.mine ? ` data-pop="${esc(x.mine.file)}"` : ""} title="${esc(x.title)}">
+      return `<div class="awcard" data-awhome="${x.key}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
         <div class="mcover">${awImg(x)}${ep ? `<span class="awep">${esc(ep)}</span>` : ""}
           ${x.mine ? (x.mine.status === "keiner" ? "" : `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>`) : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
         <div class="mtitle">${esc(x.title)}</div>${x.info ? `<div class="hint">${esc(x.info)}</div>` : ""}</div>`; }).join("")}</div>`).join("");
@@ -3482,7 +3510,7 @@ function renderList() {
     const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
     const vs = g.virt || [];
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen) })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen) })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
@@ -3684,7 +3712,7 @@ function renderKatalog() {
     const sorts = { az: (a, b) => a.title.localeCompare(b.title, "de"), viel: (a, b) => (b.eps || 0) - (a.eps || 0), wenig: (a, b) => (a.eps == null ? 1e9 : a.eps) - (b.eps == null ? 1e9 : b.eps), neu: (a, b) => (b.t || 0) - (a.t || 0), score: (a, b) => ((b.i && b.i.sc) || 0) - ((a.i && a.i.sc) || 0), jung: (a, b) => ((b.i && b.i.yr) || 0) - ((a.i && a.i.yr) || 0), alt: (a, b) => ((a.i && a.i.yr) || 9999) - ((b.i && b.i.yr) || 9999) };
     list.sort(sorts[katF.sort] || sorts.az);
     $("kCount").textContent = fmtN(list.length) + (list.length === 1 ? " Anime" : " Animes") + " gefunden";
-    $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}"${x.mine ? ` data-pop="${esc(x.mine.file)}"` : ""} title="${esc(x.title)}">
+    $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
       <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
       <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (x.i.sc || x.i.yr) ? `<br>${[x.i.sc ? x.i.sc + " %" : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
