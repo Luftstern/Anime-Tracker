@@ -120,6 +120,18 @@ if (TT) {
     await sleep(300);
   }
   console.log(tn, "TMDB-Banner gefunden");
+  // von Hand: feste TMDB-Seite oder Suchbegriff aus tools/anilist-fix.json
+  let fix = {}; try { fix = JSON.parse(fs.readFileSync("tools/anilist-fix.json", "utf8")); } catch (e) {}
+  for (const [k, v] of Object.entries(fix)) {
+    if (k === "_info" || !v || !(v.tmdb || v.tmdbq)) continue; const fx = JSON.stringify([v.tmdb, v.tmdbq]);
+    if (out.t[k] && out.t[k][3] === fx && out.t[k][0]) continue;
+    let url = "";
+    try { const H = { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) };
+      if (v.tmdb) { const j = await (await fetch("https://api.themoviedb.org/3/" + v.tmdb, H)).json(); if (j && j.backdrop_path) url = "https://image.tmdb.org/t/p/w1280" + j.backdrop_path; }
+      else { const j = await (await fetch("https://api.themoviedb.org/3/search/" + v.tmdbq[0] + "?include_adult=false&query=" + encodeURIComponent(v.tmdbq[1]), H)).json(); const h = (j.results || []).find(x => x.backdrop_path); if (h) url = "https://image.tmdb.org/t/p/w1280" + h.backdrop_path; }
+    } catch (e) {}
+    out.t[k] = [url, Date.now(), 2, fx]; console.log("TMDB von Hand", k, url ? "ok" : "nichts"); await sleep(300);
+  }
 }
 let n = 0, fails = 0;
 for (let i = 0; i < todo.length && Date.now() < END; i++) {
