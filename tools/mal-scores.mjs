@@ -90,7 +90,7 @@ const TT = process.env.TMDB_TOKEN || "";
 if (TT) {
   const titles = new Map((pack.katalog || []).map(c => [c[0], c[1]]));
   const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
-  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (out.t[k][2] !== 3 && !out.t[k][3]) || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
+  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (out.t[k][2] !== 4 && !out.t[k][3]) || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
   console.log(tTodo.length, "TMDB-Banner zu suchen"); let tn = 0;
   // weitere Titel von AniList (romaji, englisch, japanisch, Synonyme), damit TMDB auch unter dem Originaltitel gefunden wird
   const alt = new Map(), withId = tTodo.filter(k => pack.alb[k] && /^\d+$/.test(String(pack.alb[k].id || "")));
@@ -110,14 +110,15 @@ if (TT) {
       let j = null;
       try { const r = await fetch("https://api.themoviedb.org/3/search/" + typ + "?include_adult=false&query=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
         if (r.status === 429) { await sleep(10000); } else if (r.ok) j = await r.json(); else if (r.status === 401) { console.log("TMDB_TOKEN ungültig"); break; } } catch (e) {}
-      const hit = j && (j.results || []).find(x => x.backdrop_path && (x.genre_ids || []).includes(16) && (() => {   // nur Animationsserien/-filme (sonst Realserie mit gleichem Namen)
+      const yr = +(((pack.alb[k] || {}).i || {}).yr || 0);   // Jahr von AniList: TMDB-Treffer muss passen (z. B. Biene Maja 1975, nicht 2013)
+      const hit = j && (j.results || []).find(x => x.backdrop_path && (x.genre_ids || []).includes(16) && (!yr || !(x.first_air_date || x.release_date) || Math.abs(+(x.first_air_date || x.release_date).slice(0, 4) - yr) <= 1) && (() => {   // nur Animationsserien/-filme (sonst Realserie mit gleichem Namen)
  const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q);
         if (!t) return (x.original_name || x.original_title || "").replace(/\s/g, "") === q.replace(/\s/g, "");   // japanischer Titel: genau gleich
         return a === t || b === t || (t.length > 5 && (a.startsWith(t) || t.startsWith(a))); })());
       if (hit) { url = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path; console.log("TMDB:", title, "=>", hit.name || hit.title, (hit.first_air_date || hit.release_date || "").slice(0, 4), typ + "/" + hit.id); break; }
       await sleep(300);
     } }
-    out.t[k] = [url, Date.now(), 3]; if (url) tn++;
+    out.t[k] = [url, Date.now(), 4]; if (url) tn++;
     await sleep(300);
   }
   console.log(tn, "TMDB-Banner gefunden");
@@ -129,7 +130,7 @@ if (TT) {
     let url = "";
     try { const H = { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) };
       if (v.tmdb) { const j = await (await fetch("https://api.themoviedb.org/3/" + v.tmdb, H)).json(); if (j && j.backdrop_path) url = "https://image.tmdb.org/t/p/w1280" + j.backdrop_path; }
-      else { const j = await (await fetch("https://api.themoviedb.org/3/search/" + v.tmdbq[0] + "?include_adult=false&query=" + encodeURIComponent(v.tmdbq[1]), H)).json(); const h = (j.results || []).find(x => x.backdrop_path); if (h) url = "https://image.tmdb.org/t/p/w1280" + h.backdrop_path; }
+      else { const yq = v.tmdbq[2] ? (v.tmdbq[0] === "tv" ? "&first_air_date_year=" : "&year=") + v.tmdbq[2] : ""; const j = await (await fetch("https://api.themoviedb.org/3/search/" + v.tmdbq[0] + "?include_adult=false&query=" + encodeURIComponent(v.tmdbq[1]) + yq, H)).json(); const h = (j.results || []).find(x => x.backdrop_path); if (h) url = "https://image.tmdb.org/t/p/w1280" + h.backdrop_path; }
     } catch (e) {}
     out.t[k] = [url, Date.now(), 2, fx]; console.log("TMDB von Hand", k, url ? "ok" : "nichts"); await sleep(300);
   }

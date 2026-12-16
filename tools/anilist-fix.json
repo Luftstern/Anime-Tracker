@@ -1,5 +1,5 @@
 {
-  "_info": "Von Hand zugeordnet (Slug -> AniList-id). b = Banner von einem anderen AniList-Eintrag. tmdb = feste TMDB-Seite (tv/123 oder movie/123). tmdbq = [tv|movie, Suchbegriff].",
+  "_info": "Von Hand zugeordnet (Slug -> AniList-id). b = Banner von einem anderen AniList-Eintrag. tmdb = feste TMDB-Seite (tv/123 oder movie/123). tmdbq = [tv|movie, Suchbegriff, Jahr optional].",
   "you-can-do-it-douki-chan": {
     "id": 137877
   },
@@ -57,5 +57,22 @@
   },
   "towanoquon": {
     "tmdb": "movie/179923"
+  },
+  "adventures-of-maya-the-honeybee": {
+    "tmdbq": [
+      "tv",
+      "Die Biene Maja",
+      1975
+    ]
+  },
+  "beyblade-metal-fusion": {
+    "tmdb": "tv/37807"
+  },
+  "the-jungle-book": {
+    "tmdbq": [
+      "tv",
+      "Jungle Book Shounen Mowgli",
+      1989
+    ]
   }
 }
