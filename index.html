@@ -3820,6 +3820,7 @@ function renderStats() {
 /* =================== Vorschau (Anime noch nicht in deiner Liste) =================== */
 let preview = null, previewSeason = null;
 function openPreview(slug, title, cover) {
+  needFullPack(slug);
   const ex = animes.find(a => a.awSlug === slug);
   if (ex) return openDetail(ex.file);
   const c = awCache()[slug], cat = awCatalog().find(x => x[0] === slug) || [];
@@ -3982,7 +3983,7 @@ function awLinkHTML(a) {
 /* =================== Detailseite =================== */
 let detailSection = "folgen";
 function openDetail(file) {
-  closeSPanel();
+  closeSPanel(); { const a = animes.find(x => x.file === file); if (a) needFullPack(a.awSlug); }
   if (file !== openFile) { detailTab = null; detailSection = "folgen"; }
   openFile = file;
   if (view !== "detail") prevView = view;
@@ -4873,17 +4874,49 @@ AWC_READY.then(() => { AWC_OK = true; if (document.querySelector(".phwait")) { c
 function awCache() { return AWC; }
 /* Webseiten-Paket: Katalog, Banner/Cover-Adressen (AniList/Kitsu), aniworld-Startseite und gescannte Folgen.
    Luftstern erstellt es im Tracker (Profil-Menü), es liegt auf der Website als webpaket.json. Freunde bekommen es beim Öffnen automatisch. */
-async function loadWebPack() {
-  let d; try { const r = await fetch("webpaket.json", { cache: "no-cache" }); if (!r.ok) return; d = await r.json(); } catch (e) { return; }
-  if (!d || !d.v || +(localStorage.getItem("at-web-pack") || 0) >= d.v) return;
+/* Schneller laden (Wunsch Luftstern 16.12.): erst das kleine paket-lite.json (Katalog, Bilder, Infos, nur Folgen-Anzahl),
+   dann das volle webpaket.json mit Beschreibungen und Folgentiteln im Hintergrund oder sobald ein Anime geöffnet wird.
+   Hat der Browser die Version schon, wird gar nichts Großes geladen. */
+function liteToAw(x) { return { t: x.t, lite: 1, d: Object.assign({}, x.d, { staffeln: (x.d.staffeln || []).map(s => ({ staffel: s.staffel, folgen: Array.from({ length: s.n || 0 }, (_, i) => ({ n: String(i + 1), de: "", en: "" })) })) }) }; }
+function liteWebPack(d) {
+  const aw = {}; for (const k in d.aw) { const x = d.aw[k]; if (!x || !x.d) continue; const o = Object.assign({}, x.d); delete o.beschreibung;
+    o.staffeln = (x.d.staffeln || []).map(s => ({ staffel: s.staffel, n: (s.folgen || []).length })); aw[k] = { t: x.t, d: o }; }
+  return { v: d.v, zeit: d.zeit, lite: 1, katalog: d.katalog, alb: d.alb, home: d.home, aw };
+}
+async function applyWebPack(d, full) {
   await AWC_READY;
   if (Array.isArray(d.katalog)) { const cat = awCatalog(), have = new Map(cat.map((c, i) => [c[0], i])); d.katalog.forEach(c => { if (!have.has(c[0])) cat.push(c); }); localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); }
   if (d.alb) { for (const k in d.alb) { const o = ALB[k]; if (!o || (!o.u && !o.kb && (d.alb[k].u || d.alb[k].kb)) || (!o.i && d.alb[k].i)) ALB[k] = d.alb[k]; } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} }
   if (d.home) { const h = awHome(); if (!h || new Date(h.zeit) < new Date(d.home.zeit)) localStorage.setItem("at-aw-home", JSON.stringify(d.home)); }
-  if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw"); for (const k in d.aw) if (!AWC[k] || (AWC[k].t || 0) < (d.aw[k].t || 0)) { AWC[k] = d.aw[k]; st.put(d.aw[k], k); } await new Promise(r => { tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
-  if (d.aw) for (const a of animes) { const x = a.awSlug && d.aw[a.awSlug]; if (!x || !x.d) continue; const tot = x.d.staffeln.reduce((n, s) => n + s.folgen.length, 0); if (tot > countEps(a).total) { importAll(a, x.d); touch(a); bgSave = true; scheduleSave(a); bgSave = false; } }
-  localStorage.setItem("at-web-pack", String(d.v));
-  toast("✓ Anime-Daten geladen (" + fmtN((d.katalog || []).length) + " Animes)"); render();
+  if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw");
+      for (const k in d.aw) { const x = full ? d.aw[k] : liteToAw(d.aw[k]), o = AWC[k];
+        if (full ? (!o || o.lite || (o.t || 0) < (x.t || 0)) : !o) { AWC[k] = x; st.put(x, k); } }
+      await new Promise(r => { tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
+  if (full && d.aw) for (const a of animes) { const x = a.awSlug && d.aw[a.awSlug]; if (!x || !x.d) continue; const tot = x.d.staffeln.reduce((n, s) => n + s.folgen.length, 0); if (tot > countEps(a).total) { importAll(a, x.d); touch(a); bgSave = true; scheduleSave(a); bgSave = false; } }
+}
+let fullPackP = null;
+function loadFullPack() {   // volles Paket (Beschreibungen, Folgentitel), höchstens einmal pro Besuch
+  if (!IS_WEB) return Promise.resolve();
+  return fullPackP || (fullPackP = (async () => {
+    let d; try { const r = await fetch("webpaket.json", { cache: "no-cache" }); if (!r.ok) return; d = await r.json(); } catch (e) { fullPackP = null; return; }
+    if (!d || !d.v || +(localStorage.getItem("at-web-pack") || 0) >= d.v) return;
+    await applyWebPack(d, true);
+    localStorage.setItem("at-web-pack", String(d.v)); localStorage.setItem("at-web-lite", String(d.v));
+    if (view === "preview" && preview && AWC[preview.slug]) preview.d = AWC[preview.slug].d;
+    if (view === "preview" || view === "detail") { const y = scrollY; render(); scrollTo(0, y); }
+  })());
+}
+function needFullPack(slug) { const x = slug && AWC[slug]; if (IS_WEB && x && x.lite) loadFullPack(); }
+async function loadWebPack() {
+  const have = +(localStorage.getItem("at-web-pack") || 0);
+  let d = null; try { const r = await fetch("paket-lite.json", { cache: "no-cache" }); if (r.ok) d = await r.json(); } catch (e) {}
+  if (!d || !d.v) { await loadFullPack(); return; }                         // noch kein kleines Paket → wie bisher das volle
+  if (have >= d.v) return;                                                    // schon aktuell, nichts Großes laden
+  if (+(localStorage.getItem("at-web-lite") || 0) < d.v) {
+    await applyWebPack(d, false); localStorage.setItem("at-web-lite", String(d.v));
+    toast("✓ Anime-Daten geladen (" + fmtN((d.katalog || []).length) + " Animes)"); render();
+  }
+  setTimeout(loadFullPack, 4000);                                             // Rest im Hintergrund
 }
 function noteToAw(a) {
   if (!a.awSlug || !a.seasons.length) return null;
@@ -4897,7 +4930,7 @@ async function buildWebPack() {
   await AWC_READY;
   const alb = {}; for (const k in ALB) { const v = ALB[k]; if (v && !v.off && (v.u || v.kb || v.c || v.i)) { alb[k] = Object.assign({}, v); delete alb[k].fixId; } }
   const h = awHome(), home = h ? Object.assign({}, h, { bereiche: (h.bereiche || []).filter(b => !/weiter\s*(an)?schauen|weiterschauen|zuletzt|watchlist|abonniert|verlauf/i.test(b.titel || "")) }) : null;
-  const aw = {}; for (const k in AWC) { const x = AWC[k]; if (x && x.d && Array.isArray(x.d.staffeln)) aw[k] = x; }
+  const aw = {}; for (const k in AWC) { const x = AWC[k]; if (x && !x.lite && x.d && Array.isArray(x.d.staffeln)) aw[k] = x; }   // nur Folgen-Anzahl (kleines Paket) nie hochladen
   // Animes, die als Notiz angelegt sind (fast der ganze Katalog), stecken nicht im Cache → aus der Notiz zurückbauen
   for (const a of animes) { const x = noteToAw(a); if (x && (!aw[a.awSlug] || (aw[a.awSlug].d.staffeln || []).length < x.d.staffeln.length)) aw[a.awSlug] = x; }
   return { v: Date.now(), zeit: new Date().toISOString(), katalog: awCatalog(), alb, home, aw };
@@ -4992,9 +5025,19 @@ function mergeWebPack(d, old) {
   if (old.home && (!d.home || new Date(old.home.zeit || 0) > new Date(d.home.zeit || 0))) d.home = old.home;
   return d;
 }
+// Kleines Paket (paket-lite.json) neben webpaket.json ablegen. onlyMissing: nur, wenn es fehlt oder eine andere Version hat.
+async function ghPutLite(lite, repo, H, onlyMissing) {
+  const url = "https://api.github.com/repos/" + repo + "/contents/paket-lite.json";
+  const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" }), meta = g.ok ? await g.json() : null;
+  if (onlyMissing && meta && meta.download_url) { try { const r = await fetch(meta.download_url + "?ts=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.json()).v === lite.v) return; } catch (e) {} }
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Paket nicht lesbar")); r.readAsDataURL(new Blob([JSON.stringify(lite)], { type: "application/json" })); });
+  const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket (klein) " + new Date().toLocaleString("de-DE"), content: b64, sha: meta ? meta.sha : undefined }) });
+  if (!p.ok) throw new Error("Kleines Paket: GitHub hat abgelehnt (" + p.status + ")");
+}
 async function ghUpload(say) {
   const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
   if (!tok) throw new Error("Kein Token");
+  if (IS_WEB) { say("Hole volle Anime-Daten …"); await loadFullPack(); }
   say("Erstelle Paket …");
   const d = await buildWebPack(); let blob = new Blob([JSON.stringify(d)], { type: "application/json" });
   let mb = blob.size / 1048576;
@@ -5013,7 +5056,7 @@ async function ghUpload(say) {
     if (!old) throw new Error("Vorhandenes Paket auf GitHub nicht lesbar – zur Sicherheit nichts überschrieben. Später nochmal versuchen.");
     mergeWebPack(d, old);
     const same = (x, y) => { const a = Object.assign({}, x), b = Object.assign({}, y); delete a.v; delete a.zeit; delete b.v; delete b.zeit; return JSON.stringify(a) === JSON.stringify(b); };
-    if (same(d, old)) return "unverändert, nichts hochgeladen";   // Freunde müssen nichts neu laden
+    if (same(d, old)) { await ghPutLite(liteWebPack(old), repo, H, true); return "unverändert, nichts hochgeladen"; }   // Freunde müssen nichts neu laden
     blob = new Blob([JSON.stringify(d)], { type: "application/json" }); mb = blob.size / 1048576;
     if (mb > 70) throw new Error("Paket zu groß (" + mb.toFixed(0) + " MB, GitHub erlaubt hier höchstens etwa 70 MB)");
   }
@@ -5021,6 +5064,7 @@ async function ghUpload(say) {
   const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Paket nicht lesbar")); r.readAsDataURL(blob); });
   const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket " + new Date().toLocaleString("de-DE"), content: b64, sha }) });
   if (!p.ok) { let m = ""; try { m = (await p.json()).message; } catch (e) {} throw new Error("GitHub hat abgelehnt (" + p.status + (m ? ": " + m : "") + ")"); }
+  say("Lade kleines Paket hoch …"); await ghPutLite(liteWebPack(d), repo, H);
   return fmtN(d.katalog.length) + " Animes, " + fmtN(Object.keys(d.aw).length) + " mit Folgen, " + mb.toFixed(1) + " MB";
 }
 async function exportWebPack() {
