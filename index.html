@@ -145,7 +145,8 @@ main { padding-bottom: 80px; }
 .nachfix span { flex: 1; }
 #alWidget { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
-html, body { overflow-x: clip; }   /* Wunsch Luftstern: keine waagerechte Bildlaufleiste auf der Startseite */
+html, body { overflow-x: clip; }
+.awdays, .lfilters, .stabs2, .schips { scrollbar-width: none; } .awdays::-webkit-scrollbar, .lfilters::-webkit-scrollbar, .stabs2::-webkit-scrollbar, .schips::-webkit-scrollbar { display: none; }   /* Wischleisten ohne sichtbare Bildlaufleiste */   /* Wunsch Luftstern: keine waagerechte Bildlaufleiste auf der Startseite */
 .isweb:not(.isadmin) #alWidget { display: none !important; }
 .isweb:not(.isadmin) .bsrc { display: none !important; }   /* Wunsch Luftstern: Banner-Quelle (Debug) sehen Freunde nicht */
 #scanWidget { position: fixed; left: 330px; bottom: 18px; z-index: 60; width: 320px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
@@ -1508,6 +1509,13 @@ function countEps(a) {
   return { total, seen };
 }
 
+/* Folgen ohne Filme & Extras (Filme zählen extra, wie in der Statistik). Nur Filme: dann die Filme. */
+function countMain(a) {
+  let total = 0, seen = 0;
+  for (const s of a.seasons) { if (isFilm(s)) continue; total += s.eps.length; seen += s.eps.filter(Boolean).length; }
+  return total ? { total, seen } : countEps(a);
+}
+
 function nextEp(a) {
   for (let si = 0; si < a.seasons.length; si++) {
     const ei = a.seasons[si].eps.indexOf(false);
@@ -1567,7 +1575,7 @@ function serializeOverview(list) {
     if (!items.length) continue;
     L.push("## " + STATUS[key].label + " (" + items.length + ")");
     for (const a of items) {
-      const { total, seen } = countEps(a);
+      const { total, seen } = countMain(a);
       L.push("- [[" + ANIME_DIR + "/" + a.file.replace(/\.md$/i, "") + "|" + a.title + "]]" +
              (total ? " – " + seen + "/" + total + " Folgen" : "") + (a.rating ? " · ⭐ " + a.rating : ""));
     }
@@ -2643,8 +2651,8 @@ function artStyle(a) {
   if (c) return { cls: "coverart", css: `background-image:url('${esc(c)}')` };   // Wunsch Luftstern: Cover scharf, wenn es keinen Banner gibt
   return { cls: "", css: `background:linear-gradient(120deg,hsl(${hue(a.title)},55%,25%),hsl(${(hue(a.title) + 60) % 360},55%,12%))` };
 }
-function pct(a) { const c = countEps(a); return c.total ? Math.round(c.seen / c.total * 100) : 0; }
-function progText(a) { const { total, seen } = countEps(a); return total ? seen + " / " + total : "–"; }
+function pct(a) { const c = countMain(a); return c.total ? Math.round(c.seen / c.total * 100) : 0; }
+function progText(a) { const { total, seen } = countMain(a); return total ? seen + " / " + total : "–"; }
 function byRecent(x, y) { return (y._t || 0) - (x._t || 0) || (y.updated || "").localeCompare(x.updated || ""); }
 function partsInfo(a) {
   const extras = a.seasons.filter(s => /^🎬\s*Extra/.test(s.name)).length;
@@ -2718,7 +2726,7 @@ function markUndated(a) {
 }
 function afterProgress(a) {
   stampDates(a);
-  const { total, seen } = countEps(a);
+  const { total, seen } = countMain(a);
   if (a.newEps && seen === total) a.newEps = 0;
   if (total && seen === total && a.status !== "geschaut") { a.status = "geschaut"; setTimeout(() => toast(a.title + " komplett geschaut!"), 900); }
   else if (seen > 0 && seen < total && (a.status === "watchlist" || a.status === "geschaut" || a.status === "keiner")) a.status = "schaue";
@@ -2729,7 +2737,7 @@ function afterProgress(a) {
 /* =================== Karten =================== */
 function coverColor(a) { return a.color || `hsl(${hue(a.title)},60%,55%)`; }
 function mediaCard(a, opts = {}) {
-  const nx = nextEp(a), c = countEps(a);
+  const nx = nextEp(a), c = countMain(a);
   return `<div class="mcard" data-open="${esc(a.file)}" data-pop="${esc(a.file)}">
     <div class="mcover">${coverHTML(a)}${a.newEps > 0 ? `<span class="newbadge" title="Neue Folgen seit dem letzten Scan">${ic("new")} ${a.newEps}</span>` : ""}
       ${opts.progress && c.total ? `<div class="mprog"><span>${opts.progressLabel ? esc(opts.progressLabel(a)) : "Folge " + c.seen + " / " + c.total}</span>${nx ? `<button class="plus" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>` : ""}
@@ -2776,7 +2784,7 @@ function showPop(el) {
     <div class="pop-title">${esc(a.title)}</div>
     <div class="pop-line" style="color:${STATUS[a.status].color}">● ${STATUS[a.status].label}</div>
     <div class="pop-line">${esc(partsInfo(a) || "Noch keine Folgen")}</div>
-    ${countEps(a).total ? `<div class="pop-line">${progText(a)} Folgen gesehen${nx ? " · weiter mit " + esc(nextLabel(a, nx)) : ""}</div>` : ""}
+    ${countMain(a).total ? `<div class="pop-line">${progText(a)} Folgen gesehen${nx ? " · weiter mit " + esc(nextLabel(a, nx)) : ""}</div>` : ""}
     ${(() => { const i = alInfo(a), at = airingText(a); return (i && (i.sc || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[i.sc ? "AniList " + i.sc + " %" : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : "") + (at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""); })()}
     <div class="pop-genres">${a.genres.slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
   const r = el.getBoundingClientRect(), w = 290;
@@ -2869,6 +2877,7 @@ function render() {
   if (view === "konto") return renderKonto();
   renderHome();
 }
+function saveWhereText() { return Store.mode === "server" || Store.mode === "vault" ? "Wird automatisch in der Obsidian-Notiz gespeichert." : Cloud.uid ? "Wird automatisch in deinem Konto gespeichert." : "Wird in diesem Browser gespeichert."; }   // Website: nicht Obsidian
 function setView(v) { closeSPanel(); if (v !== "detail") localStorage.setItem("at-view", v); view = v; render(); window.scrollTo(0, 0); }
 
 function renderWelcome() {
@@ -3209,7 +3218,7 @@ function discHTML(P) {
   // Eigene Spalten im selben Stil
   const scored = animes.filter(a => parseFloat(a.rating) > 0).sort((x, y) => parseFloat(y.rating) - parseFloat(x.rating));
   if (scored.length) cols.push({ titel: "★ Deine Bestbewerteten", items: scored.slice(0, 5).map(a => ({ a, sub: "★ " + a.rating + (a.genres[0] ? " · " + a.genres[0] : "") })) });
-  const almost = animes.filter(a => a.status === "schaue" && countEps(a).total).sort((x, y) => pct(y) - pct(x));
+  const almost = animes.filter(a => a.status === "schaue" && countMain(a).total).sort((x, y) => pct(y) - pct(x));
   if (almost.length) cols.push({ titel: "Fast geschafft", items: almost.slice(0, 5).map(a => ({ a, sub: progText(a) + " Folgen · " + pct(a) + " %" })) });
   const plan = animes.filter(a => a.status === "watchlist").sort(byRecent);
   if (plan.length) cols.push({ titel: "Als Nächstes anfangen", items: plan.slice(0, 5).map(a => ({ a, sub: a.genres[0] || partsInfo(a) || "Watchlist" })) });
@@ -3219,7 +3228,7 @@ function discHTML(P) {
   const freshAw = (list) => { const out = []; for (const x of list) if (!x.mine && !used.has(x.slug) && !out.some(y => y.slug === x.slug)) out.push(x); return out; };
   if (P.eps) { const f = freshAw(P.eps.items).slice(0, 5); if (f.length) extra.push({ titel: "Gerade neue Folgen", items: f.map(x => ({ x: { ...x, info: x.s != null ? epLabel(x.s, x.e) + (x.zeit ? " · " + x.zeit : "") : x.info } })) }); }
   const recent = [...animes].sort(byRecent);
-  if (recent.length) extra.push({ titel: "Zuletzt bearbeitet", items: recent.slice(0, 5).map(a => ({ a, sub: STATUS[a.status].label + (countEps(a).total ? " · " + progText(a) : "") })) });
+  if (recent.length) extra.push({ titel: "Zuletzt bearbeitet", items: recent.slice(0, 5).map(a => ({ a, sub: STATUS[a.status].label + (countMain(a).total ? " · " + progText(a) : "") })) });
   const allAw = freshAw(P.rows.concat(P.lists).flatMap(b => b.items));
   for (let i = allAw.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [allAw[i], allAw[j]] = [allAw[j], allAw[i]]; }
   if (allAw.length) extra.push({ titel: "Zufallstipps", items: allAw.slice(0, 5).map(x => ({ x })) });
@@ -3736,8 +3745,8 @@ function renderStats() {
   // Fortschritt als schlichter Balken (Rework 16.12.: statt Ringen, wie der Rest der Seite)
   const ring = (val, tot, label, sub, col) => `<div class="hb2 sprog" title="${esc(label)}: ${fmt(val)} von ${fmt(tot)}"><div class="hrow"><span class="hl">${esc(label)}</span><span class="hn">${fmt(val)} <em>von ${tot ? fmt(tot) : "?"} · ${tot ? pctTxt(val, tot) : "0"} %</em></span></div><div class="ht"><i style="width:${tot ? Math.max(val ? 0.8 : 0, Math.min(1, val / tot) * 100) : 0}%;${col ? "background:" + col : ""}"></i></div><small>${esc(sub)}</small></div>`;
   const rec = (icon, label, a, val) => a ? `<div class="mcard srec" data-open="${esc(a.file)}" data-pop="${esc(a.file)}"><div class="mcover">${coverHTML(a)}<div class="mprog"><span>${esc(val)}</span></div></div><div class="mtitle" style="--hover:${esc(coverColor(a))}">${esc(a.title)}</div><div class="kmeta">${esc(label)}</div></div>` : "";
-  const T = timeStats(), restEps = vis.filter(a => a.status === "schaue" || a.status === "pausiert").reduce((n, a) => { const c = countEps(a); return n + Math.max(0, c.total - c.seen); }, 0);
-  const wlEps = vis.filter(a => a.status === "watchlist").reduce((n, a) => n + countEps(a).total, 0);
+  const T = timeStats(), restEps = vis.filter(a => a.status === "schaue" || a.status === "pausiert").reduce((n, a) => { const c = countMain(a); return n + Math.max(0, c.total - c.seen); }, 0);
+  const wlEps = vis.filter(a => a.status === "watchlist").reduce((n, a) => n + countMain(a).total, 0);
   const pace = T.pace, restDays = pace > 0 ? Math.ceil(restEps / pace) : 0;
   // AniList-Infos deiner Animes: Studios, Jahre, Länge
   const studios = {}, years = {}, lenB = [["1–12", 0], ["13–26", 0], ["27–60", 0], ["61–200", 0], ["über 200", 0]];
@@ -3766,7 +3775,7 @@ function renderStats() {
       ${kpi(fmt(wlEps), "Folgen auf der Watchlist", "≈ " + fmt(Math.round(wlEps * 24 / 60)) + " Std.", "list", "var(--plan)")}
     </div>
     <div class="dgrid">
-      ${card("Status", fmt(vis.length) + " Animes in deinen Listen", `<div class="dist">${parts.filter(p => p.c).map(p => `<div style="width:${p.c / Math.max(1, vis.length) * 100}%;background:${p.s.color}" title="${p.s.label}: ${p.c}"></div>`).join("")}</div>
+      ${card("Status", fmt(vis.length) + (vis.length === 1 ? " Anime" : " Animes") + " in deinen Listen", `<div class="dist">${parts.filter(p => p.c).map(p => `<div style="width:${p.c / Math.max(1, vis.length) * 100}%;background:${p.s.color}" title="${p.s.label}: ${p.c}"></div>`).join("")}</div>
         <div class="slegend">${parts.map(p => `<button data-goto="${p.k}"><i class="sdot" style="background:${p.s.color}"></i><span>${p.s.label}</span><b>${p.c}</b></button>`).join("")}</div>`)}
       ${card("Fast geschafft", "bei „Schaue gerade“", almost.length ? `<div class="cards scards">${almost.slice(0, 3).map(p => mediaCard(p.a, { progress: true })).join("")}</div>` : empty("Noch kein Anime bei „Schaue gerade“ angefangen."))}
     </div>
@@ -3777,7 +3786,7 @@ function renderStats() {
       ${ring(finished, started, "Abschlussquote", "angefangene Animes, die du fertig hast", "var(--done)")}
     </div>`)}
     ${mostSeen[0] || best || (longest && longest.et) ? card("Rekorde", "", `<div class="cards srecs">
-      ${rec("flame", "Am meisten geschaut", mostSeen[0] ? mostSeen[0].a : null, mostSeen[0] ? fmt(mostSeen[0].e) + " Folgen · " + Math.round(mostSeen[0].e * 24 / 60) + " Std." : "")}
+      ${rec("flame", "Am meisten geschaut", mostSeen[0] ? mostSeen[0].a : null, mostSeen[0] ? fmt(mostSeen[0].e) + (mostSeen[0].e === 1 ? " Folge · " : " Folgen · ") + Math.round(mostSeen[0].e * 24 / 60) + " Std." : "")}
       ${rec("star", "Bestbewertet", best, best ? best.rating + " / 10" : "")}
       ${rec("ruler", "Längster Anime", longest && longest.et ? longest.a : null, longest ? fmt(longest.et) + " Folgen" : "")}
       ${rec("layers", "Meiste Staffeln", bigSeasons && bigSeasons.seasons > 1 ? bigSeasons.a : null, bigSeasons ? bigSeasons.seasons + " Staffeln" : "")}
@@ -3823,7 +3832,7 @@ function renderStats() {
   const dayTxt = (minutes / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 });
   $("main").innerHTML = `<div class="wrap dash dash2">
     ${vis.length ? "" : `<div class="intro"><div class="introhead"><h3>Noch keine Statistik</h3></div><p class="introsub" style="margin-bottom:12px">Sobald du Animes in deiner Liste hast und Folgen abhakst, siehst du hier, wie viel du geschaut hast, deine Lieblings-Genres und deinen Verlauf.</p><button class="btn primary sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button></div>`}
-    <div class="ahead"><h2>Statistik</h2><span class="hint">${fmt(vis.length)} Animes in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}${cat.length ? "" : ` · <button class="link" data-awhelp>aniworld-Katalog laden</button>`}</span></div>
+    <div class="ahead"><h2>Statistik</h2><span class="hint">${fmt(vis.length)} ${vis.length === 1 ? "Anime" : "Animes"} in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}${cat.length ? "" : ` · <button class="link" data-awhelp>aniworld-Katalog laden</button>`}</span></div>
     <div class="dh-nums">
       <div><b>${fmt(eps)}</b><span>Folgen gesehen</span><small>von ${fmt(epsTot)} in deinen Animes</small></div>
       <div><b>${fmt(hours)}<em> Std.</em></b><span>Watchtime</span><small>≈ ${dayTxt} ${dayTxt === "1" ? "Tag" : "Tage"} am Stück</small></div>
@@ -3929,7 +3938,7 @@ function renderPreview() {
         <div class="panel dnotes">
           <b>${ic("note")} Notizen</b>
           <textarea class="field" id="pvNotes" placeholder="Gedanken, Lieblingscharaktere, wo du gestoppt hast…"></textarea>
-          <span class="hint">Wird automatisch in der Obsidian-Notiz gespeichert.</span>
+          <span class="hint">${saveWhereText()}</span>
         </div>
       </div></aside>
       <section id="dEps">${st.length ? `<div class="aw"><div class="awrow"><span class="awlab">Staffeln:</span><div class="awnums">
@@ -4019,7 +4028,7 @@ function renderDetail() {
   if (!a) { view = prevView || "home"; return render(); }
   const nx = nextEp(a), art = artStyle(a), col = coverColor(a);
   const r = Math.round(parseFloat(a.rating) || 0);
-  const { total, seen } = countEps(a);
+  const { total, seen } = countMain(a);
   const desc = a.desc ? esc(a.desc).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
   const body = episodesHTML(a, nx) + `<div class="morebar"><span class="hint" style="flex:1">${ic("bulb")} Shift + Klick auf eine Folge: alles bis dorthin gesehen. Shift + Klick auf eine gesehene Folge: ab dort wieder ungesehen.</span><button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button></div>`;
 
@@ -4081,7 +4090,7 @@ function renderDetail() {
         <div class="panel dnotes" id="dNotesBox">
           <b>${ic("note")} Notizen</b>
           <textarea class="field" id="dNotes" placeholder="Gedanken, Lieblingscharaktere, wo du gestoppt hast…">${esc(a.notes)}</textarea>
-          <span class="hint">Wird automatisch in der Obsidian-Notiz gespeichert.</span>
+          <span class="hint">${saveWhereText()}</span>
         </div>
       </div>
       ${IS_WEB ? "" : `<div class="awtools">
@@ -4645,13 +4654,13 @@ function drawSPop() {
   if (sFilter === "genre") { Object.keys(allG).filter(g => normTitle(g).includes(n) && !gHits.includes(g)).slice(0, 12 - gHits.length).forEach(g => gHits.push(g)); }
   if (mine.length) {
     h += `<div class="sph">In deiner Liste <small>${mine.length}</small></div>`;
-    mine.slice(0, 6).forEach(({ a }) => { const c = countEps(a); sRows.push({ go: () => openDetail(a.file) });
+    mine.slice(0, 6).forEach(({ a }) => { const c = countMain(a); sRows.push({ go: () => openDetail(a.file) });
       h += `<div class="spr" data-i="${sRows.length - 1}"><div class="spc">${coverHTML(a)}</div><div class="spt"><b>${esc(a.title)}</b><small><i class="sdot" style="background:${STATUS[a.status].color}"></i>${esc(STATUS[a.status].label)}${c.total ? " · " + c.seen + "/" + c.total + " Folgen" : ""}</small></div></div>`; });
   }
   if (kat.length) {
     h += `<div class="sph">Alle Animes <small>${fmtN(kat.length)}</small></div>`;
     kat.slice(0, 8).forEach(({ x, a }) => {
-      if (a) { const c = countEps(a); sRows.push({ go: () => openDetail(a.file) });
+      if (a) { const c = countMain(a); sRows.push({ go: () => openDetail(a.file) });
         h += `<div class="spr" data-i="${sRows.length - 1}"><div class="spc">${coverHTML(a)}</div><div class="spt"><b>${esc(a.title)}</b><small>${c.total ? (a.seasons.filter(z => /^Staffel/.test(z.name)).length > 1 ? a.seasons.filter(z => /^Staffel/.test(z.name)).length + " Staffeln · " : "") + c.total + " Folgen" : "noch nicht gescannt"}${(a.genres || []).length ? " · " + esc(a.genres.slice(0, 2).join(", ")) : ""}</small></div></div>`; return; } sRows.push({ go: () => openPreview(x.slug, x.title, x.cover), add: () => addFromCatalog(x.slug, x.title, x.cover) });
       h += `<div class="spr" data-i="${sRows.length - 1}"><div class="spc">${awImg(x)}</div><div class="spt"><b>${esc(x.title)}</b><small>${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.genres.length ? " · " + esc(x.genres.slice(0, 2).join(", ")) : "") : "noch nicht gescannt"}</small></div><button class="spadd" data-add="${sRows.length - 1}" title="Zu einer Liste hinzufügen">＋</button></div>`; });
   }
@@ -5241,7 +5250,7 @@ function handleAwList(d) {
       }
       x.folgen.sort((p, q) => p[0] - q[0] || p[1] - q[1]).forEach(([s, e, dt]) => { markAwEpisode(a, s, e, dt); eps++; });
       if (x.folgen.length && a.status === "watchlist") a.status = "schaue";
-      if (st === "auto" && x.have && x.folgen.length && a.status === "schaue") { const c = countEps(a); if (c.total && c.seen >= c.total) a.status = "geschaut"; }
+      if (st === "auto" && x.have && x.folgen.length && a.status === "schaue") { const c = countMain(a); if (c.total && c.seen >= c.total) a.status = "geschaut"; }
       touch(a); scheduleSave(a);
     }
     dl.close(); render();
