@@ -1,0 +1,16 @@
+{
+  "_info": "Von Hand zugeordnete AniList-Nummern (Slug -> id). b = Banner von einem anderen AniList-Eintrag derselben Reihe.",
+  "you-can-do-it-douki-chan": { "id": 137877 },
+  "doukyusei-classmates": { "id": 21096 },
+  "fx-fighter-kurumichan": { "id": 206401 },
+  "goddess-caf-terrace": { "id": 154412 },
+  "nighthead-genesis": { "id": 1243 },
+  "ookami-san-and-the-seven-friends": { "id": 7769 },
+  "utano-prince-sama": { "id": 10321 },
+  "ichijma-mankitsu-gurashi": { "id": 195734 },
+  "manga-love-story-step-up-love-story": { "id": 382, "b": 21280 },
+  "pingu-in-der-stadt": { "id": 99994 },
+  "die-kinder-vom-berghof": { "id": 2546 },
+  "a-30-olds-health-and-physical-education": { "id": 9624 },
+  "ragnark-the-animation": { "id": 417 }
+}

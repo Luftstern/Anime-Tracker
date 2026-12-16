@@ -2734,7 +2734,7 @@ async function loadMalScores(fresh) {
   if (fresh || !malP) malP = fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await malP;
   if (!d || !d.s) return 0; let n = 0;
-  if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off)) continue;   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
+  if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off && (!x.fx || v.id === x.id))) continue;   // von Hand zugeordnet (fx) ersetzt auch eine falsche Zuordnung   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
     ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
   if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden

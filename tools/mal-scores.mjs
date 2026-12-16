@@ -43,6 +43,23 @@ function alSim(q, y) {
   }
   console.log(an, "AniList-Zuordnungen gefunden. Ohne Treffer:", miss.join(" | "));
 }
+// von Hand zugeordnete Animes (tools/anilist-fix.json) haben Vorrang
+{
+  let fix = {}; try { fix = JSON.parse(fs.readFileSync("tools/anilist-fix.json", "utf8")); } catch (e) {}
+  const want = Object.entries(fix).filter(([k, v]) => k !== "_info" && v && v.id && !(out.a[k] && out.a[k].fx === JSON.stringify(v)));
+  const F2 = "id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}}";
+  for (let i = 0; i < want.length; i += 10) {
+    const part = want.slice(i, i + 10);
+    const q = "{" + part.map(([k, v], j) => "f" + j + ":Media(id:" + (+v.id) + ",type:ANIME){" + F2 + "}" + (v.b ? " g" + j + ":Media(id:" + (+v.b) + ",type:ANIME){bannerImage}" : "")).join(" ") + "}";
+    let j = null; try { const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: q }), signal: AbortSignal.timeout(20000) });
+      if (r.status === 429) { await sleep0(65000); i -= 10; continue; } j = await r.json(); } catch (e) {}
+    if (!j || !j.data) { console.log("Fix-Abfrage fehlgeschlagen", JSON.stringify(j && j.errors).slice(0, 150)); break; }
+    part.forEach(([k, v], n) => { const m = j.data["f" + n]; if (!m) return; const b = (j.data["g" + n] || {}).bannerImage;
+      out.a[k] = { t: Date.now(), fx: JSON.stringify(v), id: String(m.id), mal: m.idMal || 0, u: m.bannerImage || b || "", c: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
+        i: { sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2) } }; });
+    console.log(part.length, "von Hand zugeordnet"); await sleep0(2500);
+  }
+}
 // gefundene Zuordnungen für die weiteren Schritte mitbenutzen
 for (const k in out.a) if (out.a[k].id) pack.alb[k] = Object.assign({}, pack.alb[k] || {}, out.a[k], { i: Object.assign({}, (pack.alb[k] || {}).i || {}, out.a[k].i) });
 const ids = [...new Set(Object.values(pack.alb || {}).map(x => x && x.mal).filter(x => x > 0))];
@@ -73,20 +90,33 @@ const TT = process.env.TMDB_TOKEN || "";
 if (TT) {
   const titles = new Map((pack.katalog || []).map(c => [c[0], c[1]]));
   const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, " ").trim();
-  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && now - out.t[k][1] > 30 * 864e5))).map(([k]) => k);
+  const tTodo = (pack.katalog || []).map(c => [c[0], pack.alb[c[0]] || {}]).filter(([k, v]) => v && !v.u && !v.kb && !(v.mal && out.k[v.mal] && out.k[v.mal][0]) && titles.get(k) && (!out.t[k] || (!out.t[k][0] && (out.t[k][2] !== 2 || now - out.t[k][1] > 30 * 864e5)))).map(([k]) => k);
   console.log(tTodo.length, "TMDB-Banner zu suchen"); let tn = 0;
+  // weitere Titel von AniList (romaji, englisch, japanisch, Synonyme), damit TMDB auch unter dem Originaltitel gefunden wird
+  const alt = new Map(), withId = tTodo.filter(k => pack.alb[k] && /^\d+$/.test(String(pack.alb[k].id || "")));
+  for (let i = 0; i < withId.length; i += 25) {
+    const ids = withId.slice(i, i + 25).map(k => +pack.alb[k].id);
+    try { const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "{Page(perPage:50){media(id_in:[" + ids.join(",") + "],type:ANIME){id title{romaji english native} synonyms}}}" }), signal: AbortSignal.timeout(20000) });
+      if (r.status === 429) { await sleep(65000); i -= 25; continue; }
+      const j = await r.json(); for (const m of (((j || {}).data || {}).Page || {}).media || []) alt.set(String(m.id), [m.title.english, m.title.romaji, m.title.native].concat(m.synonyms || []).filter(Boolean)); } catch (e) {}
+    await sleep(2500);
+  }
   for (const k of tTodo) {
     if (Date.now() > END) break;
-    const title = titles.get(k), q = title.replace(/\s*\((?:TV|Movie|OVA|ONA|\d{4})\)\s*$/i, ""); let url = "";
+    const title = titles.get(k), q0 = title.replace(/\s*\((?:TV|Movie|OVA|ONA|\d{4})\)\s*$/i, ""); let url = "";
+    const qs = [...new Set([q0].concat(alt.get(String((pack.alb[k] || {}).id)) || []))].slice(0, 6);
+    for (const q of qs) { if (url) break;
     for (const typ of ["tv", "movie"]) {
       let j = null;
       try { const r = await fetch("https://api.themoviedb.org/3/search/" + typ + "?include_adult=false&query=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
         if (r.status === 429) { await sleep(10000); } else if (r.ok) j = await r.json(); else if (r.status === 401) { console.log("TMDB_TOKEN ungültig"); break; } } catch (e) {}
-      const hit = j && (j.results || []).find(x => x.backdrop_path && (() => { const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q); return a === t || b === t || (t.length > 5 && (a.startsWith(t) || t.startsWith(a))); })());
+      const hit = j && (j.results || []).find(x => x.backdrop_path && (() => { const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q);
+        if (!t) return (x.original_name || x.original_title || "").replace(/\s/g, "") === q.replace(/\s/g, "");   // japanischer Titel: genau gleich
+        return a === t || b === t || (t.length > 5 && (a.startsWith(t) || t.startsWith(a))); })());
       if (hit) { url = "https://image.tmdb.org/t/p/w1280" + hit.backdrop_path; break; }
       await sleep(300);
-    }
-    out.t[k] = [url, Date.now()]; if (url) tn++;
+    } }
+    out.t[k] = [url, Date.now(), 2]; if (url) tn++;
     await sleep(300);
   }
   console.log(tn, "TMDB-Banner gefunden");
