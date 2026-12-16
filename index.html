@@ -317,7 +317,7 @@ html, body { overflow-x: clip; }
 .kat-filters.k2 { grid-template-columns: repeat(5, 1fr) auto; } @media (max-width: 1000px) { .kat-filters.k2 { grid-template-columns: 1fr 1fr 1fr; } }
 .kat-genres button small { opacity: .6; margin-left: 4px; }
 .katcard .kmeta { font-size: 12px; color: var(--dim); }
-.katcard .awmine { position: absolute; left: 6px; bottom: 6px; }
+.katcard .awmine { position: absolute; left: 0; right: 0; bottom: 0; }   /* wie bei „Angesagt“: Statusleiste über die ganze Breite */
 @media (max-width: 800px) { .kat-filters { grid-template-columns: 1fr 1fr; } }
 .btn.awopen { background: #1c6fb8; color: #fff; border-color: transparent; text-align: center; text-decoration: none; }
 .btn.awopen:hover { background: #2380d4; }
@@ -3294,7 +3294,7 @@ function rowsHTML(P) {
       const ep = x.s != null && x.e != null ? epLabel(x.s, x.e) : "";
       return `<div class="awcard" data-awhome="${x.key}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
         <div class="mcover">${awImg(x)}${ep ? `<span class="awep">${esc(ep)}</span>` : ""}
-          ${x.mine ? (x.mine.status === "keiner" ? "" : `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>`) : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
+          ${x.mine ? (x.mine.status === "keiner" ? "" : `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>`) + listTags(x.mine) : `<button class="awadd" data-awadd="${x.key}" title="Zu deiner Liste hinzufügen">＋</button>`}</div>
         <div class="mtitle">${esc(x.title)}</div>${x.info ? `<div class="hint">${esc(x.info)}</div>` : ""}</div>`; }).join("")}</div>`).join("");
 }
 
@@ -3726,7 +3726,7 @@ function renderKatalog() {
     list.sort(sorts[katF.sort] || sorts.az);
     $("kCount").textContent = fmtN(list.length) + (list.length === 1 ? " Anime" : " Animes") + " gefunden";
     $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
-      <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
+      <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine ? listTags(x.mine) : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
       <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (x.i.sc || x.i.yr) ? `<br>${[x.i.sc ? x.i.sc + " %" : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
