@@ -14,13 +14,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), save = () => { out.zeit
 // Kitsu-Banner für Animes ohne AniList-Banner, über die MAL-Nummer (genauer als die Titelsuche im Browser)
 out.k = out.k || {};
 const kTodo = [...new Set(Object.values(pack.alb || {}).filter(x => x && x.mal > 0 && !x.u && !x.kb).map(x => x.mal))].filter(id => !out.k[id] || (!out.k[id][0] && now - out.k[id][1] > 30 * 864e5));
-console.log(kTodo.length, "Kitsu-Banner zu suchen"); let kn = 0;
+console.log(kTodo.length, "Kitsu-Banner zu suchen"); let kn = 0, kf = 0;
 for (const id of kTodo) {
   if (Date.now() > END) break;
   let j = null;
   try { const r = await fetch("https://kitsu.app/api/edge/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=" + id + "&include=item&fields[anime]=coverImage", { headers: { Accept: "application/vnd.api+json" }, signal: AbortSignal.timeout(15000) });
     if (r.status === 429) { await sleep(30000); continue; } if (r.ok) j = await r.json(); } catch (e) {}
-  if (!j) { await sleep(2000); continue; }
+  if (!j) { if (++kf >= 5) { console.log("Kitsu antwortet nicht, übersprungen"); break; } await sleep(2000); continue; } kf = 0;
   const it = (j.included || []).find(x => x.type === "anime"), c = it && it.attributes && it.attributes.coverImage, u = c && (c.original || c.large) || "";
   out.k[id] = [/default/i.test(u) ? "" : u, Date.now()]; if (out.k[id][0]) kn++;
   await sleep(700);
