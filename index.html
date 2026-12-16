@@ -2731,7 +2731,8 @@ function imgSrc(u, slug, k) { return (u && IMG.get(u)) || (slug && IMG.get((k ||
 /* Bilder als geladen markieren (für das Einblenden) */
 let awImgFail = 0, awImgGood = false;
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld");
-  { const t = e.target; if (t.dataset.up && t.naturalWidth && t.naturalWidth < 260 && t.closest(".mcover,.dcover,.rcov")) { const up = t.dataset.up; delete t.dataset.up; t.classList.remove("ld"); t.src = up; } }
+  { const t = e.target; if (t.dataset.up && /aniworld\.to\//.test(t.src) && !/aniworld\.to\//.test(t.dataset.up)) delete t.dataset.up;   /* kleines aniworld-Cover nie gegen AniList tauschen (Wunsch Luftstern) */
+    if (t.dataset.up && t.naturalWidth && t.naturalWidth < 260 && t.closest(".mcover,.dcover,.rcov")) { const up = t.dataset.up; delete t.dataset.up; t.classList.remove("ld"); t.src = up; } }
   if (IS_WEB && /aniworld\.to\//.test(e.target.src)) { awImgGood = true; if (localStorage.getItem("at-awimg-off")) localStorage.removeItem("at-awimg-off"); } } }, true);
 document.addEventListener("error", e => imgFail(e.target), true);
 /* Bild lädt nicht. Auch wenn es nur hängt (z. B. aniworld auf dem Handy gesperrt, ohne Fehlermeldung, Wunsch Luftstern): Ersatz nehmen */
