@@ -311,11 +311,14 @@ html, body { overflow-x: clip; }
 @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
 .kat-filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
 .kat-filters .field { width: 100%; }
-.kat-genres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.kat-genres { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; } .kat-genres[hidden] { display: none; }
 .kat-genres button { background: var(--panel); color: var(--muted); border: 1px solid transparent; border-radius: 14px; padding: 3px 10px; cursor: pointer; font-size: 12px; }
 .kat-genres button.on { background: var(--accent); color: #fff; } .kat-genres button.no { background: #4a2330; color: #ff9aa8; text-decoration: line-through; }
-.kat-filters.k2 { grid-template-columns: repeat(5, 1fr) auto; } @media (max-width: 1000px) { .kat-filters.k2 { grid-template-columns: 1fr 1fr 1fr; } }
+.kat-filters.k2 { grid-template-columns: repeat(6, 1fr) auto; } @media (max-width: 1000px) { .kat-filters.k2 { grid-template-columns: 1fr 1fr 1fr; } } @media (max-width: 800px) { .kat-filters.k2 { grid-template-columns: 1fr 1fr; } }
 .kat-genres button small { opacity: .6; margin-left: 4px; }
+.kgbtn { text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 30px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23edf1f5' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.kgbtn.open { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23edf1f5' stroke-width='3'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E"); }
+.kgbtn.set { color: var(--accent); }
 .katcard .kmeta { font-size: 12px; color: var(--dim); }
 .katcard .awmine { position: absolute; left: 0; right: 0; bottom: 0; }   /* wie bei „Angesagt“: Statusleiste über die ganze Breite */
 @media (max-width: 800px) { .kat-filters { grid-template-columns: 1fr 1fr; } }
@@ -1217,6 +1220,11 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .awrow { grid-template-columns: 1fr; gap: 6px; }
   .awlab { padding-top: 0; }
   .cwx { width: 32px; height: 32px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }   /* Wunsch Luftstern: drei Cover pro Reihe (Liste, Katalog) */
+  .cards .mtitle { font-size: 12.5px; }
+  .cards .mprog { padding: 6px 7px; font-size: 11px; }
+  .katcard .kmeta { font-size: 11px; }
+  .kat-genres button { padding: 7px 12px; font-size: 13px; }
   /* Startseite */
   .hero { height: 360px; border-radius: 6px; margin-top: 12px; }
   .hinfo, .awstart > .hero .hinfo { left: 16px; right: 16px; bottom: 60px; max-width: none; }
@@ -1368,7 +1376,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
 <dialog id="imgDialog" style="width:min(460px,94vw)">
   <div class="dlg-head"><h3><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg> Banner &amp; Cover laden</h3></div>
   <div class="dlg-body" style="padding:0 20px 12px">
-    <p class="hint">Von AniList und Kitsu.</p>
+    <p class="hint">Banner und Cover von AniList und Kitsu, Wertungen von MyAnimeList.</p>
     <div class="imgopt"><b>Animes</b>
       <label><input type="checkbox" id="imMine" checked> Meine Animes <small id="imMineN"></small></label>
       <label><input type="checkbox" id="imHome" checked> aniworld-Startseite <small id="imHomeN"></small></label>
@@ -1380,6 +1388,9 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
     </div>
     <div class="imgopt"><b>Vorher</b>
       <label><input type="checkbox" id="imAddAll"> Katalog vorher als Notizen anlegen</label>
+    </div>
+    <div class="imgopt"><b>Danach</b>
+      <label><input type="checkbox" id="imMal" checked> MyAnimeList-Wertungen laden <small>(ca. 1 Anime pro Sekunde)</small></label>
     </div>
     <div id="imInfo" class="hint" style="margin-top:8px"></div>
   </div>
@@ -2432,10 +2443,10 @@ function alWidget(done, total, t0, wait, end, src) {
   if (!el.dataset.bound) { el.dataset.bound = 1; el.addEventListener("click", e => { if (e.target.closest("#bgStopBtn")) { bgStop = true; localStorage.removeItem("at-queue"); e.target.closest("#bgStopBtn").textContent = "Wird gestoppt …"; toast("Wird gestoppt …"); } }); }
   el.style.pointerEvents = end || !total ? "" : "auto";
   if (end || !total) { el.innerHTML = `<div class="alw-top">${ic("refresh", 14)} <b>${src} ${bgStop ? "gestoppt" : "fertig"}</b> · ${done}/${total}</div>`; el.className = "show done"; setTimeout(() => { if (!alBusy) el.className = ""; }, 3500); return; }
-  const per = done >= 5 ? (Date.now() - t0) / done : (src === "AniList" ? 2600 / alBatch : src === "Kitsu" ? 1100 : 300), left = per * (total - done), fin = new Date(Date.now() + left);
+  const per = done >= 5 ? (Date.now() - t0) / done : (src === "AniList" ? 2600 / alBatch : src === "Kitsu" || src === "MyAnimeList" ? 1150 : 300), left = per * (total - done), fin = new Date(Date.now() + left);
   const fmt = ms => { const m = Math.max(1, Math.round(ms / 6e4)); return m < 60 ? m + " Min." : Math.floor(m / 60) + " Std. " + (m % 60) + " Min."; };
   el.className = "show";
-  el.innerHTML = `<div class="alw-top">${ic("refresh", 14)} <b>Lade Banner ${src === "AniList" ? "&amp; Infos " : ""}von ${src}</b></div>
+  el.innerHTML = `<div class="alw-top">${ic("refresh", 14)} <b>${src === "MyAnimeList" ? "Lade Wertungen von MyAnimeList" : `Lade Banner ${src === "AniList" ? "&amp; Infos " : ""}von ${src}`}</b></div>
     <div class="alw-line">${done}/${total} · noch ca. <b>${fmt(left)}</b> · fertig ca. <b>${fin.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr</b>${done < 5 ? ' <small>(Schätzung)</small>' : ""}</div>
     ${wait ? `<div class="alw-wait">${esc(wait)}</div>` : ""}
     <div class="alw-bar"><i style="width:${Math.round(done / total * 100)}%"></i></div>
@@ -2598,12 +2609,13 @@ function alSweep() {
    Admin: alle Animes (gehen mit dem Paket zu den Freunden). Freunde: nur eigene Liste + geöffneter Anime, falls im Paket nichts steht. */
 let malBusy = false, malNext = 0;
 function rateOf(i) { if (i && i.ms) return { n: i.ms * 10, txt: i.ms.toFixed(2).replace(".", ","), src: "MyAnimeList" }; if (i && i.sc) return { n: i.sc, txt: i.sc + " %", src: "AniList" }; return null; }
-async function malSweep(list) {
-  if (malBusy || Date.now() < malNext || bgStop) return;
-  malBusy = true; let n = 0;
+async function malSweep(list, run) {   // run = aus „Banner & Cover“ gestartet: nur diese Animes, mit Anzeige; run.all = alle neu holen
+  if (run) for (let i = 0; malBusy && i < 600; i++) await wsleep(1000);
+  if (malBusy || (!run && Date.now() < malNext) || bgStop) return;
+  malBusy = true; let n = 0, done = 0; const t0 = Date.now();
   const save = () => { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} };
   try {
-    const first = new Set((list || []).map(x => x.k)), keys = (!IS_WEB || WEB_ADMIN) ? Object.keys(ALB) : [...first];
+    const first = new Set((list || []).map(x => x.k)), keys = run || !(!IS_WEB || WEB_ADMIN) ? [...first] : Object.keys(ALB);
     const noId = keys.filter(k => { const v = ALB[k]; return v && v.id && v.mal === undefined && !v.off; });
     for (let i = 0; i < noId.length && !bgStop; i += 50) {
       const part = noId.slice(i, i + 50), ids = part.map(k => +ALB[k].id).filter(Boolean);
@@ -2612,9 +2624,9 @@ async function malSweep(list) {
       const j = await r.json().catch(() => null), m = new Map((((j || {}).data || {}).Page || {}).media ? j.data.Page.media.map(x => [String(x.id), x.idMal || 0]) : []);
       part.forEach(k => { ALB[k].mal = m.get(String(ALB[k].id)) || 0; }); save(); await wsleep(1500);
     }
-    const todo = keys.filter(k => { const v = ALB[k]; return v && v.mal && v.i && !v.off && (!v.mt || Date.now() - v.mt > 7 * 864e5); }).sort((a, b) => (first.has(b) ? 1 : 0) - (first.has(a) ? 1 : 0));
+    const todo = keys.filter(k => { const v = ALB[k]; return v && v.mal && v.i && !v.off && (!v.mt || (run && run.all) || Date.now() - v.mt > 7 * 864e5); }).sort((a, b) => (first.has(b) ? 1 : 0) - (first.has(a) ? 1 : 0));
     for (let i = 0; i < todo.length && !bgStop; i++) {
-      const v = ALB[todo[i]]; let r = null;
+      const v = ALB[todo[i]]; let r = null; if (run) alWidget(done++, todo.length, t0, "", false, "MyAnimeList");
       try { r = await fetch("https://api.jikan.moe/v4/anime/" + v.mal); } catch (e) { break; }
       if (r.status === 429) { await wsleep(5000); i--; continue; }
       if (r.ok) { const j = await r.json().catch(() => null); v.i.ms = (j && j.data && j.data.score) || 0; v.mt = Date.now(); n++; }
@@ -2623,7 +2635,8 @@ async function malSweep(list) {
       if (n % 15 === 0) { save(); alRefresh(); }
       await wsleep(1100);
     }
-  } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); }
+  } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); if (run) alWidget(done, done, t0, "", true, "MyAnimeList"); }
+  return n;
 }
 /* Kitsu als 3. Banner-Quelle (Wunsch Luftstern: hochauflösend statt gestrecktem Cover).
    Für alle Animes ohne AniList-Banner, kommt vor dem aniworld-Banner. 1 Anfrage alle 1,5 s, Ergebnis bleibt gespeichert. */
@@ -3705,6 +3718,7 @@ function timeStats() {
   let paceEps = 0, bulk = 0; for (let k = 0; k < span; k++) { const d = new Date(now); d.setDate(now.getDate() - k); const n = days[key(d)] || 0; if (n > 30) bulk++; else paceEps += n; }
   return { html, week: weeks[11].n, last30, pace: paceEps / span, span, bulk };
 }
+let katGenOpen = false;   // Genre-Auswahl im Filter aufgeklappt
 const katF = { q: "", genres: [], noG: [], len: "", mine: "", sort: "az", lim: 120, sc: "", yr: "", st: "", stu: "", film: "" };
 function katItems() {
   const map = new Map(), cache = awCache();
@@ -3774,10 +3788,11 @@ function renderKatalog() {
       <select class="field" id="kSt"><option value="">Ausstrahlung: alle</option><option value="RELEASING">Läuft gerade</option><option value="FINISHED">Abgeschlossen</option><option value="NOT_YET_RELEASED">Noch nicht erschienen</option></select>
       <select class="field" id="kStu"><option value="">Studio: alle</option>${stuL.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join("")}</select>
       <select class="field" id="kFilm"><option value="">Filme: egal</option><option value="mit">Hat Filme</option><option value="ohne">Ohne Filme</option></select>
+      ${genres.length ? `<button class="field kgbtn${katGenOpen ? " open" : ""}${katF.genres.length || katF.noG.length ? " set" : ""}" id="kGenBtn">${katF.genres.length || katF.noG.length ? esc(katF.genres.concat(katF.noG.map(t => "ohne " + t)).join(", ")) : "Genres: alle"}</button>` : ""}
       <button class="btn small" id="kReset" ${kfOn ? "" : "disabled"}>Filter zurücksetzen${kfOn ? " (" + kfOn + ")" : ""}</button>
     </div>
-    <div class="hint" style="margin:-4px 0 10px"${WEBF ? " hidden" : ""}>Wertung, Jahr, Ausstrahlung und Studio kommen von AniList (${fmtN(withAl)} von ${fmtN(items.length)} Animes haben diese Infos, der Rest wird beim Banner-Laden ergänzt). Genre anklicken = muss dabei sein, nochmal = ausschließen, nochmal = egal.</div>
-    ${genres.length ? `<div class="kat-genres" id="kGen">${genres.map(([t, n]) => `<button data-g="${esc(t)}" class="${katF.genres.includes(t) ? "on" : katF.noG.includes(t) ? "no" : ""}">${katF.noG.includes(t) ? "ohne " : ""}${esc(t)}<small>${n}</small></button>`).join("")}${katF.genres.length || katF.noG.length ? `<button data-gclear>✕ Genres zurücksetzen</button>` : ""}</div>` : `<p class="hint">Genres erscheinen, sobald Animes gescannt sind.</p>`}
+    <div class="hint" style="margin:-4px 0 10px"${WEBF ? " hidden" : ""}>Wertung von MyAnimeList; Jahr, Ausstrahlung und Studio von AniList (${fmtN(withAl)} von ${fmtN(items.length)} Animes haben diese Infos, der Rest wird beim Banner-Laden ergänzt). Genre anklicken = muss dabei sein, nochmal = ausschließen, nochmal = egal.</div>
+    ${genres.length ? `<div class="kat-genres" id="kGen"${katGenOpen ? "" : " hidden"}>${genres.map(([t, n]) => `<button data-g="${esc(t)}" class="${katF.genres.includes(t) ? "on" : katF.noG.includes(t) ? "no" : ""}">${katF.noG.includes(t) ? "ohne " : ""}${esc(t)}<small>${n}</small></button>`).join("")}${katF.genres.length || katF.noG.length ? `<button data-gclear>✕ Genres zurücksetzen</button>` : ""}</div>` : `<p class="hint">Genres erscheinen, sobald Animes gescannt sind.</p>`}
     <div class="hint" id="kCount" style="margin-bottom:12px"></div>
     <div class="cards" id="kGrid"></div>
     <div style="text-align:center;margin:24px 0"><button class="btn" id="kMore" style="display:none">Mehr anzeigen</button></div>`
@@ -3814,6 +3829,7 @@ function renderKatalog() {
   $("kMine").onchange = e => { katF.mine = e.target.value; katF.lim = 120; draw(); };
   $("kSort").onchange = e => { katF.sort = e.target.value; draw(); };
   $("kMore").onclick = () => { katF.lim += 240; draw(); };
+  if ($("kGenBtn")) $("kGenBtn").onclick = () => { katGenOpen = !katGenOpen; $("kGen").hidden = !katGenOpen; $("kGenBtn").classList.toggle("open", katGenOpen); };
   if ($("kGen")) $("kGen").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.gclear != null) { katF.genres = []; katF.noG = []; } else { const t = b.dataset.g; if (katF.genres.includes(t)) { katF.genres = katF.genres.filter(x => x !== t); katF.noG = katF.noG.concat(t); } else if (katF.noG.includes(t)) katF.noG = katF.noG.filter(x => x !== t); else katF.genres = katF.genres.concat(t); } katF.lim = 120; renderKatalog(); };
   $("main").querySelectorAll("[data-awhelp]").forEach(b => b.onclick = () => openAwDialog(null));
   if ($("kAddAll")) $("kAddAll").onclick = addAllCatalog;
@@ -5728,7 +5744,7 @@ $("btnImgs").onclick = () => {
 };
 $("imClose").onclick = () => $("imgDialog").close();
 /* Warteschlange (Wunsch Luftstern): nach dem Scan automatisch Notizen anlegen und Banner laden – über Nacht */
-function imgOpts() { return { mine: $("imMine").checked, home: $("imHome").checked, kat: $("imKat").checked, all: document.querySelector('input[name="imMode"]:checked').value === "alle", addAll: $("imAddAll").checked }; }
+function imgOpts() { return { mine: $("imMine").checked, home: $("imHome").checked, kat: $("imKat").checked, all: document.querySelector('input[name="imMode"]:checked').value === "alle", addAll: $("imAddAll").checked, mal: $("imMal").checked }; }
 function getQueue() { try { return JSON.parse(localStorage.getItem("at-queue") || "null"); } catch (e) { return null; } }
 function queueWidget() {
   const q = getQueue(), el = $("alWidget") || (() => { const e = document.createElement("div"); e.id = "alWidget"; document.body.appendChild(e); return e; })();
@@ -5787,6 +5803,7 @@ async function runImgLoad2(o, keep) {
       const now = list.filter(alNeeds).length; if (now >= left) break; left = now;
     }
     if (!bgStop) await ksSweep(list);
+    if (!bgStop && o.mal !== false) await malSweep(list, { all: o.all });   // Wunsch Luftstern: MyAnimeList-Wertungen gleich mit scannen
   } finally {
     const seen = new Set(), L = list.filter(x => !seen.has(x.k) && seen.add(x.k)), ohne = L.filter(x => { const v = ALB[x.k]; return !alNeeds(x) && !(v && (v.u || v.kb)) && !x.aw; });
     addReport({ typ: "banner", gesamt: L.length, anilist: L.filter(x => ALB[x.k] && ALB[x.k].u).length, kitsu: L.filter(x => ALB[x.k] && !ALB[x.k].u && ALB[x.k].kb).length, ohneN: ohne.length, ohne: ohne.slice(0, 40).map(x => x.title), fehler: err || (list.some(alNeeds) ? list.filter(alNeeds).length + " nicht abgefragt" : ""), dauer: Date.now() - t0, gestoppt: bgStop });
