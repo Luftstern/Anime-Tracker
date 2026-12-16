@@ -729,6 +729,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umenu-wrap[hidden], .hauth[hidden] { display: none; }
 .hright { justify-self: end; display: flex; align-items: center; gap: 8px; }
 /* Glocke: neue Folgen von Animes aus deiner Liste (wie die Benachrichtigungen bei aniworld) */
+@media (hover: none) { .pchint { visibility: hidden; } }   /* Shift-Klick gibt es am Handy nicht */
 .bellwrap { position: relative; }
 .bellnum { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/18px inherit; font-style: normal; text-align: center; border: 2px solid var(--header); box-sizing: content-box; }
 .bellmenu { width: 340px; padding: 0; }
@@ -1605,7 +1606,7 @@ function serializeOverview(list) {
              "> Wird automatisch vom Anime Tracker erzeugt. Änderungen bitte im Tracker oder in den einzelnen Anime-Notizen machen.", ""];
   for (const key of Object.keys(STATUS)) {
     if (STATUS[key].hidden) continue;   // „Kein Status“ (z. B. 2.400 Katalog-Animes) nicht in die Übersicht
-    const items = list.filter(a => a.status === key).sort((x, y) => x.title.localeCompare(y.title, "de"));
+    const items = list.filter(a => a.status === key).sort((x, y) => byTitleDe(x.title, y.title));
     if (!items.length) continue;
     L.push("## " + STATUS[key].label + " (" + items.length + ")");
     for (const a of items) {
@@ -2566,6 +2567,9 @@ function awM(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug], 
 function awFsk(slug) { const d = awM(slug); return d && d.fsk != null ? +d.fsk : null; }   // FSK von aniworld
 function awYrTxt(slug, yr) { const d = awM(slug), b = d && +d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
 function awYr(slug) { const d = awM(slug); return (d && +d.jahr) || 0; }   // Startjahr von aniworld (Scan)
+// A–Z ohne führende Zeichen: „.hack//SIGN“ unter H, „'Tis Time“ unter T, „#Compass“ unter C (Zahlen bleiben vorne)
+const titleKey = t => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "");
+const byTitleDe = (x, y) => titleKey(x).localeCompare(titleKey(y), "de", { sensitivity: "base", numeric: true });
 function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
 function airingText(a, short) {
@@ -3607,7 +3611,7 @@ document.addEventListener("click", e => {
 });
 
 function sortList(list) {
-  const byTitle = (x, y) => x.title.localeCompare(y.title, "de");
+  const byTitle = (x, y) => byTitleDe(x.title, y.title);
   const fns = {
     title: byTitle,
     score: (x, y) => (parseFloat(y.rating) || 0) - (parseFloat(x.rating) || 0) || byTitle(x, y),
@@ -3666,7 +3670,7 @@ function renderList() {
   // Wunsch Luftstern: Katalog-Animes ohne eigene Notiz stehen unter „Kein Status“ (neues Konto: alle dort, Status änderbar)
   const have = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
   const virt = awCatalog().filter(c => c && c[0] && !have.has(c[0]) && (!sq || String(c[1] || c[0]).toLowerCase().includes(sq)))
-    .map(c => ({ slug: c[0], title: c[1] || c[0], cover: c[2] || "" })).sort((x, y) => x.title.localeCompare(y.title, "de"));
+    .map(c => ({ slug: c[0], title: c[1] || c[0], cover: c[2] || "" })).sort((x, y) => byTitleDe(x.title, y.title));
   const counts = { alle: all.length + virt.length };
   for (const k in STATUS) counts[k] = all.filter(a => a.status === k).length;
   counts.keiner += virt.length;
@@ -3806,7 +3810,7 @@ function katItems() {
   for (const x of map.values()) {
     if (x.mine && x.mine.seasons.some(s => s.eps.length)) {
       const tv = x.mine.seasons.filter(s => !isFilm(s));
-      x.genres = x.mine.genres; x.eps = tv.reduce((n, s) => n + s.eps.length, 0); x.films = x.mine.seasons.length - tv.length; x.st = tv.length; x.seen = countEps(x.mine).seen;
+      x.genres = (x.mine.genres || []).length ? x.mine.genres : ((x.d && x.d.genres) || []); x.eps = tv.reduce((n, s) => n + s.eps.length, 0); x.films = x.mine.seasons.length - tv.length; x.st = tv.length; x.seen = countEps(x.mine).seen;
     } else if (x.d && Array.isArray(x.d.staffeln)) {
       const tv = x.d.staffeln.filter(s => s.staffel > 0);
       x.genres = x.d.genres || []; x.eps = tv.reduce((n, s) => n + s.folgen.length, 0); x.films = ((x.d.staffeln.find(s => s.staffel === 0) || {}).folgen || []).length; x.st = tv.length; x.seen = 0;
@@ -3887,13 +3891,13 @@ function renderKatalog() {
       && (!katF.film || (x.eps != null && (katF.film === "mit" ? x.films > 0 : !x.films)))
       && (!katF.len || (x.eps != null && (katF.len === "101" ? x.eps > 100 : x.eps <= +katF.len)))
       && (!katF.mine || (katF.mine === "neu" ? (!x.mine || x.mine.status === "keiner") : katF.mine === "liste" ? !!(x.mine && x.mine.status !== "keiner") : katF.mine === "ungesehen" ? !x.seen : x.seen > 0)));
-    const sorts = { az: (a, b) => a.title.localeCompare(b.title, "de"), viel: (a, b) => (b.eps || 0) - (a.eps || 0), wenig: (a, b) => (a.eps == null ? 1e9 : a.eps) - (b.eps == null ? 1e9 : b.eps), neu: (a, b) => (b.t || 0) - (a.t || 0), score: (a, b) => ((rateOf(b.i) || {}).n || 0) - ((rateOf(a.i) || {}).n || 0), jung: (a, b) => ((b.i && b.i.yr) || 0) - ((a.i && a.i.yr) || 0), alt: (a, b) => ((a.i && a.i.yr) || 9999) - ((b.i && b.i.yr) || 9999) };
+    const sorts = { az: (a, b) => byTitleDe(a.title, b.title), viel: (a, b) => (b.eps || 0) - (a.eps || 0), wenig: (a, b) => (a.eps == null ? 1e9 : a.eps) - (b.eps == null ? 1e9 : b.eps), neu: (a, b) => (b.t || 0) - (a.t || 0), score: (a, b) => ((rateOf(b.i) || {}).n || 0) - ((rateOf(a.i) || {}).n || 0), jung: (a, b) => ((b.i && b.i.yr) || 0) - ((a.i && a.i.yr) || 0), alt: (a, b) => ((a.i && a.i.yr) || 9999) - ((b.i && b.i.yr) || 9999) };
     list.sort(sorts[katF.sort] || sorts.az);
     $("kCount").textContent = fmtN(list.length) + (list.length === 1 ? " Anime" : " Animes") + " gefunden";
     $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
       <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine ? listTags(x.mine) : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
-      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", awYrTxt(x.slug, x.i.yr)].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
+      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + (x.eps === 1 ? " Folge" : " Folgen") + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", awYrTxt(x.slug, x.i.yr)].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
     if (!NOHOVER) $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
     $("kGrid").querySelectorAll("[data-k]").forEach(el => el.onclick = () => { const x = items.find(y => y.slug === el.dataset.k); if (x.mine) openDetail(x.mine.file); else openPreview(x.slug, x.title, x.cover); });
@@ -4241,7 +4245,7 @@ function renderDetail() {
   const r = Math.round(parseFloat(a.rating) || 0);
   const { total, seen } = countMain(a);
   const desc = a.desc ? esc(a.desc).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
-  const body = episodesHTML(a, nx) + `<div class="morebar"><span class="hint" style="flex:1">${ic("bulb")} Shift + Klick auf eine Folge: alles bis dorthin gesehen. Shift + Klick auf eine gesehene Folge: ab dort wieder ungesehen.</span>${WEBF ? "" : `<button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button>`}</div>`;
+  const body = episodesHTML(a, nx) + `<div class="morebar"><span class="hint pchint" style="flex:1">${ic("bulb")} Shift + Klick auf eine Folge: alles bis dorthin gesehen. Shift + Klick auf eine gesehene Folge: ab dort wieder ungesehen.</span>${WEBF ? "" : `<button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button>`}</div>`;
 
   // Anime-Seite im aniworld-Stil (Wunsch Luftstern): großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen
   $("main").innerHTML = `
