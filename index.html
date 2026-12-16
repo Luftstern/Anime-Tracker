@@ -975,6 +975,7 @@ dialog:not(.authdlg) .dlg-body > .hint:first-child, dialog:not(.authdlg) .dlg-he
 dialog:not(.authdlg) .dlg-foot { background: none; border-top: 1px solid var(--line); padding: 14px 22px; }
 dialog:not(.authdlg) .dlg-foot .btn { height: 36px; padding: 0 16px; }
 .imgopt { gap: 6px; margin: 16px 0 4px; }
+#awAutoBox[hidden] { display: none; }
 .awsteps { margin: 0; padding-left: 20px; } .awsteps li { margin: 3px 0; }
 .imgopt > b { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
 .imgopt > label { background: var(--panel2); border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; color: var(--strong); font-weight: 600; transition: border-color .15s, background .15s; }
@@ -1314,7 +1315,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
       <p style="display:flex;gap:8px;flex-wrap:wrap;margin:0"><a id="awLink" class="btn primary" href="#" draggable="true" onclick="event.preventDefault(); toast('Nicht klicken, sondern in die Lesezeichenleiste ziehen');">→ Anime Tracker</a><button class="btn" id="awCopy">Link kopieren</button></p>
       <p class="hint" id="awCopyHint" hidden>Kopiert. In Brave: Rechtsklick auf die Lesezeichenleiste → „Lesezeichen hinzufügen“ (bzw. Strg+D auf irgendeiner Seite), Name „→ Anime Tracker“, bei URL mit Strg+V einfügen, speichern. Ein alter Knopf mit gleichem Namen kann gelöscht werden.</p>
     </div>
-    <div class="imgopt"><b>Automatisch</b>
+    <div class="imgopt" id="awAutoBox"><b>Automatisch</b>
       <p class="hint" style="margin:0 0 8px" id="awAutoTxt">Sobald du aniworld öffnest und der letzte Abgleich länger her ist als unten eingestellt, macht ein neuer Tab im Hintergrund das schnelle Update und schließt sich danach wieder.</p>
       <ol class="hint awsteps">
         <li>In Brave die Erweiterung <b>Tampermonkey</b> installieren (Chrome Web Store).</li>
@@ -5336,6 +5337,7 @@ function openAwDialog(a) {
     catch (e) { const t = document.createElement("textarea"); t.value = AW_BOOKMARKLET; dl.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     $("awCopyHint").hidden = false; toast("Link kopiert");
   };
+  $("awAutoBox").hidden = WEBF;   // Wunsch Luftstern: automatisches Skript nur für den Admin
   if (WEBF) { $("awHandHint").textContent = "„Watchlist & Verlauf scannen“"; $("awAutoTxt").textContent = "Sobald du aniworld öffnest und der letzte Abgleich länger her ist als unten eingestellt, holt ein neuer Tab im Hintergrund deine Watchlist und deinen Verlauf und schließt sich danach wieder."; }
   { const t = +localStorage.getItem("at-auto-scan") || 0; $("awAutoLast").textContent = t ? "Letzter automatischer Abgleich: " + new Date(t).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : ""; }
   $("awAutoH").value = localStorage.getItem("at-auto-h") || "6";
