@@ -2556,6 +2556,7 @@ function alPick(L, q) {
   if (!ok.length) return null;                                     // nichts Passendes → aniworld-Banner bleibt
   return ok[0].bannerImage ? ok[0] : (ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]);
 }
+function awFsk(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return x && x.d && x.d.fsk != null ? +x.d.fsk : null; }   // FSK von aniworld
 function awYrTxt(slug, yr) { const x = slug && typeof AWC !== "undefined" && AWC[slug], b = x && x.d && +x.d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
 function awYr(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return (x && x.d && +x.d.jahr) || 0; }   // Startjahr von aniworld (Scan)
 function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
@@ -4099,7 +4100,7 @@ function renderPreview() {
             if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`);
             if (info && (info.stu || []).length) parts.push(`<span>Studio <b>${esc(info.stu.join(", "))}</b></span>`);
             if (info && info.yr) parts.push(`<span>Jahr <b>${awYrTxt(P.slug, info.yr)}</b></span>`);
-            if (info && info.du) parts.push(`<span><b>${info.du} min</b> pro Folge</span>`);
+            if (awFsk(P.slug) != null) parts.push(`<span><b>FSK ${awFsk(P.slug)}</b></span>`);
             if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
             return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
           ${d && d.genres && d.genres.length ? `<div class="awh-genres">${d.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
@@ -4127,7 +4128,7 @@ function renderPreview() {
             <div><b>Filme &amp; Extras</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
             ${info && info.st ? `<div><b>Ausstrahlung</b><span>${esc(ST[info.st] || info.st)}</span></div>` : ""}
             ${info && info.ep ? `<div><b>Folgen (AniList)</b><span>${info.ep}</span></div>` : d ? `<div><b>Folgen</b><span>${eps}</span></div>` : ""}
-            ${info && info.du ? `<div><b>Folgenlänge</b><span>${info.du} Min.</span></div>` : ""}
+            ${awFsk(P.slug) != null ? `<div><b>FSK</b><span>${awFsk(P.slug)}</span></div>` : ""}
             ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
             ${rateOf(info) ? `<div><b>${rateOf(info).src}-Wertung</b><span>${rateOf(info).txt}</span></div>` : ""}
             <div><b>Zuletzt bearbeitet</b><span>–</span></div>
@@ -4247,7 +4248,7 @@ function renderDetail() {
             if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);
             if (i && (i.stu || []).length) parts.push(`<span>Studio <b>${esc(i.stu.join(", "))}</b></span>`);
             if (i && i.yr) parts.push(`<span>Jahr <b>${awYrTxt(a.awSlug, i.yr)}</b></span>`);
-            if (i && i.du) parts.push(`<span><b>${i.du} min</b> pro Folge</span>`);
+            if (awFsk(a.awSlug) != null) parts.push(`<span><b>FSK ${awFsk(a.awSlug)}</b></span>`);
             if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
             return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
           ${a.genres.length ? `<div class="awh-genres">${a.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
@@ -4273,13 +4274,13 @@ function renderDetail() {
           ${(a.lists || []).length ? `<div><b>Eigene Listen</b><span class="dlistline">${a.lists.map(n => `<i style="--c:${listColor(n)}">${esc(n)}</i>`).join("")}</span></div>` : ""}
           <div><b>Dein Score</b><span class="stars" id="dStars">${Array.from({ length: 10 }, (_, i) => `<button data-star="${i + 1}" class="${i < r ? "on" : ""}" title="${i + 1}/10">★</button>`).join("")}</span></div>
           ${a.format ? `<div><b>Format</b><span>${esc(a.format)}</span></div>` : ""}
-          ${a.year ? `<div><b>Start</b><span>${esc(a.year)}</span></div>` : ""}
+          ${awYr(a.awSlug) ? `<div><b>Jahr</b><span>${awYrTxt(a.awSlug, awYr(a.awSlug))}</span></div>` : ""}
           <div><b>Staffeln</b><span>${virtualParts(a).length}</span></div>
           <div><b>Filme &amp; Extras</b><span>${a.seasons.filter(isFilm).length}</span></div>
           ${(() => { const i = alInfo(a); if (!i) return ""; const ST = { RELEASING: "Läuft gerade", FINISHED: "Abgeschlossen", NOT_YET_RELEASED: "Noch nicht gestartet", CANCELLED: "Abgesetzt", HIATUS: "Pausiert" }; let h = "";
             if (i.st) h += `<div><b>Ausstrahlung</b><span>${esc(ST[i.st] || i.st)}</span></div>`;
             if (i.ep) h += `<div><b>Folgen (AniList)</b><span>${i.ep}</span></div>`;
-            if (i.du) h += `<div><b>Folgenlänge</b><span>${i.du} Min.</span></div>`;
+            if (awFsk(a.awSlug) != null) h += `<div><b>FSK</b><span>${awFsk(a.awSlug)}</span></div>`;
             if ((i.stu || []).length) h += `<div><b>Studio</b><span>${esc(i.stu.join(", "))}</span></div>`;
             if (rateOf(i)) h += `<div><b>${rateOf(i).src}-Wertung</b><span>${rateOf(i).txt}</span></div>`;
             return h; })()}
@@ -4988,8 +4989,9 @@ function importFilms(a, folgen) {
   return n;
 }
 // Ganzer Anime (alle Staffeln + Filme) oder eine einzelne Staffel
-function importAll(a, d) {
+function importAll(a, d, catArr) {
   if (d.slug) a.awSlug = d.slug;
+  if (d.slug && Array.isArray(d.staffeln) && (d.jahr || d.fsk != null)) { const o = typeof AWC !== "undefined" && AWC[d.slug] && AWC[d.slug].d; if (!o || o.jahr !== d.jahr || o.jahrBis !== d.jahrBis || o.fsk !== d.fsk) cacheAw(d, catArr); }   // Jahr/FSK merken, auch bei eigenen Animes und Einzel-Scan
   if (d.beschreibung) a.desc = cleanDesc(d.beschreibung);
   if (Array.isArray(d.genres) && d.genres.length) a.genres = d.genres.map(cleanTitle).filter(g => g && !/weitere|anzeigen|^\+/i.test(g));
   if (Array.isArray(d.folgen)) return importAniworld(a, d);
@@ -5384,7 +5386,7 @@ function handleScan(d) {
   let upd = 0, cached = 0; const catArr = awCatalog();
   for (const x of d.animes || []) {
     const a = animes.find(y => y.awSlug === x.slug) || animes.find(y => !y.awSlug && (x.serie && normTitle(y.title) === normTitle(x.serie) || awCatalog().some(c => c[0] === x.slug && normTitle(c[1]) === normTitle(y.title))));
-    if (a) { a.awSlug = x.slug; importAll(a, x); touch(a); scheduleSave(a); upd++; if (x.jahr || x.fsk != null) cacheAw(x, catArr); } else { cacheAw(x, catArr); cached++; }   // eigene Animes auch merken, damit Jahr/FSK ins Paket kommen
+    if (a) { a.awSlug = x.slug; importAll(a, x, catArr); touch(a); scheduleSave(a); upd++; } else { cacheAw(x, catArr); cached++; }   // eigene Animes auch merken, damit Jahr/FSK ins Paket kommen
   }
   if (cached) try { localStorage.setItem("at-aw-catalog", JSON.stringify(catArr)); } catch (e) {}
   if (d.teil) {   // Zwischenstand eines langen Scans
