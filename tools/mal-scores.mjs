@@ -11,6 +11,21 @@ console.log(ids.length, "MAL-Nummern,", todo.length, "zu holen");
 // Mit MAL_CLIENT_ID (GitHub-Secret) direkt über die offizielle MyAnimeList-Schnittstelle, sonst über Jikan
 const CID = process.env.MAL_CLIENT_ID || "";
 const sleep = ms => new Promise(r => setTimeout(r, ms)), save = () => { out.zeit = Date.now(); fs.writeFileSync("mal.json", JSON.stringify(out)); };
+// Kitsu-Banner für Animes ohne AniList-Banner, über die MAL-Nummer (genauer als die Titelsuche im Browser)
+out.k = out.k || {};
+const kTodo = [...new Set(Object.values(pack.alb || {}).filter(x => x && x.mal > 0 && !x.u && !x.kb).map(x => x.mal))].filter(id => !out.k[id] || (!out.k[id][0] && now - out.k[id][1] > 30 * 864e5));
+console.log(kTodo.length, "Kitsu-Banner zu suchen"); let kn = 0;
+for (const id of kTodo) {
+  if (Date.now() > END) break;
+  let j = null;
+  try { const r = await fetch("https://kitsu.app/api/edge/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=" + id + "&include=item&fields[anime]=coverImage", { headers: { Accept: "application/vnd.api+json" }, signal: AbortSignal.timeout(15000) });
+    if (r.status === 429) { await sleep(30000); continue; } if (r.ok) j = await r.json(); } catch (e) {}
+  if (!j) { await sleep(2000); continue; }
+  const it = (j.included || []).find(x => x.type === "anime"), c = it && it.attributes && it.attributes.coverImage, u = c && (c.original || c.large) || "";
+  out.k[id] = [/default/i.test(u) ? "" : u, Date.now()]; if (out.k[id][0]) kn++;
+  await sleep(700);
+}
+console.log(kn, "Kitsu-Banner gefunden");
 let n = 0, fails = 0;
 for (let i = 0; i < todo.length && Date.now() < END; i++) {
   const id = todo[i]; let r;
