@@ -3065,7 +3065,11 @@ function bellOpen() {
   const all = [...seen, ...items.map(i => i.k)]; localStorage.setItem("at-bell-seen", JSON.stringify([...new Set(all)].slice(-400)));
   bellUpdate();
 }
+const DBG = (() => { try { return !!localStorage.getItem("at-dbg"); } catch (e) { return false; } })(); if (DBG) window.__atdbg = [];   /* Fehlersuche: localStorage at-dbg = 1 */
 function render() {
+  if (DBG) try { const st = (new Error().stack || "").split("\n").slice(2, 4).map(l => l.trim().replace(/^at /, "").replace(/\s*\(.*$/, "").slice(0, 40)).join(" < ");
+    window.__atdbg.push(Math.round(performance.now()) + " render " + view + " von " + st + " | awc " + AWC_OK + " off " + awImgOff() + " warten " + awWait() + " animes " + animes.length);
+    setTimeout(() => window.__atdbg.push(Math.round(performance.now()) + "  danach: cover " + document.querySelectorAll("main img").length + " platzhalter " + document.querySelectorAll("main .phwait, main .ph").length + " | " + [...document.querySelectorAll("main .mcover img")].slice(0, 2).map(i => i.src.split("/").slice(-2).join("/").slice(0, 40)).join(", ")), 0); } catch (e) { window.__atdbg.push("dbg " + e.message); }
   hidePop();
   try { bellUpdate(); } catch (e) {}
   try { alSweep(); } catch (e) {}
