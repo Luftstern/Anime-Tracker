@@ -277,6 +277,8 @@ html, body { overflow-x: clip; }
 .lchip { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: rgba(61,180,242,.15); color: #9fd8f7; white-space: nowrap; }
 .lchip.dub { background: rgba(240,170,60,.18); color: #ffcf8a; }
 .planpanel { margin-top: 18px; }
+.eplegend { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 12px 18px 0; font-size: 12.5px; color: var(--muted); }
+.eplegend span { display: inline-flex; align-items: center; gap: 5px; } .eplegend svg { width: 16px; height: 11px; border-radius: 2px; } .eplegend b { color: var(--strong); font-size: 11.5px; } .eplegend .lgmine { color: var(--done); font-size: 9px; }
 .ondot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--done); margin-right: 6px; vertical-align: middle; }
 .eprow2.soon .tm { opacity: .55; } .eprow2.soon .tt { opacity: .75; }
 .fused .awdays button.today:not(.on) { box-shadow: inset 0 0 0 1px var(--accent); }
@@ -1243,7 +1245,8 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .epcols { grid-template-columns: 1fr; }
   .epcols > div + div { border-left: 0; }
   .awp .eprow2, .eprow2 { grid-template-columns: 50px 1fr auto; gap: 8px; padding: 9px 12px; }
-  .eprow2 .lchips, .eprow2 .eptags { display: none; }
+  .eprow2 .eptags { display: none; }
+  .eprow2 .lchips { grid-column: 2 / -1; margin-top: -4px; }   /* Wunsch Luftstern: Sub/Dub auch am Handy, unter dem Titel */
   .epday { padding: 10px 12px; flex-wrap: wrap; gap: 4px; }
   .epmore { flex-wrap: wrap; gap: 8px; }
   .intro { padding: 16px; margin: 14px 0; }
@@ -3200,6 +3203,8 @@ function fusedDays(h) {
     return { datum, items };
   });
 }
+/* Erklärung der Zeichen (Luke wusste nicht, wofür die farbigen Symbole stehen) */
+function epLegend() { return `<div class="eplegend"><span><i class="ondot"></i>vor der Uhrzeit: schon auf aniworld</span><span><b class="lgmine">●</b>vor dem Titel: in deiner Liste</span><span>${FLAGSVG.deutsch}${FLAGSVG.englisch} Sprache</span><span><b>SUB</b> Untertitel</span><span><b>DUB</b> Synchronisiert</span></div>`; }
 function fusedHTML(h) {
   const days = fusedDays(h), td = today();
   let i = planDay; if (i == null || i >= days.length) { i = days.findIndex(t => t.datum === td); if (i < 0) i = days.findIndex(t => t.datum > td); if (i < 0) i = days.length - 1; }
@@ -3216,7 +3221,7 @@ function fusedHTML(h) {
       ${days.map((x, k) => `<button data-planday="${k}" class="${k === i ? "on" : ""} ${x.datum === td ? "today" : ""}">${dayLbl(x.datum)}</button>`).join("")}
       <button class="awarrow" data-planday="${Math.min(days.length - 1, i + 1)}" ${i >= days.length - 1 ? "disabled" : ""}>›</button></div>
     <div class="epday"><span>${lbl ? lbl + " · " : ""}${dayLbl(t.datum).replace(/<\/?b>/g, "")}</span><span>${list.length} Episoden${on && soon ? ` <i>|</i> <i class="ondot"></i>${on} erschienen <i>|</i> ${soon} ${soon === 1 ? "kommt" : "kommen"} noch` : ""}</span></div>
-    ${shown.length ? cols(shown) : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
+    ${shown.length ? cols(shown) + epLegend() : `<div class="epempty">An diesem Tag ${t.datum > td ? "ist nichts geplant" : "gibt es keine Folgen"}${epMineOnly ? " von deinen Animes" : ""}${epLang !== "alle" ? " als " + epLang.toUpperCase() : ""}.</div>`}
     <div class="epmore">${list.length > LIM ? `<button class="awmore" data-planmore>${planMore ? "Weniger anzeigen" : "Alle anzeigen (" + (list.length - LIM) + " mehr)"}</button>` : ""}<span class="epstand">Stand ${new Date(h.planZeit && h.planZeit > h.zeit ? h.planZeit : h.zeit).toLocaleString("de-DE", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ${WEBF ? "" : `· <button class="link" data-awhelp>aktualisieren</button>`}</span></div>
   </div>`;
 }
