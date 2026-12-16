@@ -2561,7 +2561,7 @@ function airingText(a, short) {
   const when = new Date(i.nx.at * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" });
   return short ? "Folge " + i.nx.e + " in " + t : "Folge " + i.nx.e + " in " + t + " (" + when + " Uhr)";
 }
-function alCover(slug) { const v = ALB[slug]; return (v && v.v5 && v.c) || ""; }
+function alCover(slug) { const v = ALB[slug]; if (!v || !v.v5) return ""; if (v.c) return v.c; const m = /media\.kitsu\.(?:app|io)\/anime\/cover_images\/(\d+)\//.exec(v.kb || ""); return m ? "https://media.kitsu.app/anime/poster_images/" + m[1] + "/large.jpg" : ""; }   // ohne AniList-Cover: Kitsu-Poster (Wunsch Luftstern)
 let lastAlErr = "", alBatch = +localStorage.getItem("at-al-batch") || 15, alBusy = false, alNext = 0, alErr = "", alStatus = "noch nicht abgefragt";
 function alNeeds(x) { const v = ALB[x.k]; if (v && v.off) return false; if (v && x.id && v.id !== undefined && String(v.id) !== String(x.id)) return true; return !v || !("c" in v) || !v.v5 || (!v.u && !v.v6 && !v.off) || (!v.u && Date.now() - v.t > 14 * 864e5) ||   /* Wunsch Luftstern: Animes ohne AniList-Banner nicht jeden Tag neu abfragen (waren ~400 auf einmal) */ (v.i && v.i.nx && v.i.nx.at * 1000 < Date.now() - 36e5 && Date.now() - v.t > 36e5) || (v.i && v.i.st === "RELEASING" && Date.now() - v.t > 3 * 864e5); }
 /* AniList erlaubt nur ca. 30 Anfragen pro Minute (sonst Fehler 429). Es zählt aber die Anfrage, nicht die Zahl der Animes darin:
@@ -2647,18 +2647,9 @@ async function malSweep(list, run) {   // run = aus „Banner & Cover“ gestart
       const j = await r.json().catch(() => null), m = new Map((((j || {}).data || {}).Page || {}).media ? j.data.Page.media.map(x => [String(x.id), x.idMal || 0]) : []);
       part.forEach(k => { ALB[k].mal = m.get(String(ALB[k].id)) || 0; }); save(); await wsleep(1500);
     }
-    const todo = keys.filter(k => { const v = ALB[k]; return v && v.mal && v.i && !v.off && (!v.mt || (run && run.all) || Date.now() - v.mt > 7 * 864e5); }).sort((a, b) => (first.has(b) ? 1 : 0) - (first.has(a) ? 1 : 0));
-    for (let i = 0; i < todo.length && !bgStop; i++) {
-      const v = ALB[todo[i]]; let r = null; if (run) alWidget(done++, todo.length, t0, "", false, "MyAnimeList");
-      try { r = await fetch("https://api.jikan.moe/v4/anime/" + v.mal); } catch (e) { break; }
-      if (r.status === 429) { await wsleep(5000); i--; continue; }
-      if (r.ok) { const j = await r.json().catch(() => null); v.i.ms = (j && j.data && j.data.score) || 0; v.mt = Date.now(); n++; }
-      else if (r.status === 404) v.mt = Date.now();
-      else break;
-      if (n % 15 === 0) { save(); alRefresh(); }
-      await wsleep(1100);
-    }
-  } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); if (run) alWidget(done, done, t0, "", true, "MyAnimeList"); }
+    if (run) alWidget(0, 1, t0, "", false, "MyAnimeList");
+    n = await loadMalScores();   // Wertungen selbst holt GitHub täglich (mal.json); api.jikan.moe ist im Browser oft gesperrt
+  } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); if (run) alWidget(n, n, t0, "", true, "MyAnimeList"); }
   return n;
 }
 /* Kitsu als 3. Banner-Quelle (Wunsch Luftstern: hochauflösend statt gestrecktem Cover).
@@ -2729,9 +2720,10 @@ setTimeout(() => awProbe(0), 0);
 /* MAL-Wertungen fertig vom Server (GitHub holt sie täglich über Jikan, mal.json), weil api.jikan.moe in manchen Netzen gesperrt ist */
 async function loadMalScores() {
   let d = null; try { const r = await fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }); if (r.ok) d = await r.json(); } catch (e) {}
-  if (!d || !d.s) return; let n = 0;
+  if (!d || !d.s) return 0; let n = 0;
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
   if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
+  return n;
 }
 setTimeout(loadMalScores, 1200);
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) { if (im.naturalWidth || !im.src) im.classList.add("ld"); else imgFail(im); return; }
