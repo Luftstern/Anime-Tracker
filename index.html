@@ -2542,7 +2542,7 @@ async function fetchAlBanners(list) {
       const isId = x => /^\d+$/.test(x.id || ""), sv = part.map((x, j) => isId(x) ? "" : "$s" + j + ":String").filter(Boolean);
       // nur benutzte Variablen deklarieren – sonst lehnt AniList die ganze Abfrage ab (Bug: Animes mit anilist_id)
       const q = "query" + (sv.length ? "(" + sv.join(",") + ")" : "") + "{" + part.map((x, j) => { if (!isId(x)) vars["s" + j] = x.title;
-        return isId(x) ? "a" + j + ":Media(id:" + x.id + ",type:ANIME){id bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}" : "a" + j + ":Page(perPage:" + (alBatch > 6 ? 4 : 6) + "){media(search:$s" + j + ",type:ANIME,sort:SEARCH_MATCH){format title{romaji english} synonyms id bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}}"; }).join(" ") + "}";
+        return isId(x) ? "a" + j + ":Media(id:" + x.id + ",type:ANIME){id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}" : "a" + j + ":Page(perPage:" + (alBatch > 6 ? 4 : 6) + "){media(search:$s" + j + ",type:ANIME,sort:SEARCH_MATCH){format title{romaji english} synonyms id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}} nextAiringEpisode{episode airingAt}}}"; }).join(" ") + "}";
       label("lädt " + done + "/" + todo.length + " …");
       let j, r;
       try { r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: q, variables: vars }) }); }
@@ -2561,7 +2561,7 @@ async function fetchAlBanners(list) {
       if ((!j || !j.data) && r.status >= 500 && ++nerr <= 3 && !bgStop) { for (let t = 15; t > 0 && !bgStop; t--) { label("AniList-Fehler " + r.status + ", neuer Versuch in " + t + " s …"); await wsleep(1000); } continue; }
       if (!j || !j.data) { alErr = "HTTP " + r.status + (j && j.errors && j.errors[0] ? ": " + j.errors[0].message : ""); break; } // nichts als „kein Banner“ speichern
       const d = j.data; let gotHere = 0;
-      part.forEach((x, k) => { let m = d["a" + k]; if (m && m.media) m = alPick(m.media.filter(Boolean), x.title); const cv = (m && m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || ""; ALB[x.k] = { fixId: (ALB[x.k] || {}).fixId, u: (m && m.bannerImage) || "", c: cv, t: Date.now(), v5: 1, v6: 1, id: x.id || (m && m.id) || "", i: m ? { sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2), nx: m.nextAiringEpisode ? { e: m.nextAiringEpisode.episode, at: m.nextAiringEpisode.airingAt } : null } : null }; if ((m && m.bannerImage) || cv) gotHere++; });
+      part.forEach((x, k) => { let m = d["a" + k]; if (m && m.media) m = alPick(m.media.filter(Boolean), x.title); const cv = (m && m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || ""; const _o = ALB[x.k] || {}; ALB[x.k] = { fixId: _o.fixId, mal: (m && m.idMal) || _o.mal || 0, mt: _o.mt, u: (m && m.bannerImage) || "", c: cv, t: Date.now(), v5: 1, v6: 1, id: x.id || (m && m.id) || "", i: m ? { ms: (_o.i || {}).ms || 0, sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2), nx: m.nextAiringEpisode ? { e: m.nextAiringEpisode.episode, at: m.nextAiringEpisode.airingAt } : null } : null }; if ((m && m.bannerImage) || cv) gotHere++; });
       try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
       got += gotHere; done += part.length; i += part.length;
       label("lädt " + done + "/" + todo.length + " …"); if (gotHere) alRefresh();
@@ -2580,8 +2580,40 @@ function alSweep() {
   if (alBusy || Date.now() < alNext) return;
   const list = animes.filter(a => a.status !== "keiner" || (a.lists || []).length).map(a => ({ k: alKey(a.awSlug, a.title), title: a.title, id: a.anilistId, st: a.status, aw: !!(a.banner && awBanOk(a.banner, a.awSlug)) }));
   if (preview) { const pk = alKey(preview.slug, preview.title); list.unshift({ k: pk, title: preview.title || slugTitle(preview.slug), id: (ALB[pk] && ALB[pk].fixId) || "", aw: !!(preview.d && preview.d.banner && awBanOk(preview.d.banner, preview.slug)) }); }
-  if (!list.some(alNeeds)) { ksSweep(list).then(() => { if (bgStop) { bgStop = false; alNext = Date.now() + 30 * 6e4; } }); return; }
+  if (!list.some(alNeeds)) { ksSweep(list).then(() => malSweep(list)).then(() => { if (bgStop) { bgStop = false; alNext = Date.now() + 30 * 6e4; } }); return; }
   alNext = Date.now() + 15000; setTimeout(() => fetchAlBanners(list).then(() => { bgStop = false; }), 800);
+}
+/* Bewertungen von MyAnimeList (Wunsch Luftstern: AniList-Wertungen sind schlecht, MAL ist am bekanntesten).
+   MAL-Nummer kommt von AniList (idMal), die Wertung von Jikan (freie MAL-Schnittstelle, ca. 1 Anfrage pro Sekunde).
+   Admin: alle Animes (gehen mit dem Paket zu den Freunden). Freunde: nur eigene Liste + geöffneter Anime, falls im Paket nichts steht. */
+let malBusy = false, malNext = 0;
+function rateOf(i) { if (i && i.ms) return { n: i.ms * 10, txt: i.ms.toFixed(2).replace(".", ","), src: "MyAnimeList" }; if (i && i.sc) return { n: i.sc, txt: i.sc + " %", src: "AniList" }; return null; }
+async function malSweep(list) {
+  if (malBusy || Date.now() < malNext || bgStop) return;
+  malBusy = true; let n = 0;
+  const save = () => { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} };
+  try {
+    const first = new Set((list || []).map(x => x.k)), keys = (!IS_WEB || WEB_ADMIN) ? Object.keys(ALB) : [...first];
+    const noId = keys.filter(k => { const v = ALB[k]; return v && v.id && v.mal === undefined && !v.off; });
+    for (let i = 0; i < noId.length && !bgStop; i += 50) {
+      const part = noId.slice(i, i + 50), ids = part.map(k => +ALB[k].id).filter(Boolean);
+      const r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: "{Page(perPage:50){media(id_in:[" + ids.join(",") + "],type:ANIME){id idMal}}}" }) }).catch(() => null);
+      if (!r || !r.ok) { if (r && r.status === 429) { await wsleep(65000); i -= 50; continue; } break; }
+      const j = await r.json().catch(() => null), m = new Map((((j || {}).data || {}).Page || {}).media ? j.data.Page.media.map(x => [String(x.id), x.idMal || 0]) : []);
+      part.forEach(k => { ALB[k].mal = m.get(String(ALB[k].id)) || 0; }); save(); await wsleep(1500);
+    }
+    const todo = keys.filter(k => { const v = ALB[k]; return v && v.mal && v.i && !v.off && (!v.mt || Date.now() - v.mt > 7 * 864e5); }).sort((a, b) => (first.has(b) ? 1 : 0) - (first.has(a) ? 1 : 0));
+    for (let i = 0; i < todo.length && !bgStop; i++) {
+      const v = ALB[todo[i]]; let r = null;
+      try { r = await fetch("https://api.jikan.moe/v4/anime/" + v.mal); } catch (e) { break; }
+      if (r.status === 429) { await wsleep(5000); i--; continue; }
+      if (r.ok) { const j = await r.json().catch(() => null); v.i.ms = (j && j.data && j.data.score) || 0; v.mt = Date.now(); n++; }
+      else if (r.status === 404) v.mt = Date.now();
+      else break;
+      if (n % 15 === 0) { save(); alRefresh(); }
+      await wsleep(1100);
+    }
+  } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); }
 }
 /* Kitsu als 3. Banner-Quelle (Wunsch Luftstern: hochauflösend statt gestrecktem Cover).
    Für alle Animes ohne AniList-Banner, kommt vor dem aniworld-Banner. 1 Anfrage alle 1,5 s, Ergebnis bleibt gespeichert. */
@@ -2797,7 +2829,7 @@ function showPop(el) {
     <div class="pop-line" style="color:${STATUS[a.status].color}">● ${STATUS[a.status].label}</div>${listTags(a, "pop-lists")}
     <div class="pop-line">${esc(partsInfo(a) || "Noch keine Folgen")}</div>
     ${countMain(a).total ? `<div class="pop-line">${progText(a)} Folgen gesehen${nx ? " · weiter mit " + esc(nextLabel(a, nx)) : ""}</div>` : ""}
-    ${(() => { const i = alInfo(a), at = airingText(a); return (i && (i.sc || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[i.sc ? "AniList " + i.sc + " %" : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : "") + (at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""); })()}
+    ${(() => { const i = alInfo(a), at = airingText(a); return (i && (rateOf(i) || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[rateOf(i) ? rateOf(i).src + " " + rateOf(i).txt : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : "") + (at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""); })()}
     <div class="pop-genres">${a.genres.slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
   const r = el.getBoundingClientRect(), w = 290;
   const right = r.right + 14 + w < window.innerWidth;
@@ -2828,7 +2860,7 @@ function showPopAw(el, slug) {
     <div class="pop-title">${esc(title)}</div>
     <div class="pop-line" style="color:${STATUS.keiner.color}">● ${STATUS.keiner.label}</div>
     <div class="pop-line">${esc(parts || "Noch keine Folgen")}</div>
-    ${i && (i.sc || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[i.sc ? "AniList " + i.sc + " %" : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""}
+    ${i && (rateOf(i) || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[rateOf(i) ? rateOf(i).src + " " + rateOf(i).txt : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""}
     <div class="pop-genres">${(d.genres || []).slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
   placePop(el);
 }
@@ -3694,10 +3726,10 @@ function renderKatalog() {
       <input class="field" id="kQ" placeholder="Titel suchen …" value="${esc(katF.q)}">
       <select class="field" id="kLen"><option value="">Alle Längen</option><option value="13">bis 13 Folgen</option><option value="26">bis 26 Folgen</option><option value="50">bis 50 Folgen</option><option value="100">bis 100 Folgen</option><option value="101">über 100 Folgen</option></select>
       <select class="field" id="kMine"><option value="">Alle Animes</option><option value="neu">Nicht in meiner Liste</option><option value="liste">In meiner Liste</option><option value="ungesehen">Noch nicht angefangen</option><option value="gestartet">Angefangen</option></select>
-      <select class="field" id="kSort"><option value="az">A – Z</option><option value="score">Beste AniList-Wertung</option><option value="jung">Neueste zuerst (Jahr)</option><option value="alt">Älteste zuerst (Jahr)</option><option value="viel">Meiste Folgen</option><option value="wenig">Wenigste Folgen</option><option value="neu">Zuletzt geladen</option></select>
+      <select class="field" id="kSort"><option value="az">A – Z</option><option value="score">Beste Wertung</option><option value="jung">Neueste zuerst (Jahr)</option><option value="alt">Älteste zuerst (Jahr)</option><option value="viel">Meiste Folgen</option><option value="wenig">Wenigste Folgen</option><option value="neu">Zuletzt geladen</option></select>
     </div>
     <div class="kat-filters k2">
-      <select class="field" id="kSc"><option value="">AniList-Wertung: alle</option>${[90, 85, 80, 75, 70, 60].map(v => `<option value="${v}">mindestens ${v} %</option>`).join("")}</select>
+      <select class="field" id="kSc"><option value="">Wertung: alle</option>${[90, 85, 80, 75, 70, 60].map(v => `<option value="${v}">mindestens ${(v / 10).toFixed(1).replace(".", ",")}</option>`).join("")}</select>
       <select class="field" id="kYr"><option value="">Jahr: alle</option><option value="2025">ab 2025</option><option value="2020">ab 2020</option><option value="2015-2019">2015–2019</option><option value="2010-2014">2010–2014</option><option value="2000-2009">2000–2009</option><option value="0-1999">vor 2000</option></select>
       <select class="field" id="kSt"><option value="">Ausstrahlung: alle</option><option value="RELEASING">Läuft gerade</option><option value="FINISHED">Abgeschlossen</option><option value="NOT_YET_RELEASED">Noch nicht erschienen</option></select>
       <select class="field" id="kStu"><option value="">Studio: alle</option>${stuL.map(([t, n]) => `<option value="${esc(t)}">${esc(t)} (${n})</option>`).join("")}</select>
@@ -3715,20 +3747,20 @@ function renderKatalog() {
     const q = katF.q.trim().toLowerCase();
     let list = items.filter(x => (!q || x.title.toLowerCase().includes(q) || x.slug.includes(q))
       && katF.genres.every(t => x.genres.includes(t)) && !katF.noG.some(t => x.genres.includes(t))
-      && (!katF.sc || (x.i && x.i.sc >= +katF.sc))
+      && (!katF.sc || (rateOf(x.i) && rateOf(x.i).n >= +katF.sc))
       && (!katF.yr || (x.i && x.i.yr && (katF.yr.includes("-") ? x.i.yr >= +katF.yr.split("-")[0] && x.i.yr <= +katF.yr.split("-")[1] : x.i.yr >= +katF.yr)))
       && (!katF.st || (x.i && x.i.st === katF.st))
       && (!katF.stu || (x.i && (x.i.stu || []).includes(katF.stu)))
       && (!katF.film || (x.eps != null && (katF.film === "mit" ? x.films > 0 : !x.films)))
       && (!katF.len || (x.eps != null && (katF.len === "101" ? x.eps > 100 : x.eps <= +katF.len)))
       && (!katF.mine || (katF.mine === "neu" ? (!x.mine || x.mine.status === "keiner") : katF.mine === "liste" ? !!(x.mine && x.mine.status !== "keiner") : katF.mine === "ungesehen" ? !x.seen : x.seen > 0)));
-    const sorts = { az: (a, b) => a.title.localeCompare(b.title, "de"), viel: (a, b) => (b.eps || 0) - (a.eps || 0), wenig: (a, b) => (a.eps == null ? 1e9 : a.eps) - (b.eps == null ? 1e9 : b.eps), neu: (a, b) => (b.t || 0) - (a.t || 0), score: (a, b) => ((b.i && b.i.sc) || 0) - ((a.i && a.i.sc) || 0), jung: (a, b) => ((b.i && b.i.yr) || 0) - ((a.i && a.i.yr) || 0), alt: (a, b) => ((a.i && a.i.yr) || 9999) - ((b.i && b.i.yr) || 9999) };
+    const sorts = { az: (a, b) => a.title.localeCompare(b.title, "de"), viel: (a, b) => (b.eps || 0) - (a.eps || 0), wenig: (a, b) => (a.eps == null ? 1e9 : a.eps) - (b.eps == null ? 1e9 : b.eps), neu: (a, b) => (b.t || 0) - (a.t || 0), score: (a, b) => ((rateOf(b.i) || {}).n || 0) - ((rateOf(a.i) || {}).n || 0), jung: (a, b) => ((b.i && b.i.yr) || 0) - ((a.i && a.i.yr) || 0), alt: (a, b) => ((a.i && a.i.yr) || 9999) - ((b.i && b.i.yr) || 9999) };
     list.sort(sorts[katF.sort] || sorts.az);
     $("kCount").textContent = fmtN(list.length) + (list.length === 1 ? " Anime" : " Animes") + " gefunden";
     $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
       <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine ? listTags(x.mine) : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
-      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (x.i.sc || x.i.yr) ? `<br>${[x.i.sc ? x.i.sc + " %" : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
+      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
     $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
     $("kGrid").querySelectorAll("[data-k]").forEach(el => el.onclick = () => { const x = items.find(y => y.slug === el.dataset.k); if (x.mine) openDetail(x.mine.file); else openPreview(x.slug, x.title, x.cover); });
@@ -3939,7 +3971,7 @@ function renderPreview() {
           <button id="pvBack" class="dback">← Zurück</button>
           <h1>${esc(P.title)}</h1>
           ${(() => { const parts = [];
-            if (info && info.sc) parts.push(`<span>${ic("star", 14)} <b>${info.sc} %</b> auf AniList</span>`);
+            if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`);
             if (info && (info.stu || []).length) parts.push(`<span>Studio <b>${esc(info.stu.join(", "))}</b></span>`);
             if (info && info.yr) parts.push(`<span>Jahr <b>${info.yr}</b></span>`);
             if (info && info.du) parts.push(`<span><b>${info.du} min</b> pro Folge</span>`);
@@ -3972,7 +4004,7 @@ function renderPreview() {
             ${info && info.ep ? `<div><b>Folgen (AniList)</b><span>${info.ep}</span></div>` : d ? `<div><b>Folgen</b><span>${eps}</span></div>` : ""}
             ${info && info.du ? `<div><b>Folgenlänge</b><span>${info.du} Min.</span></div>` : ""}
             ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
-            ${info && info.sc ? `<div><b>AniList-Wertung</b><span>${info.sc} %</span></div>` : ""}
+            ${rateOf(info) ? `<div><b>${rateOf(info).src}-Wertung</b><span>${rateOf(info).txt}</span></div>` : ""}
             <div><b>Zuletzt bearbeitet</b><span>–</span></div>
           </div>
         </div>
@@ -4087,7 +4119,7 @@ function renderDetail() {
           <button id="dBack" class="dback">← Zurück</button>
           <h1>${esc(a.title)}</h1>
           ${(() => { const i = alInfo(a), at = airingText(a); const parts = [];
-            if (i && i.sc) parts.push(`<span>${ic("star", 14)} <b>${i.sc} %</b> auf AniList</span>`);
+            if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);
             if (i && (i.stu || []).length) parts.push(`<span>Studio <b>${esc(i.stu.join(", "))}</b></span>`);
             if (i && i.yr) parts.push(`<span>Jahr <b>${i.yr}</b></span>`);
             if (i && i.du) parts.push(`<span><b>${i.du} min</b> pro Folge</span>`);
@@ -4124,7 +4156,7 @@ function renderDetail() {
             if (i.ep) h += `<div><b>Folgen (AniList)</b><span>${i.ep}</span></div>`;
             if (i.du) h += `<div><b>Folgenlänge</b><span>${i.du} Min.</span></div>`;
             if ((i.stu || []).length) h += `<div><b>Studio</b><span>${esc(i.stu.join(", "))}</span></div>`;
-            if (i.sc) h += `<div><b>AniList-Wertung</b><span>${i.sc} %</span></div>`;
+            if (rateOf(i)) h += `<div><b>${rateOf(i).src}-Wertung</b><span>${rateOf(i).txt}</span></div>`;
             return h; })()}
           <div><b>Zuletzt bearbeitet</b><span>${esc(a.updated || "–")}</span></div>
           </div>
