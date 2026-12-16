@@ -2401,9 +2401,10 @@ function imgCached(u, slug, k) { return (slug && IMG.get((k || "c") + ":" + slug
 let awProbeDone = false;
 function awWait() { return IS_WEB && !awProbeDone && !!localStorage.getItem("at-awimg-off"); }   // Test läuft noch: kurz Platzhalter statt AniList (Wunsch Luftstern: aniworld zuerst, AniList nur wenn aniworld nicht antwortet)
 function coverImg(u, slug, banner) { const r = coverImg0(u, slug, banner); if (r) return r; if (!slug || !IS_WEB) return "";
-  if (!AWC_OK || awWait()) return ""; return alCover(slug) || ""; }
+  if (!AWC_OK || awWait()) return ""; return alCover(slug) || (u && !/aniworld\.to\//.test(u) ? u : "") || ""; }
 function coverImg0(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
-   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && !(awImgOff() && /aniworld\.to\//.test(u)) && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || ""; }
+   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && /aniworld\.to\//.test(u) && !awImgOff() && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && /aniworld\.to\//.test(AWC[slug].d.cover || "") && coverHi(slug)) ||
+   (u && !/aniworld\.to\//.test(u) && !(IS_WEB && slug) ? u : "") || ""; }   // gespeichertes AniList-Cover (z. B. in der eigenen Liste) nie vor dem aniworld-Cover
 /* aniworld-Bilder laden auf diesem Gerät nicht (z. B. gesperrt): einen Tag lang gleich AniList nehmen, statt jedes Mal erst zu warten */
 function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 7 * 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
 /* Lädt das aniworld-Cover nicht (z. B. aniworld gesperrt), springt das Bild auf das AniList-Cover, sonst auf den Platzhalter */
@@ -4139,7 +4140,7 @@ function renderPreview() {
     <div class="awh">
       <div class="awh-bg art ${ban ? "" : "coverart"}" data-slug="${esc(P.slug || "")}" style="${art}"></div><div class="awh-shade"></div>
       <div class="wrap awh-in">
-        <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer"${imgFb(P.slug, cov, P.title)}>` : phHTML(P.title)}</div></div>
+        <div class="awh-cover"><div class="dcover">${cov ? `<img src="${esc(cov)}" alt="" referrerpolicy="no-referrer"${imgFb(P.slug, cov, P.title)}>` : (IS_WEB && (!AWC_OK || awWait()) ? `<div class="ph phwait"></div>` : phHTML(P.title))}</div></div>
         <div class="awh-text">
           <button id="pvBack" class="dback">← Zurück</button>
           <h1>${esc(P.title)}</h1>
