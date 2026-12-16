@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: 22
       - run: node tools/mal-scores.mjs
+        env:
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
       - name: Speichern
         run: |
           git config user.name "github-actions[bot]"
