@@ -4,7 +4,7 @@ on:
     - cron: "17 3 * * *"
   workflow_dispatch:
   push:
-    paths: ["webpaket.json", "tools/mal-scores.mjs"]
+    paths: ["webpaket.json", "tools/mal-scores.mjs", "tools/anilist-fix.json"]
 permissions:
   contents: write
 concurrency:
