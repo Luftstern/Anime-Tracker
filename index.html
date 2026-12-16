@@ -2546,9 +2546,11 @@ function imgSrc(u, slug, k) { return (u && IMG.get(u)) || (slug && IMG.get((k ||
 
 /* =================== Hilfsfunktionen =================== */
 /* Bilder als geladen markieren (für das Einblenden) */
-document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") e.target.classList.add("ld"); }, true);
+let awImgFail = 0, awImgGood = false;
+document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld");
+  if (IS_WEB && /aniworld\.to\//.test(e.target.src)) { awImgGood = true; if (localStorage.getItem("at-awimg-off")) localStorage.removeItem("at-awimg-off"); } } }, true);
 document.addEventListener("error", e => { const t = e.target; if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
-  if (/aniworld\.to\//.test(t.src) && t.dataset.al && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }
+  if (/aniworld\.to\//.test(t.src) && IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }   // erst nach 5 Fehlern ohne einen Erfolg
   if (t.dataset.al) { const al = t.dataset.al; delete t.dataset.al; t.classList.remove("ld"); t.src = al; return; }
   if (t.dataset.ph != null && t.isConnected) t.outerHTML = phHTML(t.dataset.ph); }, true);   // Cover lädt nicht (z. B. aniworld gesperrt): Platzhalter statt kaputtem Bild
 setInterval(() => document.querySelectorAll("img:not(.ld)").forEach(im => { if (im.complete) im.classList.add("ld"); }), 1500);
