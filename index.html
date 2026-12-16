@@ -290,6 +290,12 @@ html, body { overflow-x: clip; }
 .dlchip.add { border: 1px dashed var(--dim); background: none; }
 .lfnew span { color: var(--accent) !important; }
 .lsec-tools { float: right; display: inline-flex; gap: 6px; }
+.lsec-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.lsec-sub { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 8px; }
+.mlists { position: absolute; top: 6px; right: 6px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; max-width: calc(100% - 12px); pointer-events: none; }
+.mlists i, .pop-lists i, .dlistline i { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: rgba(12,21,32,.88); border-left: 3px solid var(--c); padding: 2px 7px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ltags { display: inline-flex; margin: 0 0 0 8px; vertical-align: 1px; } .ltags i { font-size: 10.5px; padding: 1px 6px; }
+.pop-lists, .dlistline { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
 .newbadge { position: absolute; top: 6px; left: 6px; z-index: 2; background: #e85d75; color: #fff; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .newnote { display: inline-flex; gap: 10px; align-items: center; background: rgba(232,93,117,.15); border: 1px solid rgba(232,93,117,.5); color: #ffd3db; padding: 6px 12px; border-radius: 8px; margin: 4px 0 10px; }
 .timechart { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 18px; }
@@ -2745,7 +2751,7 @@ function mediaCard(a, opts = {}) {
   return `<div class="mcard" data-open="${esc(a.file)}" data-pop="${esc(a.file)}">
     <div class="mcover">${coverHTML(a)}${a.newEps > 0 ? `<span class="newbadge" title="Neue Folgen seit dem letzten Scan">${ic("new")} ${a.newEps}</span>` : ""}
       ${opts.progress && c.total ? `<div class="mprog"><span>${opts.progressLabel ? esc(opts.progressLabel(a)) : "Folge " + c.seen + " / " + c.total}</span>${nx ? `<button class="plus" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>` : ""}
-      ${!opts.progress && a.rating ? `<span class="mscore">${esc(a.rating)}</span>` : ""}
+      ${!opts.progress && a.rating ? `<span class="mscore">${esc(a.rating)}</span>` : ""}${opts.noLists ? "" : listTags(a)}
     </div>
     <div class="mtitle" style="--hover:${esc(coverColor(a))}">${esc(a.title)}</div>
   </div>`;
@@ -2771,6 +2777,7 @@ function bindCards(root) {
     toast(a.title + " → " + STATUS[v].label);
   });
   root.querySelectorAll("[data-pop]").forEach(el => {
+    el.removeAttribute("title"); el.querySelectorAll("[title]:not(button)").forEach(t => t.removeAttribute("title"));   // Wunsch Luftstern: kein schwarzer Browser-Hinweis mit dem Namen, das Hover-Fenster reicht
     el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); };
     el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); };
   });
@@ -2787,7 +2794,7 @@ function showPop(el) {
   pop.innerHTML = `
     <div class="pop-head"><span>${esc([a.format, a.year].filter(Boolean).join(" · ") || "Anime")}</span>${a.rating ? `<span class="pop-score">★ ${esc(a.rating)}</span>` : ""}</div>
     <div class="pop-title">${esc(a.title)}</div>
-    <div class="pop-line" style="color:${STATUS[a.status].color}">● ${STATUS[a.status].label}</div>
+    <div class="pop-line" style="color:${STATUS[a.status].color}">● ${STATUS[a.status].label}</div>${listTags(a, "pop-lists")}
     <div class="pop-line">${esc(partsInfo(a) || "Noch keine Folgen")}</div>
     ${countMain(a).total ? `<div class="pop-line">${progText(a)} Folgen gesehen${nx ? " · weiter mit " + esc(nextLabel(a, nx)) : ""}</div>` : ""}
     ${(() => { const i = alInfo(a), at = airingText(a); return (i && (i.sc || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[i.sc ? "AniList " + i.sc + " %" : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : "") + (at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""); })()}
@@ -3454,11 +3461,14 @@ function sortList(list) {
 
 /* =================== Eigene Listen =================== */
 // Gespeichert in jeder Notiz als „listen: [...]“ (Obsidian), die Reihenfolge und leere Listen zusätzlich im Browser.
+function listColor(n) { return `hsl(${hue(n)},65%,60%)`; }
+/* Eigene Listen eines Animes als kleine Marken (Wunsch Luftstern: eigene Listen sichtbarer, nicht nur „Kein Status“) */
+function listTags(a, cls) { return (a.lists || []).length ? `<span class="${cls || "mlists"}">${a.lists.slice(0, 2).map(n => `<i style="--c:${listColor(n)}">${esc(n)}</i>`).join("")}${a.lists.length > 2 ? `<i style="--c:var(--muted)">+${a.lists.length - 2}</i>` : ""}</span>` : ""; }
 function myLists() {
   let reg = []; try { reg = JSON.parse(localStorage.getItem("at-mylists") || "[]"); } catch (e) {}
   const names = reg.slice();
   animes.forEach(a => (a.lists || []).forEach(n => { if (!names.includes(n)) names.push(n); }));
-  return names.map(n => ({ name: n, color: `hsl(${hue(n)},65%,60%)`, items: animes.filter(a => (a.lists || []).includes(n)) }));
+  return names.map(n => ({ name: n, color: listColor(n), items: animes.filter(a => (a.lists || []).includes(n)) }));
 }
 function saveListReg(names) { localStorage.setItem("at-mylists", JSON.stringify(names)); if (Cloud.uid) cloudMeta(); }
 function newList(then) {
@@ -3502,21 +3512,24 @@ function renderList() {
   counts.keiner += virt.length;
   const mls = myLists(), curL = listFilter.startsWith("L:") ? mls.find(l => l.name === listFilter.slice(2)) : null;
   if (listFilter.startsWith("L:") && !curL) listFilter = "alle";
+  // Wunsch Luftstern: Animes ohne Status, aber in einer eigenen Liste, stehen in „Alle“ unter ihrer Liste statt unter „Kein Status“
+  const inOwn = a => a.status === "keiner" && (a.lists || []).length && listFilter === "alle";
+  const ownGroups = listFilter === "alle" ? mls.map(l => ({ k: "L:" + l.name, s: { label: l.name, color: l.color }, own: true, items: sortList(all.filter(a => inOwn(a) && a.lists[0] === l.name)) })).filter(g => g.items.length) : [];
   const groups = curL ? [{ k: listFilter, s: { label: curL.name, color: curL.color }, items: sortList(all.filter(a => (a.lists || []).includes(curL.name))) }]
     : Object.keys(STATUS).filter(k => listFilter === "alle" || listFilter === k)
-    .map(k => ({ k, items: sortList(all.filter(a => a.status === k)), virt: k === "keiner" ? virt : [] })).filter(g => g.items.length || g.virt.length);
+    .flatMap(k => (k === "keiner" ? ownGroups : []).concat([{ k, items: sortList(all.filter(a => a.status === k && !inOwn(a))), virt: k === "keiner" ? virt : [] }])).filter(g => g.items.length || (g.virt || []).length);
   const groupHTML = (g) => {
     const s = g.s || STATUS[g.k];
-    const head = `<h3 class="lsec-title">${esc(s.label)}${g.s ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
-    if (g.s && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
+    const head = `<h3 class="lsec-title">${g.own ? `<i class="lsec-dot" style="background:${s.color}"></i>` : ""}${esc(s.label)}${g.own ? `<small class="lsec-sub">Eigene Liste</small>` : ""}${g.s && !g.own ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
+    if (g.s && !g.own && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
     const vs = g.virt || [];
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen) })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen), noLists: g.own })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
         ${g.items.map(a => { const nx = nextEp(a); return `<div class="lrow" data-open="${esc(a.file)}">
           <div class="lthumb" style="--c:${esc((STATUS[a.status] || s).color)}"><div class="tiny">${coverHTML(a)}</div><div class="zoom">${coverHTML(a)}</div></div>
-          <div class="ltitle">${esc(a.title)}</div>
+          <div class="ltitle">${esc(a.title)}${g.own ? "" : listTags(a, "pop-lists ltags")}</div>
           <div class="lscore">${a.rating ? esc(a.rating) : ""}</div>
           <div class="lprog">${progText(a)}${nx ? `<button class="plus-inline" data-plus="${esc(a.file)}" title="${esc(nextLabel(a, nx))} abhaken">+</button>` : ""}</div>
           <div class="ltype">${esc(a.format || "–")}</div>
@@ -4100,6 +4113,7 @@ function renderDetail() {
           <b class="awct">${ic("list")} Infos</b>
           <div class="awinfo-grid">
           <div><b>Status</b><span style="color:${STATUS[a.status].color}">${STATUS[a.status].label}</span></div>
+          ${(a.lists || []).length ? `<div><b>Eigene Listen</b><span class="dlistline">${a.lists.map(n => `<i style="--c:${listColor(n)}">${esc(n)}</i>`).join("")}</span></div>` : ""}
           <div><b>Dein Score</b><span class="stars" id="dStars">${Array.from({ length: 10 }, (_, i) => `<button data-star="${i + 1}" class="${i < r ? "on" : ""}" title="${i + 1}/10">★</button>`).join("")}</span></div>
           ${a.format ? `<div><b>Format</b><span>${esc(a.format)}</span></div>` : ""}
           ${a.year ? `<div><b>Start</b><span>${esc(a.year)}</span></div>` : ""}
