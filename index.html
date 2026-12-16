@@ -145,6 +145,7 @@ main { padding-bottom: 80px; }
 .nachfix span { flex: 1; }
 #alWidget { position: fixed; left: 18px; bottom: 18px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
+html, body { overflow-x: clip; }   /* Wunsch Luftstern: keine waagerechte Bildlaufleiste auf der Startseite */
 .isweb:not(.isadmin) #alWidget { display: none !important; }
 .isweb:not(.isadmin) .bsrc { display: none !important; }   /* Wunsch Luftstern: Banner-Quelle (Debug) sehen Freunde nicht */
 #scanWidget { position: fixed; left: 330px; bottom: 18px; z-index: 60; width: 320px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
@@ -649,7 +650,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 
 /* ===== Design-Rework 2026-12-15: Mix aus aniworld (Startseite) und AniList (Anime-Seite, Listen) ===== */
 /* Startseite: Hero über die ganze Breite */
-.awstart > .hero { width: 100vw; margin-left: calc(50% - 50vw); margin-top: 0; height: 500px; border-radius: 0; box-shadow: none; }
+.awstart > .hero { width: calc(100vw - var(--sbw, 0px)); margin-left: calc(50% - 50vw + var(--sbw, 0px) / 2); margin-top: 0; height: 500px; border-radius: 0; box-shadow: none; }
 .awstart > .hero .hslide .shade { background: linear-gradient(90deg, rgba(12,21,32,.96) 0%, rgba(12,21,32,.75) 30%, rgba(12,21,32,.05) 65%), linear-gradient(0deg, var(--bg) 0%, rgba(12,21,32,0) 38%); }
 .awstart > .hero .hinfo { left: max(30px, calc(50vw - var(--w) / 2 + 30px)); bottom: 70px; max-width: min(620px, 52%); }
 .awstart > .hero .hinfo h1 { font-size: 44px; letter-spacing: -.5px; }
@@ -2381,6 +2382,7 @@ const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::
 const WEB_ADMIN = IS_WEB && (() => { try { return !!localStorage.getItem("at-gh-token"); } catch (e) { return false; } })();
 const WEBF = IS_WEB && !WEB_ADMIN;   // Freunde-Ansicht
 if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
+{ const sbw = () => document.documentElement.style.setProperty("--sbw", (window.innerWidth - document.documentElement.clientWidth) + "px"); sbw(); addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); }   // Breite der Bildlaufleiste, damit 100vw nicht übersteht
 if (IS_WEB) { document.documentElement.classList.add("isweb"); try { if (FB_CONFIG && !localStorage.getItem("at-cloud-uid")) { $("uWrap").hidden = true; $("hAuth").hidden = false; } } catch (e) {} }   // Freunde-Version: keine Lade-Anzeige unten links
 let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}"); } catch (e) {}
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
