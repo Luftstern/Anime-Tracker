@@ -2395,6 +2395,7 @@ const wsleep = (() => { let w = null, id = 0; const cb = {};
 let bgStop = false;   // Stopp-Knopf unten links (Wunsch Luftstern)
 function bgStopped() { return bgStop; }
 function alWidget(done, total, t0, wait, end, src) {
+  if (WEBF) { const o = $("alWidget"); if (o) o.remove(); return; }   // Wunsch Luftstern: Freunde sehen keine Lade-Anzeige
   src = src || "AniList";
   let el = $("alWidget");
   if (!el) { el = document.createElement("div"); el.id = "alWidget"; document.body.appendChild(el); }
