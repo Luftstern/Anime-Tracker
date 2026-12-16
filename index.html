@@ -2557,7 +2557,7 @@ function alPick(L, q) {
   return ok[0].bannerImage ? ok[0] : (ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]);
 }
 function awYr(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return (x && x.d && +x.d.jahr) || 0; }   // Startjahr von aniworld (Scan)
-function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (y && (!i || !i.yr)) return Object.assign({}, i || {}, { yr: y }); return i; }
+function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
 function airingText(a, short) {
   const i = alInfo(a); if (!i || !i.nx) return "";
@@ -3836,7 +3836,7 @@ async function addAllCatalog(noAsk) {
 }
 function renderKatalog() {
   const items = katItems(), known = items.filter(x => x.eps != null).length;
-  items.forEach(x => { const v = ALB[alKey(x.slug, x.title)]; x.i = (v && v.i) || null; const y = awYr(x.slug); if (y && (!x.i || !x.i.yr)) x.i = Object.assign({}, x.i || {}, { yr: y }); });
+  items.forEach(x => { const v = ALB[alKey(x.slug, x.title)]; x.i = (v && v.i) || null; const y = awYr(x.slug); if (x.i || y) x.i = Object.assign({}, x.i || {}, { yr: y || 0 }); });
   const withAl = items.filter(x => x.i).length, stuC = {}; items.forEach(x => x.i && (x.i.stu || []).forEach(t => stuC[t] = (stuC[t] || 0) + 1));
   const stuL = Object.entries(stuC).sort((a, b) => b[1] - a[1]).slice(0, 60);
   const kfOn = ["sc", "yr", "st", "stu", "film", "len", "mine"].filter(k => katF[k]).length + katF.genres.length + katF.noG.length + (katF.q ? 1 : 0);
