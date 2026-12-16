@@ -125,7 +125,7 @@ main { padding-bottom: 80px; }
 .mcard:hover .mtitle { color: var(--hover); }
 
 /* Hover-Karte */
-#pop { position: absolute; z-index: 50; width: 290px; background: var(--panel); border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 14px 34px rgba(4,10,18,.55); pointer-events: none; opacity: 0; transform: translateX(6px); transition: opacity .15s, transform .15s; }
+#pop { position: absolute; z-index: 50; width: 320px; background: var(--panel); border-radius: var(--radius); padding: 16px 18px; box-shadow: 0 14px 34px rgba(4,10,18,.55); pointer-events: none; opacity: 0; transform: translateX(6px); transition: opacity .15s, transform .15s; }
 #pop.show { opacity: 1; transform: none; }
 #pop.show.l { transform: none; }
 #pop::before { content: ""; position: absolute; top: 22px; border: 8px solid transparent; }
@@ -189,7 +189,18 @@ html, body { overflow-x: clip; }
 .dinfo .air { color: var(--accent); font-weight: 700; }
 .dinfo .ico { vertical-align: -2px; }
 .pop-genres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.pop-genres span { color: #0c1520; font-weight: 700; font-size: 11px; padding: 3px 9px; border-radius: 99px; text-transform: lowercase; }
+.pop-genres span { color: var(--text); background: var(--panel2); font-weight: 600; font-size: 11px; padding: 3px 9px; border-radius: 99px; }
+.pop-ban { margin: -16px -18px 12px; height: 92px; background-size: cover; background-position: center 30%; border-radius: var(--radius) var(--radius) 0 0; }
+.pop-meta { color: var(--muted); font-size: 12px; margin: -6px 0 10px; }
+.pop-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pop-stats span { background: var(--panel2); border-radius: 6px; padding: 4px 8px; font-size: 12px; font-weight: 600; color: var(--text); display: inline-flex; align-items: center; gap: 4px; }
+.pop-stats .pop-sc { color: #ffd166; } .pop-stats .pop-sc small { color: var(--muted); font-weight: 600; font-size: 10.5px; }
+.pop-st { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--strong); margin: 4px 0; }
+.pop-st > i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pop-st .pop-lists { margin: 0; }
+.pop-prog { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.pop-bar { flex: 1; height: 5px; background: var(--panel2); border-radius: 99px; overflow: hidden; } .pop-bar i { display: block; height: 100%; border-radius: 99px; }
+.pop-desc { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---------- Startseite ---------- */
 .home { display: grid; grid-template-columns: 1fr 280px; gap: 40px; }
@@ -2957,24 +2968,18 @@ function showPop(el) {
   if (el.dataset.pop.startsWith("aw:")) return showPopAw(el, el.dataset.pop.slice(3));
   const a = animes.find(x => x.file === el.dataset.pop);
   if (!a || !document.body.contains(el)) return;
-  const nx = nextEp(a), col = coverColor(a);
-  const pop = $("pop");
-  pop.innerHTML = `
-    <div class="pop-head"><span>${esc([a.format, a.year].filter(Boolean).join(" · ") || "Anime")}</span>${a.rating ? `<span class="pop-score">★ ${esc(a.rating)}</span>` : ""}</div>
-    <div class="pop-title">${esc(a.title)}</div>
-    <div class="pop-line" style="color:${STATUS[a.status].color}">● ${STATUS[a.status].label}</div>${listTags(a, "pop-lists")}
-    <div class="pop-line">${esc(partsInfo(a) || "Noch keine Folgen")}</div>
-    ${countMain(a).total ? `<div class="pop-line">${progText(a)} Folgen gesehen${nx ? " · weiter mit " + esc(nextLabel(a, nx)) : ""}</div>` : ""}
-    ${(() => { const i = alInfo(a), at = airingText(a); return (i && (rateOf(i) || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[rateOf(i) ? rateOf(i).src + " " + rateOf(i).txt : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : "") + (at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""); })()}
-    <div class="pop-genres">${a.genres.slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
-  const r = el.getBoundingClientRect(), w = 290;
+  const nx = nextEp(a), c = countMain(a), i = alInfo(a); let at = ""; try { at = airingText(a); } catch (e) {}
+  const d = (a.awSlug && AWC[a.awSlug] && AWC[a.awSlug].d) || {};
+  $("pop").innerHTML = popCard({ slug: a.awSlug, title: a.title, i, d, parts: partsInfo(a), st: a.status, lists: listTags(a, "pop-lists"),
+    seen: c.total ? c.seen : null, total: c.total, next: nx ? nextLabel(a, nx) : "", at, genres: (d.genres || []).length ? d.genres : a.genres, rating: a.rating });
+  const r = el.getBoundingClientRect(), w = 320;
   const right = r.right + 14 + w < window.innerWidth;
   pop.style.left = (right ? r.right + 14 : r.left - 14 - w) + window.scrollX + "px";
   pop.style.top = r.top + window.scrollY + "px";
   pop.className = "show " + (right ? "r" : "l");
 }
 function placePop(el) {
-  const pop = $("pop"), r = el.getBoundingClientRect(), w = 290;
+  const pop = $("pop"), r = el.getBoundingClientRect(), w = 320;
   const right = r.right + 14 + w < window.innerWidth;
   pop.style.left = (right ? r.right + 14 : r.left - 14 - w) + window.scrollX + "px";
   pop.style.top = r.top + window.scrollY + "px";
@@ -2990,15 +2995,25 @@ function showPopAw(el, slug) {
   const tv = st.filter(x => x.staffel > 0), eps = tv.reduce((k, x) => k + n(x), 0), films = st.filter(x => x.staffel === 0).reduce((k, x) => k + n(x), 0);
   const parts = [tv.length ? tv.length + (tv.length === 1 ? " Staffel" : " Staffeln") : "", eps ? eps + (eps === 1 ? " Folge" : " Folgen") : "", films ? films + (films === 1 ? " Film" : " Filme") : ""].filter(Boolean).join(" · ");
   const i = alInfo(fa); let at = ""; try { at = airingText(fa); } catch (e) {}
-  const col = coverColor(fa);
-  $("pop").innerHTML = `
-    <div class="pop-head"><span>Anime</span></div>
-    <div class="pop-title">${esc(title)}</div>
-    <div class="pop-line" style="color:${STATUS.keiner.color}">● ${STATUS.keiner.label}</div>
-    <div class="pop-line">${esc(parts || "Noch keine Folgen")}</div>
-    ${i && (rateOf(i) || (i.stu || []).length) ? `<div class="pop-line pop-muted">${[rateOf(i) ? rateOf(i).src + " " + rateOf(i).txt : "", (i.stu || []).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>` : ""}${at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(at)}</div>` : ""}
-    <div class="pop-genres">${(d.genres || []).slice(0, 4).map(g => `<span style="background:${esc(col)}">${esc(g)}</span>`).join("")}</div>`;
+  $("pop").innerHTML = popCard({ slug, title, i, d, parts, st: "keiner", lists: "", seen: null, total: 0, next: "", at, genres: d.genres || [] });
   placePop(el);
+}
+/* Inhalt der Hover-Karte (Wunsch Luftstern: anschaulicher, alle wichtigen Infos) */
+function popCard(o) {
+  const v = ALB[alKey(o.slug, o.title)], ban = (o.slug && (alBanner(o.slug, o.title) || xBan(v))) || "";
+  const yr = o.slug ? awYrTxt(o.slug, awYr(o.slug)) : "", fsk = o.slug ? awFsk(o.slug) : null, r = o.i && rateOf(o.i), stu = ((o.i && o.i.stu) || []).slice(0, 2).join(", ");
+  const meta = [yr, fsk != null ? "FSK " + fsk : "", stu].filter(Boolean).map(esc).join(" · ");
+  const pct = o.total ? Math.round(100 * o.seen / o.total) : 0, S = STATUS[o.st] || STATUS.keiner;
+  const desc = o.d && o.d.beschreibung ? cleanDesc(o.d.beschreibung) : "";
+  return `${ban ? `<div class="pop-ban" style="background-image:url('${esc(ban)}')"></div>` : ""}
+    <div class="pop-title">${esc(o.title)}</div>
+    ${meta ? `<div class="pop-meta">${meta}</div>` : ""}
+    <div class="pop-stats">${r ? `<span class="pop-sc">${ic("star", 12)} ${esc(r.txt)}<small>${esc(r.src === "MyAnimeList" ? "MAL" : r.src)}</small></span>` : ""}${o.rating ? `<span>Du: ${esc(o.rating)}</span>` : ""}${o.parts ? `<span>${esc(o.parts)}</span>` : `<span>Noch keine Folgen</span>`}</div>
+    <div class="pop-st"><i style="background:${S.color}"></i>${S.label}${o.lists}</div>
+    ${o.seen != null ? `<div class="pop-prog"><div class="pop-bar"><i style="width:${pct}%;background:${S.color}"></i></div><span>${o.seen} / ${o.total}</span></div>${o.next ? `<div class="pop-line pop-muted">Weiter mit ${esc(o.next)}</div>` : ""}` : ""}
+    ${o.at ? `<div class="pop-line pop-air">${ic("cal", 13)} ${esc(o.at)}</div>` : ""}
+    ${desc ? `<div class="pop-desc">${esc(desc)}</div>` : ""}
+    ${(o.genres || []).length ? `<div class="pop-genres">${o.genres.slice(0, 5).map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}`;
 }
 function hidePop() { $("pop").className = ""; }
 
