@@ -5157,6 +5157,8 @@ async function loadWebPack() {
   }
   setTimeout(loadFullPack, 4000);                                             // Rest im Hintergrund
 }
+// Jahr/FSK vom aniworld-Scan behalten, wenn eine andere Fassung (Notiz, älteres Paket) mehr Folgen hat und deshalb gewinnt
+function awMeta(dst, src) { if (dst && dst.d && src && src.d) for (const f of ["jahr", "jahrBis", "fsk"]) if (src.d[f] != null && dst.d[f] == null) dst.d[f] = src.d[f]; return dst; }
 function noteToAw(a) {
   if (!a.awSlug || !a.seasons.length) return null;
   const tv = a.seasons.filter(s => !isFilm(s) && /^Staffel \d+/.test(s.name)), fl = a.seasons.filter(isFilm);
@@ -5171,7 +5173,7 @@ async function buildWebPack() {
   const h = awHome(), home = h ? Object.assign({}, h, { bereiche: (h.bereiche || []).filter(b => !/weiter\s*(an)?schauen|weiterschauen|zuletzt|watchlist|abonniert|verlauf/i.test(b.titel || "")) }) : null;
   const aw = {}; for (const k in AWC) { const x = AWC[k]; if (x && !x.lite && x.d && Array.isArray(x.d.staffeln)) aw[k] = x; }   // nur Folgen-Anzahl (kleines Paket) nie hochladen
   // Animes, die als Notiz angelegt sind (fast der ganze Katalog), stecken nicht im Cache → aus der Notiz zurückbauen
-  for (const a of animes) { const x = noteToAw(a); if (x && (!aw[a.awSlug] || (aw[a.awSlug].d.staffeln || []).length < x.d.staffeln.length)) aw[a.awSlug] = x; }
+  for (const a of animes) { const x = noteToAw(a); if (x && (!aw[a.awSlug] || (aw[a.awSlug].d.staffeln || []).length < x.d.staffeln.length)) { awMeta(x, aw[a.awSlug]); aw[a.awSlug] = x; } }
   return { v: Date.now(), zeit: new Date().toISOString(), katalog: awCatalog(), alb, home, aw };
 }
 /* Freunde-Website direkt aktualisieren (Wunsch Luftstern): Paket per GitHub-API als webpaket.json ins Repo legen.
@@ -5263,7 +5265,7 @@ function mergeWebPack(d, old) {
     const m = Object.assign({}, o); for (const f in n) if (n[f] !== "" && n[f] != null) m[f] = n[f];
     d.alb[k] = m;
   }
-  if (old.aw && typeof old.aw === "object") for (const k in old.aw) { const o = old.aw[k], n = d.aw[k]; if (o && o.d && (!n || epN(o) > epN(n))) d.aw[k] = o; }
+  if (old.aw && typeof old.aw === "object") for (const k in old.aw) { const o = old.aw[k], n = d.aw[k]; if (o && o.d && (!n || epN(o) > epN(n))) { d.aw[k] = n ? awMeta(Object.assign({}, o, { d: Object.assign({}, o.d) }), n) : o; } }
   if (old.home && (!d.home || new Date(old.home.zeit || 0) > new Date(d.home.zeit || 0))) d.home = old.home;
   return d;
 }
