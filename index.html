@@ -3218,7 +3218,8 @@ function fusedDays(h) {
   ((h.plan && h.plan.tage) || []).forEach(t => t.datum && t.items.forEach(x => put(t.datum, x, false)));
   const now = nowClock().slice(0, 5), td = today();
   return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([datum, mm]) => {
-    const items = [...mm.values()].map(x => Object.assign(x, { soon: !x.on && (datum > td || (datum === td && (x.zeit || "99") > now)) }))
+    // Vergangene Tage: was im Kalender stand, ist inzwischen auf aniworld (die Liste „Neueste Episoden“ reicht nur ein paar Tage zurück)
+    const items = [...mm.values()].map(x => Object.assign(x, { on: x.on || datum < td, soon: !x.on && datum >= td && (datum > td || (x.zeit || "99") > now) }))
       .sort((a, b) => (a.zeit || "").localeCompare(b.zeit || ""));
     return { datum, items };
   });
