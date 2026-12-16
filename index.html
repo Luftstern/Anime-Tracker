@@ -5383,7 +5383,7 @@ function handleScan(d) {
   let upd = 0, cached = 0; const catArr = awCatalog();
   for (const x of d.animes || []) {
     const a = animes.find(y => y.awSlug === x.slug) || animes.find(y => !y.awSlug && (x.serie && normTitle(y.title) === normTitle(x.serie) || awCatalog().some(c => c[0] === x.slug && normTitle(c[1]) === normTitle(y.title))));
-    if (a) { a.awSlug = x.slug; importAll(a, x); touch(a); scheduleSave(a); upd++; } else { cacheAw(x, catArr); cached++; }
+    if (a) { a.awSlug = x.slug; importAll(a, x); touch(a); scheduleSave(a); upd++; if (x.jahr || x.fsk != null) cacheAw(x, catArr); } else { cacheAw(x, catArr); cached++; }   // eigene Animes auch merken, damit Jahr/FSK ins Paket kommen
   }
   if (cached) try { localStorage.setItem("at-aw-catalog", JSON.stringify(catArr)); } catch (e) {}
   if (d.teil) {   // Zwischenstand eines langen Scans
