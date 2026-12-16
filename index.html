@@ -2519,7 +2519,7 @@ function airingText(a, short) {
 }
 function alCover(slug) { const v = ALB[slug]; return (v && v.v5 && v.c) || ""; }
 let lastAlErr = "", alBatch = +localStorage.getItem("at-al-batch") || 15, alBusy = false, alNext = 0, alErr = "", alStatus = "noch nicht abgefragt";
-function alNeeds(x) { const v = ALB[x.k]; if (v && v.off) return false; if (v && x.id && v.id !== undefined && String(v.id) !== String(x.id)) return true; return !v || !("c" in v) || !v.v5 || (!v.u && !v.v6 && !v.off) || (!v.u && Date.now() - v.t > 864e5) || (v.i && v.i.nx && v.i.nx.at * 1000 < Date.now() - 36e5 && Date.now() - v.t > 36e5) || (v.i && v.i.st === "RELEASING" && Date.now() - v.t > 3 * 864e5); }
+function alNeeds(x) { const v = ALB[x.k]; if (v && v.off) return false; if (v && x.id && v.id !== undefined && String(v.id) !== String(x.id)) return true; return !v || !("c" in v) || !v.v5 || (!v.u && !v.v6 && !v.off) || (!v.u && Date.now() - v.t > 14 * 864e5) ||   /* Wunsch Luftstern: Animes ohne AniList-Banner nicht jeden Tag neu abfragen (waren ~400 auf einmal) */ (v.i && v.i.nx && v.i.nx.at * 1000 < Date.now() - 36e5 && Date.now() - v.t > 36e5) || (v.i && v.i.st === "RELEASING" && Date.now() - v.t > 3 * 864e5); }
 /* AniList erlaubt nur ca. 30 Anfragen pro Minute (sonst Fehler 429). Es zählt aber die Anfrage, nicht die Zahl der Animes darin:
    deshalb 15 Animes pro Anfrage (wird bei „zu groß“ automatisch kleiner), 2,2 s Pause, bei 429 kurz warten und etwas langsamer weiter.
    Reihenfolge: geöffneter Anime → „schaue“ → Rest. */
@@ -4963,7 +4963,7 @@ function liteWebPack(d) {
 async function applyWebPack(d, full) {
   await AWC_READY;
   if (Array.isArray(d.katalog)) { const cat = awCatalog(), have = new Map(cat.map((c, i) => [c[0], i])); d.katalog.forEach(c => { if (!have.has(c[0])) cat.push(c); }); localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); }
-  if (d.alb) { for (const k in d.alb) { const o = ALB[k]; if (!o || (!o.u && !o.kb && (d.alb[k].u || d.alb[k].kb)) || (!o.i && d.alb[k].i)) ALB[k] = d.alb[k]; } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} }
+  if (d.alb) { for (const k in d.alb) { const o = ALB[k], n = d.alb[k]; if (!o || (!o.u && !o.kb && (n.u || n.kb)) || (!o.i && n.i) || (!o.v5 && n.v5) || ((n.t || 0) > (o.t || 0) && !o.fixId)) ALB[k] = n; /* neuere Daten aus dem Paket übernehmen, spart AniList-Anfragen */ } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} }
   if (d.home) { const h = awHome(); if (!h || new Date(h.zeit) < new Date(d.home.zeit)) localStorage.setItem("at-aw-home", JSON.stringify(d.home)); }
   if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw");
       for (const k in d.aw) { const x = full ? d.aw[k] : liteToAw(d.aw[k]), o = AWC[k];
