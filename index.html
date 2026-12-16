@@ -379,6 +379,9 @@ html, body { overflow-x: clip; }
 .awrow { display: grid; grid-template-columns: 78px 1fr; gap: 10px; align-items: start; }
 .awlab { color: var(--muted); font-weight: 700; font-size: 13px; padding-top: 7px; }
 .awnums { display: flex; flex-wrap: wrap; gap: 5px; }
+.vmore { text-align: center; margin: 24px 0; }
+/* Handy/Tablet ohne Maus: Knöpfe, die sonst erst beim Drüberfahren erscheinen, immer zeigen (sonst unsichtbar, aber antippbar) */
+@media (hover: none) { .mcard .plus, .lrow .plus-inline, .awcard .awadd, .eprow2 .tagp.add, .cw .cwbtn, .ditem .dadd, .cwposters .cwplus, .cwposters .cwx, .result .add { opacity: 1; } }
 .awn { min-width: 36px; height: 32px; padding: 0 8px; border: 0; border-radius: 4px; background: var(--panel2); color: var(--text); font-weight: 700; font-size: 13px; cursor: pointer; }
 .awn.wide { padding: 0 12px; }
 .awn:hover { color: var(--accent); }
@@ -1207,6 +1210,13 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .spanel .search input { font-size: 16px; padding: 11px 0; }
   .spanel .schips { overflow-x: auto; flex-wrap: nowrap; }
   .spanel .schips button { flex: none; }
+  .hbadge, .hbadges .hstar { white-space: nowrap; }
+  .hbadges { flex-wrap: wrap; row-gap: 6px; }
+  .stars button { font-size: 22px; padding: 2px 3px; }
+  .dback { padding: 8px 0; margin-bottom: 0; }
+  .awrow { grid-template-columns: 1fr; gap: 6px; }
+  .awlab { padding-top: 0; }
+  .cwx { width: 32px; height: 32px; }
   /* Startseite */
   .hero { height: 360px; border-radius: 6px; margin-top: 12px; }
   .hinfo, .awstart > .hero .hinfo { left: 16px; right: 16px; bottom: 60px; max-width: none; }
@@ -2834,7 +2844,7 @@ function bindCards(root) {
     toast(a.title + " → " + STATUS[v].label);
   });
   root.querySelectorAll("[data-pop]").forEach(el => {
-    el.removeAttribute("title"); el.querySelectorAll("[title]:not(button)").forEach(t => t.removeAttribute("title"));   // Wunsch Luftstern: kein schwarzer Browser-Hinweis mit dem Namen, das Hover-Fenster reicht
+    el.removeAttribute("title"); if (NOHOVER) return; el.querySelectorAll("[title]:not(button)").forEach(t => t.removeAttribute("title"));   // Wunsch Luftstern: kein schwarzer Browser-Hinweis mit dem Namen, das Hover-Fenster reicht
     el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); };
     el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); };
   });
@@ -3557,6 +3567,8 @@ function deleteList(n) {
   animes.forEach(a => { if ((a.lists || []).includes(n)) { a.lists = a.lists.filter(x => x !== n); scheduleSave(a); } });
   listFilter = "alle"; render();
 }
+const NOHOVER = matchMedia("(hover: none)").matches;   // Handy/Tablet: kein Hover-Fenster
+let virtLim = 120;   // „Kein Status“ (alle aniworld-Animes) stückweise zeigen, sonst wird die Seite am Handy sehr lang und langsam
 function renderList() {
   if (listSort === "status") listSort = "title";
   const all = filtered(animes);
@@ -3579,8 +3591,9 @@ function renderList() {
     const s = g.s || STATUS[g.k];
     const head = `<h3 class="lsec-title">${g.own ? `<i class="lsec-dot" style="background:${s.color}"></i>` : ""}${esc(s.label)}${g.own ? `<small class="lsec-sub">Eigene Liste</small>` : ""}${g.s && !g.own ? `<span class="lsec-tools"><button class="btn small" data-lren>${ic("edit")} Umbenennen</button><button class="btn small danger" data-ldel>${ic("trash")} Liste löschen</button></span>` : ""}</h3>`;
     if (g.s && !g.own && !g.items.length) return `<div class="lsec">${head}<div class="empty">Diese Liste ist noch leer. Öffne einen Anime und hak die Liste rechts unter „Eigene Listen“ an.</div></div>`;
-    const vs = g.virt || [];
-    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen), noLists: g.own })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div></div>`;
+    const vAll = g.virt || [], vs = vAll.slice(0, virtLim), vMore = vAll.length - vs.length;
+    const moreBtn = vMore > 0 ? `<div class="vmore"><button class="btn" data-vmore>Mehr anzeigen (${vMore.toLocaleString("de-DE")})</button></div>` : "";
+    if (listMode === "grid") return `<div class="lsec">${head}<div class="cards">${g.items.map(a => mediaCard(a, { progress: a.status !== "watchlist" && !(a.status === "keiner" && !countEps(a).seen), noLists: g.own })).join("")}${vs.map(x => `<div class="mcard" data-vk="${esc(x.slug)}" data-pop="aw:${esc(x.slug)}"><div class="mcover">${awImg(x)}</div><div class="mtitle">${esc(x.title)}</div></div>`).join("")}</div>${moreBtn}</div>`;
     return `<div class="lsec">${head}
       <div class="ltable">
         <div class="lhead"><span></span><span>Titel</span><span>Score</span><span>Fortschritt</span><span>Typ</span></div>
@@ -3595,7 +3608,7 @@ function renderList() {
           <div class="lthumb" style="--c:${esc(STATUS.keiner.color)}"><div class="tiny">${awImg(x)}</div><div class="zoom">${awImg(x)}</div></div>
           <div class="ltitle">${esc(x.title)}</div><div class="lscore"></div><div class="lprog"></div><div class="ltype">–</div>
         </div>`).join("")}
-      </div></div>`;
+      </div>${moreBtn}</div>`;
   };
   $("main").innerHTML = `<div class="wrap listpage">
     <aside class="lfilters">
@@ -3625,6 +3638,8 @@ function renderList() {
   bindCards($("main"));
   const vMap = new Map(virt.map(x => [x.slug, x]));
   $("main").querySelectorAll("[data-vk]").forEach(el => el.onclick = () => { const x = vMap.get(el.dataset.vk); if (x) openPreview(x.slug, x.title, x.cover); });
+  $("main").querySelectorAll("[data-vmore]").forEach(b => { const more = () => { if (b.dataset.done) return; b.dataset.done = 1; virtLim += 240; const y = scrollY; render(); scrollTo(0, y); };
+    b.onclick = more; if ("IntersectionObserver" in window) new IntersectionObserver((en, o) => { if (en.some(x => x.isIntersecting)) { o.disconnect(); more(); } }, { rootMargin: "600px" }).observe(b); });   // beim Runterscrollen automatisch weiter
 }
 
 // Folgen pro Woche aus den Daten, die beim Abhaken gespeichert werden
@@ -3787,7 +3802,7 @@ function renderKatalog() {
       <div class="mtitle">${esc(x.title)}</div>
       <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + " Folgen" + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", x.i.yr || ""].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
-    $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
+    if (!NOHOVER) $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
     $("kGrid").querySelectorAll("[data-k]").forEach(el => el.onclick = () => { const x = items.find(y => y.slug === el.dataset.k); if (x.mine) openDetail(x.mine.file); else openPreview(x.slug, x.title, x.cover); });
   };
   if (!items.length) { $("main").querySelectorAll("[data-awhelp]").forEach(b => b.onclick = () => openAwDialog(null)); return; }
@@ -4787,7 +4802,7 @@ $("search").oninput = (e) => {
   sSel = 0; clearTimeout(sTimer); sTimer = setTimeout(drawSPop, 90);
 };
 let sFilter = "alle";
-function openSPanel() { $("sPanel").hidden = false; $("sToggle").classList.add("on"); $("search").focus(); $("search").select(); if ($("search").value.trim()) drawSPop(); }
+function openSPanel() { $("uMenu").hidden = true; $("uBtn").classList.remove("open"); if ($("bellMenu")) $("bellMenu").hidden = true; $("sPanel").hidden = false; $("sToggle").classList.add("on"); $("search").focus(); $("search").select(); if ($("search").value.trim()) drawSPop(); }
 function closeSPanel() { if (!$("sPanel") || $("sPanel").hidden) return; $("sPanel").hidden = true; $("sToggle").classList.remove("on"); closeSPop(); }
 $("sToggle").onclick = (e) => { e.stopPropagation(); if ($("sPanel").hidden) openSPanel(); else closeSPanel(); };
 $("sClose").onclick = () => closeSPanel();
