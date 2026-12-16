@@ -2398,8 +2398,12 @@ async function saveImgs(list) {
 }
 function imgCached(u, slug, k) { return (slug && IMG.get((k || "c") + ":" + slug)) || (u && IMG.get(u)) || ""; }   // neuestes Bild pro Anime zuerst (z. B. Cover in voller Größe aus dem Katalog)
 // Bild für ein Cover: gespeichertes Cover → gespeichertes Banner → Original-Adresse
-function coverImg(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
-   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && !(awImgOff() && /aniworld\.to\//.test(u)) && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || (IS_WEB && slug && alCover(slug)) || ""; }
+let awProbeDone = false;
+function awWait() { return IS_WEB && !awProbeDone && !!localStorage.getItem("at-awimg-off"); }   // Test läuft noch: kurz Platzhalter statt AniList (Wunsch Luftstern: aniworld zuerst, AniList nur wenn aniworld nicht antwortet)
+function coverImg(u, slug, banner) { const r = coverImg0(u, slug, banner); if (r) return r; if (!slug || !IS_WEB) return "";
+  if (!AWC_OK || awWait()) return ""; return alCover(slug) || ""; }
+function coverImg0(u, slug, banner) { return (slug && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
+   imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && !(awImgOff() && /aniworld\.to\//.test(u)) && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover && coverHi(slug)) || ""; }
 /* aniworld-Bilder laden auf diesem Gerät nicht (z. B. gesperrt): einen Tag lang gleich AniList nehmen, statt jedes Mal erst zu warten */
 function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 7 * 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
 /* Lädt das aniworld-Cover nicht (z. B. aniworld gesperrt), springt das Bild auf das AniList-Cover, sonst auf den Platzhalter */
@@ -2746,12 +2750,12 @@ setInterval(bgFix, 1000);
    Klappt es nicht, sofort AniList nehmen und neu zeichnen; klappt es wieder, zurück zu aniworld. */
 function awProbe(n) {
   if (!IS_WEB) return; const k = Object.keys(AWC || {}).find(s => AWC[s] && AWC[s].d && /aniworld\.to\//.test(AWC[s].d.cover || ""));
-  if (!k) { if (n < 40) setTimeout(() => awProbe(n + 1), 250); return; }
+  if (!k) { if (n < 40) setTimeout(() => awProbe(n + 1), 250); else { awProbeDone = true; if (document.querySelector(".phwait")) render(); } return; }
   const was = awImgOff(), im = new Image(); let done = false;
-  const fin = good => { if (done) return; done = true; im.onload = im.onerror = null;
+  const fin = good => { if (done) { if (good) { awImgGood = true; localStorage.removeItem("at-awimg-off"); } return; } done = true;   // kommt aniworld zu spät, gilt es fürs nächste Laden
     if (good) { awImgGood = true; localStorage.removeItem("at-awimg-off"); } else try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {}
-    if (was !== awImgOff()) { const y = scrollY; render(); scrollTo(0, y); } };
-  setTimeout(() => fin(false), 2500); im.onload = () => fin(im.naturalWidth > 0); im.onerror = () => fin(false); im.referrerPolicy = "no-referrer"; im.src = AWC[k].d.cover;
+    awProbeDone = true; if (was !== awImgOff() || document.querySelector(".phwait")) { const y = scrollY; render(); scrollTo(0, y); } };
+  setTimeout(() => fin(false), 4000); im.onload = () => fin(im.naturalWidth > 0); im.onerror = () => fin(false); im.referrerPolicy = "no-referrer"; im.src = AWC[k].d.cover;
 }
 setTimeout(() => awProbe(0), 0);
 /* MAL-Wertungen fertig vom Server (GitHub holt sie täglich über Jikan, mal.json), weil api.jikan.moe in manchen Netzen gesperrt ist */
@@ -2796,7 +2800,7 @@ function initials(t) { return t.split(/\s+/).filter(Boolean).slice(0, 2).map(w =
 function hue(t) { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function coverHTML(a) {
   const u = coverImg(a.cover, a.awSlug, a.banner);
-  if (!u && !AWC_OK) return `<div class="ph phwait"></div>`;
+  if (!u && (!AWC_OK || awWait())) return `<div class="ph phwait"></div>`;
   return u
     ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(a.awSlug, u, a.title)}>`
     : `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(a.title)},60%,40%),hsl(${(hue(a.title) + 50) % 360},60%,22%))">${esc(initials(a.title))}</div>`;
@@ -3137,7 +3141,7 @@ function awParts() {
 }
 
 function phHTML(t) { return `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(t)},60%,40%),hsl(${(hue(t) + 50) % 360},60%,22%))">${esc(initials(t))}</div>`; }
-function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); if (!u && !AWC_OK) return `<div class="ph phwait"></div>`; return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(x.slug, u, x.title)}>` : phHTML(x.title); }
+function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); if (!u && (!AWC_OK || awWait())) return `<div class="ph phwait"></div>`; return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(x.slug, u, x.title)}>` : phHTML(x.title); }
 function epLabel(s, e) { return s === 0 ? "Film " + e : "S" + String(s).padStart(2, "0") + " E" + String(e).padStart(2, "0"); }
 // Hat der Nutzer diese aniworld-Folge schon abgehakt?
 function awEpSeen(a, s, e) {
@@ -3907,7 +3911,7 @@ function renderKatalog() {
     $("kGrid").innerHTML = list.slice(0, katF.lim).map(x => `<div class="awcard katcard" data-k="${esc(x.slug)}" data-pop="${x.mine ? esc(x.mine.file) : "aw:" + esc(x.slug)}" title="${esc(x.title)}">
       <div class="mcover">${x.mine ? coverHTML(x.mine) : awImg(x)}${x.mine && x.mine.status !== "keiner" ? `<span class="awmine" style="background:${STATUS[x.mine.status].color}">${esc(STATUS[x.mine.status].label)}</span>` : ""}${x.mine ? listTags(x.mine) : ""}${x.mine && x.mine.newEps > 0 ? `<span class="newbadge">${ic("new")} ${x.mine.newEps}</span>` : ""}</div>
       <div class="mtitle">${esc(x.title)}</div>
-      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + (x.eps === 1 ? " Folge" : " Folgen") + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : "noch nicht gescannt"}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", awYrTxt(x.slug, x.i.yr)].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
+      <div class="kmeta">${x.eps != null ? (x.st > 1 ? x.st + " Staffeln · " : "") + x.eps + (x.eps === 1 ? " Folge" : " Folgen") + (x.films ? " · " + x.films + (x.films === 1 ? " Film" : " Filme") : "") : (AWC_OK ? "noch nicht gescannt" : '<span class="kwait"></span>')}${x.i && (rateOf(x.i) || x.i.yr) ? `<br>${[rateOf(x.i) ? "★ " + rateOf(x.i).txt : "", awYrTxt(x.slug, x.i.yr)].filter(Boolean).join(" · ")}` : ""}</div></div>`).join("") || `<p class="hint">Nichts gefunden.</p>`;
     $("kMore").style.display = list.length > katF.lim ? "" : "none";
     if (!NOHOVER) $("kGrid").querySelectorAll("[data-pop]").forEach(el => { el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); }; el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); }; });
     $("kGrid").querySelectorAll("[data-k]").forEach(el => el.onclick = () => { const x = items.find(y => y.slug === el.dataset.k); if (x.mine) openDetail(x.mine.file); else openPreview(x.slug, x.title, x.cover); });
@@ -5149,7 +5153,7 @@ async function loadAwCache() {
 const AWC_READY = loadAwCache();
 // Beim Neuladen: bis die gespeicherten aniworld-Daten da sind, grauer Ladeplatz statt Buchstaben-Platzhalter (Wunsch Luftstern)
 let AWC_OK = false;
-AWC_READY.then(() => { AWC_OK = true; for (const k in AWC) { const x = AWC[k]; if (x && x.d) awmPut(k, x.d); } try { const cat = awCatalog(); let ch = 0; for (const c of cat) { const x = AWC[c[0]]; if (!c[2] && x && x.d && x.d.cover) { c[2] = x.d.cover; ch++; } } if (ch) localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); } catch (e) {}   /* Cover in den Katalog, damit beim Neuladen gleich das aniworld-Cover kommt */ if (document.querySelector(".phwait")) { const y = scrollY; render(); scrollTo(0, y); } });
+AWC_READY.then(() => { AWC_OK = true; for (const k in AWC) { const x = AWC[k]; if (x && x.d) awmPut(k, x.d); } try { const cat = awCatalog(); let ch = 0; for (const c of cat) { const x = AWC[c[0]]; if (!c[2] && x && x.d && x.d.cover) { c[2] = x.d.cover; ch++; } } if (ch) localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); } catch (e) {}   /* Cover in den Katalog, damit beim Neuladen gleich das aniworld-Cover kommt */ if (document.querySelector(".phwait, .kwait")) { const y = scrollY; render(); scrollTo(0, y); } });
 function awCache() { return AWC; }
 /* Webseiten-Paket: Katalog, Banner/Cover-Adressen (AniList/Kitsu), aniworld-Startseite und gescannte Folgen.
    Luftstern erstellt es im Tracker (Profil-Menü), es liegt auf der Website als webpaket.json. Freunde bekommen es beim Öffnen automatisch. */
