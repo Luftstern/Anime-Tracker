@@ -50,6 +50,7 @@
     "tmdb": "tv/316427"
   },
   "alle-meine-freunde": {
+    "id": 2568,
     "tmdbq": [
       "tv",
       "Kojika Monogatari"
@@ -88,5 +89,65 @@
       "tv",
       "THE IDOLM@STER CINDERELLA GIRLS Theater"
     ]
+  },
+  "yakuza-fianc": {
+    "id": 170468
+  },
+  "choschild": {
+    "id": 21126
+  },
+  "choshead": {
+    "id": 4975
+  },
+  "days": {
+    "id": 21578
+  },
+  "digimon-adventure-2020": {
+    "id": 114811
+  },
+  "doreiku-the-animation": {
+    "id": 100251
+  },
+  "frieren-beyond-journeys-end": {
+    "id": 154587
+  },
+  "ixion-saga-dimension-transfer": {
+    "id": 14765
+  },
+  "jeanne-die-kamikaze-diebin": {
+    "id": 142
+  },
+  "kmpfer": {
+    "id": 6205
+  },
+  "kissxsis": {
+    "id": 7593
+  },
+  "nausica-of-the-valley-of-the-wind": {
+    "id": 572
+  },
+  "pandora-in-the-crimson-shell-ghost-urn": {
+    "id": 21511
+  },
+  "plastic-neesan": {
+    "id": 10711
+  },
+  "pokmon-horizons": {
+    "id": 158871
+  },
+  "princess-sarah": {
+    "id": 2547
+  },
+  "sky-wizard-academy": {
+    "id": 20774
+  },
+  "terror-in-tokio": {
+    "id": 20661
+  },
+  "the-milionaire-detective-balance-unlimited": {
+    "id": 114888
+  },
+  "vicky-the-little-viking": {
+    "id": 2836
   }
 }
