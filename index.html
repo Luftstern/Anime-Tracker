@@ -1755,7 +1755,7 @@ async function cloudInit() {
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
-      renderNav(); if (u) cloudPull(!Cloud.first); else cloudHint();   // Wunsch Luftstern: beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
+      renderNav(); try { bellUpdate(); } catch (e) {} if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // Wunsch Luftstern: beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
       if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) location.reload();   // Konto gewechselt: Admin-Modus an/aus
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
@@ -2169,7 +2169,7 @@ async function cloudPull(quiet) {
     if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
     const b0 = cloudBase(); for (const n in remote) b0[n] = base[n]; localStorage.setItem("at-cloud-base", JSON.stringify(b0));
     try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
-    if (down) await loadAll(); else if (!quiet) render();
+    if (down) await loadAll(); else if (!quiet) render(); else { try { bellUpdate(); } catch (e) {} }
     if (!quiet) toast("Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
   } catch (e) { cloudErr(e); }
   Cloud.busy = false;
