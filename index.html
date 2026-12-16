@@ -1723,6 +1723,7 @@ async function cloudInit() {
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); if (u) cloudPull(); else cloudHint();
+      if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) location.reload();   // Konto gewechselt: Admin-Modus an/aus
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
 }
@@ -2387,7 +2388,9 @@ function bannerImg(u, slug, cover, title) {
 const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 /* Admin-Modus auf der Website (Wunsch Luftstern 16.12.): wer in diesem Browser den GitHub-Schlüssel hinterlegt hat, bekommt die Admin-Werkzeuge
    (aniworld scannen, Banner & Cover, automatisch für Freunde hochladen). Freunde haben keinen Schlüssel, also nur die Freunde-Ansicht. */
-const WEB_ADMIN = IS_WEB && (() => { try { return !!localStorage.getItem("at-gh-token"); } catch (e) { return false; } })();
+/* Admin-Modus gehört zu einem Konto (Wunsch Luftstern: nach Abmelden/anderem Konto kein Admin mehr): Schlüssel + Konto-ID des Admins */
+const adminUid = () => { try { return localStorage.getItem("at-gh-admin-uid") || ""; } catch (e) { return ""; } };
+const WEB_ADMIN = IS_WEB && (() => { try { const a = adminUid(); return !!localStorage.getItem("at-gh-token") && !!a && a === localStorage.getItem("at-cloud-uid"); } catch (e) { return false; } })();
 const WEBF = IS_WEB && !WEB_ADMIN;   // Freunde-Ansicht
 if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
 { const sbw = () => document.documentElement.style.setProperty("--sbw", (window.innerWidth - document.documentElement.clientWidth) + "px"); sbw(); addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); }   // Breite der Bildlaufleiste, damit 100vw nicht übersteht
@@ -4973,27 +4976,30 @@ const GH_REPO_DEF = "Luftstern/Anime-Tracker";
 function adminDialog() {
   let dl = $("admDialog");
   if (!dl) { dl = document.createElement("dialog"); dl.id = "admDialog"; document.body.appendChild(dl); }
-  dl.innerHTML = WEB_ADMIN ? `<div class="dlg-head"><b>Admin-Modus</b></div><div style="padding:16px 20px;max-width:480px"><p class="hint" style="margin:0">Der Admin-Modus ist in diesem Browser an. Beim Beenden wird dein GitHub-Schlüssel aus diesem Browser gelöscht und du siehst wieder die Freunde-Ansicht.</p>
+  dl.innerHTML = WEB_ADMIN ? `<div class="dlg-head"><b>Admin-Modus</b></div><div style="padding:16px 20px;max-width:480px"><p class="hint" style="margin:0">Der Admin-Modus ist für dieses Konto in diesem Browser an. Meldest du dich ab oder mit einem anderen Konto an, ist er aus. Beim Beenden wird dein GitHub-Schlüssel aus diesem Browser gelöscht und du siehst wieder die Freunde-Ansicht.</p>
     <p class="hint" style="margin:12px 0 8px"><b>Listen von localhost übernehmen:</b> Auf localhost unter Profil → Sicherung „Listen für die Website exportieren“ drücken, dann die Datei hier auswählen.</p>
     <button class="btn small" id="admImp">Datei von localhost auswählen</button><input type="file" id="admFile" accept=".json" hidden><div id="admState" class="hint" style="margin-top:8px"></div></div>
     <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="admClose">Schließen</button><button class="btn small danger" id="admOff">Admin-Modus beenden</button></div>`
   : `<div class="dlg-head"><b>Admin-Modus einschalten</b></div><div style="padding:16px 20px;display:flex;flex-direction:column;gap:10px;max-width:520px">
-    <p class="hint" style="margin:0">Füge deinen GitHub-Schlüssel ein (derselbe wie im lokalen Tracker). Er wird geprüft und nur in diesem Browser gespeichert.</p>
+    <p class="hint" style="margin:0">Füge deinen GitHub-Schlüssel ein (derselbe wie im lokalen Tracker). Er wird geprüft, nur in diesem Browser gespeichert und gilt nur für das Konto, mit dem du gerade angemeldet bist${Cloud.user && Cloud.user.email ? " (" + esc(Cloud.user.email) + ")" : ""}.</p>
+    ${localStorage.getItem("at-gh-token") && !adminUid() && Cloud.uid ? `<p style="margin:0"><button class="btn small" id="admBind">Gespeicherten Schlüssel für dieses Konto nehmen</button></p>` : ""}
     <input class="field" id="admTok" type="password" placeholder="github_pat_…" autocomplete="off"><div id="admState" class="hint"></div></div>
     <div class="dlg-foot"><span style="flex:1"></span><button class="btn small" id="admClose">Abbrechen</button><button class="btn primary small" id="admGo">Einschalten</button></div>`;
   $("admClose").onclick = () => dl.close();
+  if ($("admBind")) $("admBind").onclick = () => { localStorage.setItem("at-gh-admin-uid", Cloud.uid); location.hash = ""; location.reload(); };   // einmalig: Schlüssel von vor der Konto-Bindung
   if ($("admImp")) { $("admImp").onclick = () => $("admFile").click(); $("admFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     $("admImp").disabled = true; try { const r = await importNotesForWeb(f, m => { $("admState").textContent = m; }); if (r) { $("admState").textContent = "✓ " + r + ". Sie werden in dein Konto gespeichert."; toast("✓ " + r); } else $("admState").textContent = ""; }
     catch (x) { $("admState").textContent = "Fehler: " + x.message; } $("admImp").disabled = false; }; }
-  if ($("admOff")) $("admOff").onclick = () => { localStorage.removeItem("at-gh-token"); location.hash = ""; location.reload(); };
+  if ($("admOff")) $("admOff").onclick = () => { localStorage.removeItem("at-gh-token"); localStorage.removeItem("at-gh-admin-uid"); location.hash = ""; location.reload(); };
   if ($("admGo")) $("admGo").onclick = async () => {
     const t = $("admTok").value.trim(), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
     if (!t) { $("admState").textContent = "Bitte zuerst den Schlüssel einfügen."; return; }
+    if (!Cloud.uid) { $("admState").textContent = "Melde dich zuerst mit deinem Konto an. Der Admin-Modus gilt dann nur für dieses Konto."; return; }
     $("admGo").disabled = true; $("admState").textContent = "Prüfe Schlüssel …";
     try { const r = await fetch("https://api.github.com/repos/" + repo, { headers: { Authorization: "Bearer " + t, Accept: "application/vnd.github+json" } });
       const j = r.ok ? await r.json() : null;
       if (!j || !j.permissions || !j.permissions.push) throw new Error(r.ok ? "Der Schlüssel darf nicht in " + repo + " schreiben." : "Schlüssel ungültig (GitHub " + r.status + ").");
-      localStorage.setItem("at-gh-token", t); location.hash = ""; location.reload();
+      localStorage.setItem("at-gh-token", t); localStorage.setItem("at-gh-admin-uid", Cloud.uid); location.hash = ""; location.reload();
     } catch (e) { $("admState").textContent = "Fehler: " + e.message; $("admGo").disabled = false; }
   };
   if (!dl.open) dl.showModal();
