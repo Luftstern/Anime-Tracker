@@ -3551,8 +3551,11 @@ function bindAwHome(root, part) {
   if (!part) bindHero();
 }
 
+/* Beschreibung und Genres der Startfolien merken, damit sie beim Neuladen sofort da sind (Wunsch Luftstern) */
+let HDESC = {}; try { HDESC = JSON.parse(localStorage.getItem("at-hero-desc") || "{}"); } catch (e) {}
 function newEpSlides(h, max) {
   if (!h || max <= 0) return [];
+  const hd = {};
   const td = today(), seen = new Set();
   const cat = new Map(awCatalog().map(c => [c[0], c])), out = [];
   const days = fusedDays(h).filter(d => d.datum <= td).reverse();   // neuester Tag zuerst
@@ -3568,10 +3571,12 @@ function newEpSlides(h, max) {
     const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
     out.push({ ban: !!ban, title, slug: x.slug, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : cov ? { cls: "coverart", css: `background-image:url('${esc(cov)}')` } : artStyle({ title }), poster: "",
       badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
-      meta: [ep, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
-      desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
+      meta: [ep, ((dd && dd.genres && dd.genres.length ? dd.genres : (HDESC[x.slug] || {}).g) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
+      desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : ((HDESC[x.slug] || {}).d || ""),
       btns: `<button class="btn pill primary awlink" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
   }
+  for (const sl of out) { const c = AWC[sl.slug], o = HDESC[sl.slug] || {}; hd[sl.slug] = { d: sl.desc || o.d || "", g: (c && c.d && c.d.genres && c.d.genres.length ? c.d.genres.slice(0, 2) : o.g) || [] }; }
+  if (AWC_OK && JSON.stringify(hd) !== JSON.stringify(HDESC)) { HDESC = hd; try { localStorage.setItem("at-hero-desc", JSON.stringify(hd)); } catch (e) {} }
   return out.slice(0, max);   // Wunsch Luftstern: streng die neuesten, ohne Banner mit Cover als Hintergrund
 }
 function heroSlides(P) {
