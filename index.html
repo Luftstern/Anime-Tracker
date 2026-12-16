@@ -1716,7 +1716,9 @@ if (PAGE0 && PAGE0.v) {
   else if (PAGE0.v === "preview") { if (PAGE0.pv && PAGE0.pv.slug) pendingPv = PAGE0.pv; }
   else view = PAGE0.v;
 }
+let pvSaved = "";
 function savePage() {
+  if (view === "preview" && preview && preview.d && pvSaved !== preview.slug + !!preview.d.beschreibung) { try { sessionStorage.setItem("at-pv-d", JSON.stringify([preview.slug, preview.d])); pvSaved = preview.slug + !!preview.d.beschreibung; } catch (e) {} }   // Daten der offenen Anime-Seite, damit sie beim Neuladen sofort komplett da ist (Wunsch Luftstern)
   try { sessionStorage.setItem("at-page", JSON.stringify({ v: view, prev: prevView, lf: listFilter, kt: typeof konTab === "string" ? konTab : "",
     file: view === "detail" ? openFile : null, pv: view === "preview" && preview ? { slug: preview.slug, title: preview.title, cover: preview.cover } : null })); } catch (e) {}
 }
@@ -2299,7 +2301,8 @@ async function loadAll() {
   if (!Store.mode) return;
   const files = await Store.list();
   animes = files.filter(f => /^﻿?---[\s\S]*?\ntype:\s*anime/.test(f.text)).map(f => parseNote(f.text, f.name));
-  if (pendingPv) { const pv = pendingPv; pendingPv = null; openPreview(pv.slug, pv.title, pv.cover);   // sofort zeigen (Wunsch Luftstern: keine leere Seite beim Neuladen), Folgen kommen nach
+  if (pendingPv) { const pv = pendingPv; pendingPv = null; openPreview(pv.slug, pv.title, pv.cover);
+    if (preview && preview.slug === pv.slug && !preview.d) try { const x = JSON.parse(sessionStorage.getItem("at-pv-d") || "null"); if (x && x[0] === pv.slug && x[1]) { preview.d = x[1]; pvSaved = pv.slug + !!x[1].beschreibung; if (!preview.cover) preview.cover = x[1].cover || ""; render(); } } catch (e) {}   // sofort zeigen (Wunsch Luftstern: keine leere Seite beim Neuladen), Folgen kommen nach
     AWC_READY.then(() => { const c = AWC[pv.slug]; if (view === "preview" && preview && preview.slug === pv.slug && !preview.d && c && c.d) { preview.d = c.d; preview.title = cleanAwTitle(c.d.serie) || preview.title; if (!preview.cover) preview.cover = c.d.cover || ""; const y = scrollY; render(); scrollTo(0, y); } }); } else render();
   if (!(IS_WEB && !Cloud.uid)) repairNotes();
 }
