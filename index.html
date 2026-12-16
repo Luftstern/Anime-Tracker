@@ -960,6 +960,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .dash2 .reps { border: 0; border-radius: var(--radius); }
 @media (max-width: 760px) { .dash2 .dh-nums > div:nth-child(odd) { border-left: 0; padding-left: 0; } .sbars { grid-template-columns: 1fr; } .dash2 > .ahead { flex-wrap: wrap; gap: 6px; } .dash2 > .ahead .hint { text-align: left; } .scards, .srecs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } .scards .mtitle, .srecs .mtitle { font-size: 12.5px; } .dgrid, .dgrid.g21 { gap: 36px; } }
 
+.ph.phwait { background: var(--panel2); }
 /* ===== Anime-Seite im aniworld-Stil (v97) ===== */
 .awh { position: relative; overflow: hidden; background: var(--header); min-height: 420px; }
 .awh-bg { position: absolute; inset: 0; background-size: cover; background-position: center 25%; animation: atFade .5s ease; }
@@ -2574,6 +2575,7 @@ function initials(t) { return t.split(/\s+/).filter(Boolean).slice(0, 2).map(w =
 function hue(t) { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
 function coverHTML(a) {
   const u = coverImg(a.cover, a.awSlug, a.banner);
+  if (!u && !AWC_OK) return `<div class="ph phwait"></div>`;
   return u
     ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(a.awSlug, u, a.title)}>`
     : `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(a.title)},60%,40%),hsl(${(hue(a.title) + 50) % 360},60%,22%))">${esc(initials(a.title))}</div>`;
@@ -2883,7 +2885,7 @@ function awParts() {
 }
 
 function phHTML(t) { return `<div class="ph" style="background:linear-gradient(135deg,hsl(${hue(t)},60%,40%),hsl(${(hue(t) + 50) % 360},60%,22%))">${esc(initials(t))}</div>`; }
-function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(x.slug, u, x.title)}>` : phHTML(x.title); }
+function awImg(x) { const u = coverImg(x.cover, x.slug, x.bild); if (!u && !AWC_OK) return `<div class="ph phwait"></div>`; return u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer"${imgFb(x.slug, u, x.title)}>` : phHTML(x.title); }
 function epLabel(s, e) { return s === 0 ? "Film " + e : "S" + String(s).padStart(2, "0") + " E" + String(e).padStart(2, "0"); }
 // Hat der Nutzer diese aniworld-Folge schon abgehakt?
 function awEpSeen(a, s, e) {
@@ -4832,6 +4834,9 @@ async function loadAwCache() {
   return Object.keys(AWC).length;
 }
 const AWC_READY = loadAwCache();
+// Beim Neuladen: bis die gespeicherten aniworld-Daten da sind, grauer Ladeplatz statt Buchstaben-Platzhalter (Wunsch Luftstern)
+let AWC_OK = false;
+AWC_READY.then(() => { AWC_OK = true; if (document.querySelector(".phwait")) { const y = scrollY; render(); scrollTo(0, y); } });
 function awCache() { return AWC; }
 /* Webseiten-Paket: Katalog, Banner/Cover-Adressen (AniList/Kitsu), aniworld-Startseite und gescannte Folgen.
    Luftstern erstellt es im Tracker (Profil-Menü), es liegt auf der Website als webpaket.json. Freunde bekommen es beim Öffnen automatisch. */
