@@ -3336,17 +3336,17 @@ function newEpSlides(h, max) {
     const title = cleanAwTitle((dd && dd.serie) || x.titel || ct[1]) || slugTitle(x.slug);
     const ban = alBanner(x.slug, title) || ((ALB[alKey(x.slug, title)] || {}).kb || "") || (awBanOk(dd && dd.banner, x.slug) ? imgCached(dd && dd.banner, x.slug, "b") : "");
     const cov = coverImg((dd && dd.cover) || ct[2] || x.cover || "", x.slug, dd && dd.banner);
-    if (!ban && !cov) continue;
+    if (out.length >= max) break;
     const day = d.datum === td ? "Heute" : d.datum === leDate("gestern", 1) ? "Gestern" : new Date(d.datum + "T12:00").toLocaleDateString("de-DE", { weekday: "long" });
     const ep = x.s === 0 ? "Film " + x.e : x.s != null ? "Staffel " + x.s + " · Folge " + x.e : "";
     const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
-    out.push({ ban: !!ban, title, slug: x.slug, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : { cls: "coverart", css: `background-image:url('${esc(cov)}')` }, poster: "",
+    out.push({ ban: !!ban, title, slug: x.slug, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : cov ? { cls: "coverart", css: `background-image:url('${esc(cov)}')` } : artStyle({ title }), poster: "",
       badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
       meta: [ep, ((dd && dd.genres) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
       desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : "",
       btns: `<button class="btn pill primary awlink" data-awslug="${esc(x.slug)}">${ic("play")} Ansehen</button>` });
   }
-  return out.sort((p, q) => q.ban - p.ban).slice(0, max);   // mit echtem Banner zuerst
+  return out.slice(0, max);   // Wunsch Luftstern: streng die neuesten, ohne Banner mit Cover als Hintergrund
 }
 function heroSlides(P) {
   const slides = [];
