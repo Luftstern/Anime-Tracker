@@ -2470,7 +2470,7 @@ async function fetchAlBanners(list) {
   const todo = list.filter(alNeeds).sort((a, b) => rank(a) - rank(b) || (a.title || "").localeCompare(b.title || "", "de"));   // Wunsch Luftstern: von A bis Z (geöffneter Anime zuerst)
   if (!todo.length) return;
   alBusy = true; let got = 0, done = 0, waits = 0, pause = 2200, nerr = 0; const t0 = Date.now();
-  const label = t => { alStatus = t; alWidget(done, todo.length, t0, /Limit/.test(t) ? t : ""); const el = document.querySelector(".banner .bsrc"); if (el && view === "detail") el.textContent = el.textContent.replace(/ · Status: .*$/, "") + " · Status: " + t; };
+  const label = t => { alStatus = t; alWidget(done, todo.length, t0, /Limit/.test(t) ? t : ""); };
   try {
     for (let i = 0; i < todo.length; ) {
       if (bgStop) break;
@@ -4001,7 +4001,7 @@ function renderDetail() {
           </div>
         </div>
       </div>
-      <div class="bsrc">${(() => { const k = alKey(a.awSlug, a.title), v = ALB[k], al = alBanner(a.awSlug, a.title); return (al ? "Banner: AniList" : v && v.kb && art.css.includes(v.kb) ? "Banner: Kitsu" : "Banner: " + (art.cls ? "Cover" : /url\(/.test(art.css) ? "aniworld" : "keins") + " · AniList " + (alBusy ? "lädt …" : v ? (v.off ? "aus" : v.v5 ? "hat keinen Banner" : "alter Stand") : "nicht abgefragt") + " · Status: " + esc(alStatus)); })()}</div></div>
+      <div class="bsrc">${(() => { const k = alKey(a.awSlug, a.title), v = ALB[k], al = alBanner(a.awSlug, a.title); return (al ? "Banner: AniList" : v && v.kb && art.css.includes(v.kb) ? "Banner: Kitsu" : "Banner: " + (art.cls ? "Cover" : /url\(/.test(art.css) ? "aniworld" : "keins")); })()}</div></div>
     </div>
     <div class="wrap awbody">
       <aside class="awside">
