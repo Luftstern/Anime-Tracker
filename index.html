@@ -4134,6 +4134,7 @@ function openPreview(slug, title, cover) {
   if (view !== "preview" && view !== "detail") prevView = view;
   view = "preview"; render(); window.scrollTo(0, 0);
 }
+document.addEventListener("click", e => { const pd = e.target.closest && e.target.closest("#pDesc"); if (pd && !e.target.closest("button,a")) pd.classList.toggle("clamp"); });   // Beschreibung aufklappen, auch bei Animes außerhalb der Liste (Wunsch Luftstern)
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest("#pBanFix") || !preview) return;
   const P = preview, k = alKey(P.slug, P.title);
@@ -4174,7 +4175,7 @@ function renderPreview() {
             if (at) parts.push(`<span class="air">${ic("cal", 14)} ${esc(at)}</span>`);
             return parts.length ? `<div class="dinfo">${parts.join("")}</div>` : ""; })()}
           ${d && d.genres && d.genres.length ? `<div class="awh-genres">${d.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
-          <div class="desc clamp">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : (AWC_OK ? `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>` : "")}</div>
+          <div class="desc clamp" id="pDesc">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : (AWC_OK ? `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>` : "")}</div>
           <div class="awh-actions" style="margin-top:16px">
             ${stPickHTML("pvStatus", "keiner")}
             ${(() => { const base = "https://aniworld.to/anime/" + encodeURIComponent(P.slug), t1 = tv.find(s => s.folgen.length);   // Wunsch Luftstern: gleiche Knöpfe wie auf der Anime-Seite
