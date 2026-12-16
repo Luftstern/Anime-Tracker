@@ -2732,9 +2732,13 @@ function imgSrc(u, slug, k) { return (u && IMG.get(u)) || (slug && IMG.get((k ||
 let awImgFail = 0, awImgGood = false;
 /* Schon einmal geladene Bilder nach dem Neuzeichnen nicht noch mal einblenden (Wunsch Luftstern: Cover und Banner luden scheinbar zweimal) */
 const seenImg = new Set(), seenBg = new Set();
-new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue;
+new MutationObserver(ms => { const old = new Map();   // beim Neuzeichnen das alte Bild-Element weiterverwenden, wenn es noch lädt (sonst fängt es von vorne an)
+  for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1) (n.tagName === "IMG" ? [n] : n.querySelectorAll("img")).forEach(im => { if (im.src && !old.has(im.src)) old.set(im.src, im); });
+  for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1 || !n.isConnected) continue;
   const els = n.matches("img, .art, .awh-bg") ? [n] : []; els.push(...n.querySelectorAll("img, .art, .awh-bg"));
-  for (const el of els) { if (el.tagName === "IMG") { if (seenImg.has(el.src)) el.classList.add("ld"); continue; }
+  for (const el of els) { if (el.tagName === "IMG") { if (seenImg.has(el.src)) { el.classList.add("ld"); continue; }
+      const o = old.get(el.src); if (o && !o.isConnected && o.parentNode == null && !o.classList.contains("ld")) { old.delete(el.src); o.className = el.className; for (const a of el.attributes) if (a.name !== "src" && a.name !== "class") o.setAttribute(a.name, a.value); el.replaceWith(o); }
+      continue; }
     const u = (el.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1]; if (!u) continue; if (seenBg.has(u)) el.style.animation = "none"; else seenBg.add(u); } } })
   .observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld"); if (e.target.naturalWidth) seenImg.add(e.target.src);
