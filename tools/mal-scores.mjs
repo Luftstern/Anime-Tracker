@@ -20,19 +20,23 @@ function alSim(q, y) {
   return best;
 }
 {
-  const NOW = Date.now(), aTodo = (pack.katalog || []).filter(c => c[1] && !(pack.alb[c[0]] && pack.alb[c[0]].id) && (!out.a[c[0]] || (!out.a[c[0]].id && (out.a[c[0]].v !== 2 || NOW - out.a[c[0]].t > 7 * 864e5))));
+  const NOW = Date.now(), aTodo = (pack.katalog || []).filter(c => c[1] && !(pack.alb[c[0]] && pack.alb[c[0]].id) && (!out.a[c[0]] || (!out.a[c[0]].id && (out.a[c[0]].v !== 3 || NOW - out.a[c[0]].t > 7 * 864e5))));
   console.log(aTodo.length, "AniList-Zuordnungen zu suchen"); let an = 0, miss = [];
   const F = "format title{romaji english} synonyms id idMal bannerImage coverImage{extraLarge large} averageScore seasonYear duration episodes status studios(isMain:true){nodes{name}}";
   for (let i = 0; i < aTodo.length; ) {
-    const part = aTodo.slice(i, i + 5), vars = {};
-    const q = "query(" + part.map((_, j) => "$s" + j + ":String").join(",") + "){" + part.map((c, j) => { vars["s" + j] = qClean(c[1]); return "a" + j + ":Page(perPage:8){media(search:$s" + j + ",type:ANIME,sort:SEARCH_MATCH){" + F + "}}"; }).join(" ") + "}";
+    const part = aTodo.slice(i, i + 3), vars = {}, al = [];
+    // mehrere Suchvarianten: AniList findet lange oder leicht abweichende Titel oft nicht („Magical“ statt „Magic“, „Dragonball“, Bindestriche)
+    const variants = t => { const q = qClean(t), v = [q, q.replace(/-/g, " "), q.split(/\s*(?::|\s-\s|!|\?)\s*/)[0], q.replace(/-/g, " ").split(/\s+/).slice(0, 3).join(" "), q.replace(/dragonball/i, "Dragon Ball")];
+      return [...new Set(v.map(x => x.trim()).filter(x => x.length >= 3))].slice(0, 4); };
+    part.forEach((c, j) => variants(c[1]).forEach((v, n) => { vars["s" + j + "_" + n] = v; al.push([j, n]); }));
+    const q = "query(" + al.map(([j, n]) => "$s" + j + "_" + n + ":String").join(",") + "){" + al.map(([j, n]) => "a" + j + "_" + n + ":Page(perPage:6){media(search:$s" + j + "_" + n + ",type:ANIME,sort:SEARCH_MATCH){" + F + "}}").join(" ") + "}";
     let r = null; try { r = await fetch("https://graphql.anilist.co", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query: q, variables: vars }), signal: AbortSignal.timeout(20000) }); } catch (e) {}
     if (!r || r.status === 429) { await sleep0(65000); continue; }
     const j = await r.json().catch(() => null); if (j && j.errors && j.errors.length) { console.log("AniList-Fehler, warte:", JSON.stringify(j.errors).slice(0, 150)); await sleep0(65000); continue; }
     if (!j || !j.data) { console.log("AniList", r.status, JSON.stringify(j && j.errors).slice(0, 200)); await sleep0(10000); i += part.length; continue; }
-    part.forEach((c, k) => { const M = ((j.data["a" + k] || {}).media || []).filter(Boolean), ok = M.filter(y => alSim(c[1], y) >= 0.6);
+    part.forEach((c, k) => { let ok = []; for (const [jj, n] of al) { if (jj !== k || ok.length) continue; ok = ((j.data["a" + jj + "_" + n] || {}).media || []).filter(Boolean).filter(y => alSim(c[1], y) >= 0.6); }
       const m = ok.length ? (ok[0].bannerImage ? ok[0] : ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]) : null;
-      if (!m) { out.a[c[0]] = { t: Date.now(), v: 2 }; miss.push(c[1]); return; }
+      if (!m) { out.a[c[0]] = { t: Date.now(), v: 3 }; miss.push(c[1]); return; }
       an++; out.a[c[0]] = { t: Date.now(), id: String(m.id), mal: m.idMal || 0, u: m.bannerImage || "", c: (m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || "",
         i: { sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2) } }; });
     i += part.length; await sleep0(4000);
