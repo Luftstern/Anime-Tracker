@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>if (/github\.io$/.test(location.hostname)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = "firebase-sdk.js"; document.head.appendChild(l); }</script>
 <link rel="preconnect" href="https://image.tmdb.org"><link rel="preconnect" href="https://s4.anilist.co"><link rel="preconnect" href="https://media.kitsu.app">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anime Tracker</title>
@@ -3013,7 +3014,8 @@ const bellSeen = () => { try { return new Set(JSON.parse(localStorage.getItem("a
 function bellUpdate() {
   const w = $("bellWrap"); if (!w) return;
   const has = animes.some(a => BELL_ST.includes(a.status)) && !!awHome();
-  w.hidden = !has || (IS_WEB && !Cloud.uid); if (w.hidden) return;
+  const guess = !Cloud.known && !!localStorage.getItem("at-cloud-uid");   // beim Neuladen: zuletzt angemeldet → Glocke gleich zeigen, nicht erst nach der Anmeldung
+  w.hidden = !has || (IS_WEB && !Cloud.uid && !guess); if (w.hidden) return;
   const seen = bellSeen(), n = bellItems().filter(i => !seen.has(i.k)).length;
   const b = $("bellNum"); b.hidden = !n; b.textContent = n > 9 ? "9+" : n;
   $("bellBtn").title = n ? n + (n === 1 ? " neue Folge" : " neue Folgen") : "Keine neuen Folgen";
