@@ -2556,9 +2556,15 @@ function alPick(L, q) {
   if (!ok.length) return null;                                     // nichts Passendes → aniworld-Banner bleibt
   return ok[0].bannerImage ? ok[0] : (ok.find(y => y.bannerImage && /^(TV|TV_SHORT|ONA)$/.test(y.format || "")) || ok.find(y => y.bannerImage) || ok[0]);
 }
-function awFsk(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return x && x.d && x.d.fsk != null ? +x.d.fsk : null; }   // FSK von aniworld
-function awYrTxt(slug, yr) { const x = slug && typeof AWC !== "undefined" && AWC[slug], b = x && x.d && +x.d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
-function awYr(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug]; return (x && x.d && +x.d.jahr) || 0; }   // Startjahr von aniworld (Scan)
+// Jahr/FSK sofort beim Laden: kleine Liste in localStorage (at-aw-meta), die großen aniworld-Daten kommen erst danach aus IndexedDB
+const AWM = (() => { try { return JSON.parse(localStorage.getItem("at-aw-meta") || "{}"); } catch (e) { return {}; } })();
+let awmT = 0;
+function awmPut(slug, d) { if (!slug || !d || (!d.jahr && d.fsk == null)) return; const v = [d.jahr || 0, d.jahrBis || 0, d.fsk != null ? +d.fsk : null], o = AWM[slug];
+  if (o && o[0] === v[0] && o[1] === v[1] && o[2] === v[2]) return; AWM[slug] = v; clearTimeout(awmT); awmT = setTimeout(() => { try { localStorage.setItem("at-aw-meta", JSON.stringify(AWM)); } catch (e) {} }, 500); }
+function awM(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug], d = x && x.d; if (d && (d.jahr || d.fsk != null)) return d; const m = slug && AWM[slug]; return m ? { jahr: m[0] || 0, jahrBis: m[1] || 0, fsk: m[2] } : null; }
+function awFsk(slug) { const d = awM(slug); return d && d.fsk != null ? +d.fsk : null; }   // FSK von aniworld
+function awYrTxt(slug, yr) { const d = awM(slug), b = d && +d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
+function awYr(slug) { const d = awM(slug); return (d && +d.jahr) || 0; }   // Startjahr von aniworld (Scan)
 function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
 function airingText(a, short) {
@@ -5106,7 +5112,7 @@ async function loadAwCache() {
 const AWC_READY = loadAwCache();
 // Beim Neuladen: bis die gespeicherten aniworld-Daten da sind, grauer Ladeplatz statt Buchstaben-Platzhalter (Wunsch Luftstern)
 let AWC_OK = false;
-AWC_READY.then(() => { AWC_OK = true; if (document.querySelector(".phwait")) { const y = scrollY; render(); scrollTo(0, y); } });
+AWC_READY.then(() => { AWC_OK = true; for (const k in AWC) { const x = AWC[k]; if (x && x.d) awmPut(k, x.d); } if (document.querySelector(".phwait")) { const y = scrollY; render(); scrollTo(0, y); } });
 function awCache() { return AWC; }
 /* Webseiten-Paket: Katalog, Banner/Cover-Adressen (AniList/Kitsu), aniworld-Startseite und gescannte Folgen.
    Luftstern erstellt es im Tracker (Profil-Menü), es liegt auf der Website als webpaket.json. Freunde bekommen es beim Öffnen automatisch. */
@@ -5125,7 +5131,7 @@ async function applyWebPack(d, full) {
   if (d.alb) { for (const k in d.alb) { const o = ALB[k], n = d.alb[k]; if (!o || (!o.u && !o.kb && (n.u || n.kb)) || (!o.i && n.i) || (!o.v5 && n.v5) || ((n.t || 0) > (o.t || 0) && !o.fixId)) ALB[k] = n; /* neuere Daten aus dem Paket übernehmen, spart AniList-Anfragen */ } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}  if (typeof loadMalScores === "function") setTimeout(loadMalScores, 0); }
   if (d.home) { const h = awHome(); if (!h || new Date(h.zeit) < new Date(d.home.zeit)) localStorage.setItem("at-aw-home", JSON.stringify(d.home)); }
   if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw");
-      for (const k in d.aw) { const x = full ? d.aw[k] : liteToAw(d.aw[k]), o = AWC[k];
+      for (const k in d.aw) { const x = full ? d.aw[k] : liteToAw(d.aw[k]), o = AWC[k]; awmPut(k, x.d);
         if (full ? (!o || o.lite || (o.t || 0) < (x.t || 0)) : !o) { AWC[k] = x; st.put(x, k); } }
       await new Promise(r => { tx.oncomplete = r; tx.onerror = r; }); } catch (e) {} }
   if (full && d.aw) for (const a of animes) { const x = a.awSlug && d.aw[a.awSlug]; if (!x || !x.d) continue; const tot = x.d.staffeln.reduce((n, s) => n + s.folgen.length, 0); if (tot > countEps(a).total) { importAll(a, x.d); touch(a); bgSave = true; scheduleSave(a); bgSave = false; } }
@@ -5326,7 +5332,7 @@ async function exportWebPack() {
   toast("✓ webpaket.json heruntergeladen (" + info + ")");
 }
 function cacheAw(d, catArr) {
-  AWC[d.slug] = { t: Date.now(), d };
+  AWC[d.slug] = { t: Date.now(), d }; awmPut(d.slug, d);
   awDB().then(db => db.transaction("aw", "readwrite").objectStore("aw").put(AWC[d.slug], d.slug)).catch(() => {});
   const cat = catArr || awCatalog(), title = d.serie || slugTitle(d.slug);
   const i = cat.findIndex(x => x[0] === d.slug);
