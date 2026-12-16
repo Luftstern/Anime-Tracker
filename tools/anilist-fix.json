@@ -56,9 +56,6 @@
     ]
   },
   "towanoquon": {
-    "tmdbq": [
-      "movie",
-      "Towa no Quon"
-    ]
+    "tmdb": "movie/179923"
   }
 }
