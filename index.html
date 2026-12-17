@@ -3317,6 +3317,9 @@ function fusedDays(h) {
   const loc = (datum, x, on) => { const L = awLocal(datum, x.zeit); put(L.datum, L.zeit !== x.zeit ? Object.assign({}, x, { zeit: L.zeit }) : x, on); };
   (h.neueste || []).forEach((d, i) => d.items.forEach(x => loc(leDate(d.label, i, h.zeit), x, true)));
   ((h.plan && h.plan.tage) || []).forEach(t => t.datum && t.items.forEach(x => loc(t.datum, x, false)));
+  /* Folge schon erschienen, aber an einem anderen Tag als im Kalender (z. B. nach Mitternacht in Gerätezeit): Kalender-Eintrag weglassen, sonst steht sie doppelt da (Wunsch Luftstern) */
+  const real = new Set(); m.forEach(mm => mm.forEach((x, k) => { if (x.on) real.add(k); }));
+  m.forEach(mm => mm.forEach((x, k) => { if (!x.on && real.has(k)) mm.delete(k); }));
   const now = nowClock().slice(0, 5), td = today();
   return [...m.entries()].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([datum, mm]) => {
     // Vergangene Tage: was im Kalender stand, ist inzwischen auf aniworld (die Liste „Neueste Episoden“ reicht nur ein paar Tage zurück)
