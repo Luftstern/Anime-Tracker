@@ -3477,7 +3477,7 @@ function discHTML(P) {
   const freshAw = (list) => { const out = []; for (const x of list) if (!x.mine && !used.has(x.slug) && !out.some(y => y.slug === x.slug)) out.push(x); return out; };
   if (P.eps) { const f = freshAw(P.eps.items).slice(0, 5); if (f.length) extra.push({ titel: "Gerade neue Folgen", items: f.map(x => ({ x: { ...x, info: x.s != null ? epLabel(x.s, x.e) + (x.zeit ? " · " + x.zeit : "") : x.info } })) }); }
   const recent = [...animes].sort(byRecent);
-  if (recent.length) extra.push({ titel: "Zuletzt bearbeitet", items: recent.slice(0, 5).map(a => ({ a, sub: STATUS[a.status].label + (countMain(a).total ? " · " + progText(a) : "") })) });
+  if (false) extra.push({ titel: "Zuletzt bearbeitet", items: recent.slice(0, 5).map(a => ({ a, sub: STATUS[a.status].label + (countMain(a).total ? " · " + progText(a) : "") })) });
   const allAw = freshAw(P.rows.concat(P.lists).flatMap(b => b.items));
   for (let i = allAw.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [allAw[i], allAw[j]] = [allAw[j], allAw[i]]; }
   if (allAw.length) extra.push({ titel: "Zufallstipps", items: allAw.slice(0, 5).map(x => ({ x: { ...x, title: (x.title || "").replace(/^\d+\.\s+/, ""), info: x.info || (((AWC[x.slug] || {}).d || {}).genres || [])[0] || "" } })) });   // ohne Platz aus „Angesagt“
@@ -4220,7 +4220,6 @@ function renderPreview() {
             ${awFsk(P.slug) != null ? `<div><b>FSK</b><span>${awFsk(P.slug)}</span></div>` : ""}
             ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
             ${rateOf(info) ? `<div><b>${rateOf(info).src}-Wertung</b><span>${rateOf(info).txt}</span></div>` : ""}
-            <div><b>Zuletzt bearbeitet</b><span>–</span></div>
           </div>
         </div>
         <div class="panel dlists">
@@ -4373,7 +4372,6 @@ function renderDetail() {
             if ((i.stu || []).length) h += `<div><b>Studio</b><span>${esc(i.stu.join(", "))}</span></div>`;
             if (rateOf(i)) h += `<div><b>${rateOf(i).src}-Wertung</b><span>${rateOf(i).txt}</span></div>`;
             return h; })()}
-          <div><b>Zuletzt bearbeitet</b><span>${esc(a.updated || "–")}</span></div>
           </div>
         </div>
         <div class="panel dlists" id="dListsBox">
