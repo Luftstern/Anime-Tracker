@@ -2593,7 +2593,13 @@ function alPick(L, q) {
 // Jahr/FSK sofort beim Laden: kleine Liste in localStorage (at-aw-meta), die großen aniworld-Daten kommen erst danach aus IndexedDB
 const AWM = (() => { try { return JSON.parse(localStorage.getItem("at-aw-meta") || "{}"); } catch (e) { return {}; } })();
 let awmT = 0;
-function awmPut(slug, d) { if (!slug || !d || (!d.jahr && d.fsk == null)) return; const v = [d.jahr || 0, d.jahrBis || 0, d.fsk != null ? +d.fsk : null], o = AWM[slug];
+/* Staffeln/Folgen/Filme pro Anime auch im schnellen Speicher, damit der Katalog sie sofort zeigt (Wunsch Luftstern) */
+const AWN = (() => { try { return JSON.parse(localStorage.getItem("at-aw-cnt") || "{}"); } catch (e) { return {}; } })();
+let awnT = 0;
+function awnPut(slug, d) { if (!slug || !d || !Array.isArray(d.staffeln)) return; const tv = d.staffeln.filter(x => x.staffel > 0), n = x => (x.folgen ? x.folgen.length : x.n) || 0;
+  const v = [tv.length, tv.reduce((k, x) => k + n(x), 0), d.staffeln.filter(x => x.staffel === 0).reduce((k, x) => k + n(x), 0)], o = AWN[slug];
+  if (o && o[0] === v[0] && o[1] === v[1] && o[2] === v[2]) return; AWN[slug] = v; clearTimeout(awnT); awnT = setTimeout(() => { try { localStorage.setItem("at-aw-cnt", JSON.stringify(AWN)); } catch (e) {} }, 500); }
+function awmPut(slug, d) { awnPut(slug, d); if (!slug || !d || (!d.jahr && d.fsk == null)) return; const v = [d.jahr || 0, d.jahrBis || 0, d.fsk != null ? +d.fsk : null], o = AWM[slug];
   if (o && o[0] === v[0] && o[1] === v[1] && o[2] === v[2]) return; AWM[slug] = v; clearTimeout(awmT); awmT = setTimeout(() => { try { localStorage.setItem("at-aw-meta", JSON.stringify(AWM)); } catch (e) {} }, 500); }
 function awM(slug) { const x = slug && typeof AWC !== "undefined" && AWC[slug], d = x && x.d; if (d && (d.jahr || d.fsk != null)) return d; const m = slug && AWM[slug]; return m ? { jahr: m[0] || 0, jahrBis: m[1] || 0, fsk: m[2] } : null; }
 function awFsk(slug) { const d = awM(slug); return d && d.fsk != null ? +d.fsk : null; }   // FSK von aniworld
@@ -3869,7 +3875,8 @@ function katItems() {
     } else if (x.d && Array.isArray(x.d.staffeln)) {
       const tv = x.d.staffeln.filter(s => s.staffel > 0);
       x.genres = x.d.genres || []; x.eps = tv.reduce((n, s) => n + s.folgen.length, 0); x.films = ((x.d.staffeln.find(s => s.staffel === 0) || {}).folgen || []).length; x.st = tv.length; x.seen = 0;
-    } else { x.genres = (x.mine && x.mine.genres) || []; x.eps = null; x.seen = x.mine ? countEps(x.mine).seen : 0; }
+    } else if (!AWC_OK && AWN[x.slug]) { const n = AWN[x.slug]; x.genres = (x.mine && x.mine.genres) || []; x.st = n[0]; x.eps = n[1]; x.films = n[2]; x.seen = x.mine ? countEps(x.mine).seen : 0; }   // vor dem Laden der Scan-Daten: gemerkte Zahlen
+    else { x.genres = (x.mine && x.mine.genres) || []; x.eps = null; x.seen = x.mine ? countEps(x.mine).seen : 0; }
   }
   return [...map.values()];
 }
