@@ -3721,7 +3721,7 @@ function deleteList(n) {
 const NOHOVER = matchMedia("(hover: none)").matches;   // Handy/Tablet: kein Hover-Fenster
 let virtLim = 120;   // „Kein Status“ (alle aniworld-Animes) stückweise zeigen, sonst wird die Seite am Handy sehr lang und langsam
 function renderList() {
-  if (listSort === "status") listSort = "title";
+  if (listSort === "status" || listSort === "updated") listSort = "title";
   const all = filtered(animes);
   // Wunsch Luftstern: Katalog-Animes ohne eigene Notiz stehen unter „Kein Status“ (neues Konto: alle dort, Status änderbar)
   const have = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
@@ -3771,7 +3771,7 @@ function renderList() {
       ${mls.map(l => `<button class="lf ${listFilter === "L:" + l.name ? "on" : ""}" data-f="${esc("L:" + l.name)}"><span><i class="sdot" style="background:${l.color}"></i>${esc(l.name)}</span><span>${l.items.length}</span></button>`).join("")}
       <button class="lf lfnew" id="lNew"><span>＋ Neue Liste</span></button>
       <h5>Sortieren</h5>
-      <select class="field" id="sortSel">${[["title", "Titel"], ["score", "Score"], ["progress", "Fortschritt"], ["updated", "Zuletzt bearbeitet"]]
+      <select class="field" id="sortSel">${[["title", "Titel"], ["score", "Score"], ["progress", "Fortschritt"]]
         .map(([k, l]) => `<option value="${k}" ${k === listSort ? "selected" : ""}>${l}</option>`).join("")}</select>
       <h5>Ansicht</h5>
       <div class="seg"><button class="${listMode === "rows" ? "on" : ""}" data-mode="rows">Liste</button><button class="${listMode === "grid" ? "on" : ""}" data-mode="grid">Cover</button></div>
