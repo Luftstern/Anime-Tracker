@@ -1001,7 +1001,8 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .lvl-go { flex: none; color: var(--muted); display: grid; place-items: center; }
 .lvl:hover .lvl-go { color: var(--accent); }
 dialog.lvldlg { width: min(520px, 94vw); }
-.lvldlg[open] { overflow: auto; }
+.lvldlg[open] { overflow: auto; scrollbar-width: none; max-height: 92vh; }
+.lvldlg::-webkit-scrollbar { display: none; }
 .lvd-head { display: flex; align-items: center; gap: 16px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
 .lvl-badge.big { width: 78px; height: 78px; } .lvl-badge.big b { font-size: 34px; }
 .lvd-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
@@ -3269,7 +3270,6 @@ function openLevel() {
     <div class="lvd-src">${src.map(([t, n, w]) => `<div><span>${t}</span><em>${f(n)} × ${w} XP</em><b>${f(n * w)} XP</b></div>`).join("")}<div class="lvd-sum"><span>Gesamt</span><em></em><b>${f(xp)} XP</b></div></div>
     <h4>Ränge</h4>
     <div class="lvd-ranks">${LVL_RANKS.map(([l, t], k) => { const got = L >= l, cur = got && (!LVL_RANKS[k + 1] || L < LVL_RANKS[k + 1][0]); return `<div class="${cur ? "cur" : got ? "got" : ""}"><i>${got ? ic("check", 14) : ""}</i><b>${t}</b><span>ab Level ${l}</span><em>${f(LVL_NEED(l))} XP</em></div>`; }).join("")}</div>
-    <p class="hint lvd-note">Gezählt werden alle abgehakten Folgen und Filme in deinen Listen. Ein Anime zählt als fertig, wenn alle Folgen abgehakt sind oder er unter „Geschaut“ steht. Höchstes Level ist 100.</p>
   </div>`;
   if (!dl.open) dl.showModal();
 }
