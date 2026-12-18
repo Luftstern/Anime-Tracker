@@ -2046,7 +2046,11 @@ async function cloudInit() {
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); try { bellUpdate(); } catch (e) {} if (document.querySelector("#main .intro")) render();   // Einstieg zeigt den Konto-Schritt passend zur Anmeldung
       if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
-      if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) location.reload();   // Konto gewechselt: Admin-Modus an/aus
+      try { if (u) localStorage.removeItem("at-cloud-out"); else localStorage.setItem("at-cloud-out", "1"); } catch (e) {}   // abgemeldet → beim Neuladen kein Admin-Modus
+      if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) {   // Konto gewechselt: Admin-Modus an/aus
+        const rl = +sessionStorage.getItem("at-adm-rl") || 0;   // Schutz: höchstens einmal pro 30 s neu laden (sonst Endlosschleife)
+        if (Date.now() - rl > 30000) { sessionStorage.setItem("at-adm-rl", String(Date.now())); location.reload(); }
+      }
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
 }
@@ -2724,7 +2728,7 @@ const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::
    (aniworld scannen, Banner & Cover, automatisch für Freunde hochladen). Freunde haben keinen Schlüssel, also nur die Freunde-Ansicht. */
 /* Admin-Modus gehört zu einem Konto: Schlüssel + Konto-ID des Admins */
 const adminUid = () => { try { return localStorage.getItem("at-gh-admin-uid") || ""; } catch (e) { return ""; } };
-const WEB_ADMIN = IS_WEB && (() => { try { const a = adminUid(); return !!localStorage.getItem("at-gh-token") && !!a && a === localStorage.getItem("at-cloud-uid"); } catch (e) { return false; } })();
+const WEB_ADMIN = IS_WEB && (() => { try { const a = adminUid(); return !!localStorage.getItem("at-gh-token") && !!a && a === localStorage.getItem("at-cloud-uid") && !localStorage.getItem("at-cloud-out"); } catch (e) { return false; } })();
 const WEBF = IS_WEB && !WEB_ADMIN;   // Freunde-Ansicht
 if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
 { const sbw = () => document.documentElement.style.setProperty("--sbw", (window.innerWidth - document.documentElement.clientWidth) + "px"); sbw(); addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); }   // Breite der Bildlaufleiste, damit 100vw nicht übersteht
