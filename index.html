@@ -3058,10 +3058,13 @@ function awProbe(n) {
 }
 setTimeout(() => awProbe(0), 0);
 /* MAL-Wertungen fertig vom Server (GitHub holt sie täglich über Jikan, mal.json), weil api.jikan.moe in manchen Netzen gesperrt ist */
-let malP = null;
+var malP = null, malDone = !IS_WEB, malWaited = false;
+/* Banner-Daten (mal.json) kommen gleich: bis dahin dunkler Hintergrund statt kurz das Cover als Banner */
+function banWait(slug) { if (malDone || !slug) return false; malWaited = true; return true; }
 async function loadMalScores(fresh) {
   if (fresh || !malP) malP = fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await malP;
+  if (!malDone) { malDone = true; if (malWaited) setTimeout(alRefresh, 0); }
   if (!d || !d.s) return 0; let n = 0;
   if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off && (!x.fx || v.id === x.id))) continue;   // von Hand zugeordnet (fx) ersetzt auch eine falsche Zuordnung   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
     ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
@@ -3107,6 +3110,7 @@ function coverHTML(a) {
 function artStyle(a) {
   const b = bannerImg(a.banner, a.awSlug, a.cover, a.title), c = coverImg(a.cover, a.awSlug, a.banner);
   if (b) return { cls: "", css: `background-image:url('${esc(b)}')` };
+  if (c && banWait(a.awSlug)) return { cls: "", css: "" };
   if (c) return { cls: "coverart", css: `background-image:url('${esc(c)}')` };   // Cover scharf, wenn es keinen Banner gibt
   return { cls: "", css: `background:linear-gradient(120deg,hsl(${hue(a.title)},24%,20%),hsl(${hue(a.title)},24%,11%))` };
 }
@@ -4286,7 +4290,7 @@ function newEpSlides(h, max) {
     const day = d.datum === td ? "Heute" : d.datum === leDate("gestern", 1) ? "Gestern" : new Date(d.datum + "T12:00").toLocaleDateString("de-DE", { weekday: "long" });
     const ep = x.s === 0 ? "Film " + x.e : x.s != null ? "Staffel " + x.s + " · Folge " + x.e : "";
     const langs = (x.langs || []).map(l => /dub|synchron/i.test(l) ? "Dub" : "Sub").filter((v, i, a) => a.indexOf(v) === i).join(" + ");
-    out.push({ ban: !!ban, title, slug: x.slug, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : cov ? { cls: "coverart", css: `background-image:url('${esc(cov)}')` } : artStyle({ title }), poster: "",
+    out.push({ ban: !!ban, title, slug: x.slug, mob: cov, art: ban ? { cls: "", css: `background-image:url('${esc(ban)}')` } : banWait(x.slug) ? { cls: "", css: "" } : cov ? { cls: "coverart", css: `background-image:url('${esc(cov)}')` } : artStyle({ title }), poster: "",
       badge: `<span class="hbadge new">Neue Folge</span><span class="hstar">${esc(day)}${x.zeit ? " · " + esc(x.zeit) + " Uhr" : ""}</span>${(x.langs || []).length ? `<span class="lchips hlchips">${langChips(x.langs, 4)}</span>` : langs ? `<span class="hstar">${esc(langs)}</span>` : ""}`,
       meta: [ep, ((dd && dd.genres && dd.genres.length ? dd.genres : (HDESC[x.slug] || {}).g) || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" &nbsp;•&nbsp; "),
       desc: dd && dd.beschreibung ? cleanDesc(dd.beschreibung) : ((HDESC[x.slug] || {}).d || ""),
@@ -4869,7 +4873,7 @@ function renderPreview() {
   const tv = st.filter(s => s.staffel > 0), films = st.find(s => s.staffel === 0);
   const eps = tv.reduce((n, s) => n + s.folgen.length, 0);
   const ban = alBanner(P.slug, P.title) || (xBan(ALB[alKey(P.slug, P.title)])) || (awBanOk(d && d.banner, P.slug) ? imgCached(d && d.banner, P.slug, "b") : ""), cov = coverImg(P.cover, P.slug, d && d.banner);
-  const art = ban ? `background-image:url('${esc(ban)}')` : cov ? `background-image:url('${esc(cov)}')` : `background:linear-gradient(120deg,hsl(${hue(P.title)},24%,20%),hsl(${hue(P.title)},24%,11%))`;
+  const art = ban ? `background-image:url('${esc(ban)}')` : banWait(P.slug) ? "" : cov ? `background-image:url('${esc(cov)}')` : `background:linear-gradient(120deg,hsl(${hue(P.title)},24%,20%),hsl(${hue(P.title)},24%,11%))`;
   if (previewSeason == null && st.length) previewSeason = (tv[0] || st[0]).staffel;
   const cur = st.find(s => s.staffel === previewSeason);
   const fa = { awSlug: P.slug, title: P.title }, info = alInfo(fa), at = (() => { try { return airingText(fa); } catch (e) { return ""; } })();
