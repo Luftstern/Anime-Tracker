@@ -6363,7 +6363,7 @@ window.addEventListener("message", (e) => {
 });
 // Gibt es schon einen offenen Tracker-Tab? Dann die Daten dorthin schicken und diesen (neu geöffneten) Tab schließen.
 const tabId = Math.random().toString(36).slice(2);
-const chan = "BroadcastChannel" in window ? new BroadcastChannel("anime-tracker") : null;
+const chan = "BroadcastChannel" in window ? new BroadcastChannel("serien-tracker") : null;
 const applyHere = (txt) => {
   if (!Store.mode) { toast("Wähle zuerst einen Speicherort, dann den Knopf noch einmal klicken."); return; }
   routeAw(txt, view === "detail" ? animes.find(x => x.file === openFile) : null);
@@ -6448,7 +6448,7 @@ function routeAw(t, a) {
 
 /* =================== Sicherung =================== */
 // Format: eine JSON-Zeile pro Eintrag (so bleibt auch eine große Sicherung mit Bildern handhabbar)
-const lsKeys = () => Object.keys(localStorage).filter(k => /^(at-|anime-tracker)/.test(k));
+const lsKeys = () => Object.keys(localStorage).filter(k => /^(st-|serien-tracker|serientracker)/.test(k));
 function idbAll(open, store) { return open().then(db => new Promise(res => { const st = db.transaction(store).objectStore(store); const kr = st.getAllKeys(), vr = st.getAll(); vr.onsuccess = () => res(kr.result.map((k, i) => [k, vr.result[i]])); vr.onerror = () => res([]); })).catch(() => []); }
 const blobToData = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(""); r.readAsDataURL(b); });
 /* Automatische Sicherung: einmal am Tag ohne Bilder nach „Serie-Sicherungen“,
@@ -6522,7 +6522,7 @@ async function loadBackup(file) {
   let atx = adb.transaction("aw", "readwrite").objectStore("aw"), itx = idb.transaction("img", "readwrite").objectStore("img");
   for (let i = 1; i < lines.length; i++) {
     let r; try { r = JSON.parse(lines[i]); } catch (e) { continue; }
-    if (r.t === "ls" && /^(at-|anime-tracker)/.test(r.k)) { try { localStorage.setItem(r.k, r.v); nl++; } catch (e) {} }
+    if (r.t === "ls" && /^(st-|serien-tracker|serientracker)/.test(r.k)) { try { localStorage.setItem(r.k, r.v); nl++; } catch (e) {} }
     else if (r.t === "aw") { atx.put(r.v, r.k); na++; }
     else if (r.t === "img") { if (r.a) itx.put("@" + r.a, r.k); else if (r.d) { itx.put(dataToBlob(r.d), r.k); ni++; } }
     if (i % 300 === 0) { st.textContent = "Stelle wieder her … " + Math.round(i / lines.length * 100) + " %"; await new Promise(res => setTimeout(res, 0));

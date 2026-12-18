@@ -58,6 +58,8 @@ const rest = [
   ['l.href = "firebase-sdk.js"', 'l.href = "../firebase-sdk.js"'],
   ['import("./firebase-sdk.js")', 'import("../firebase-sdk.js")'],
   ['href="datenschutz.html"', 'href="../datenschutz.html"'],
+  ['new BroadcastChannel("anime-tracker")', 'new BroadcastChannel("serien-tracker")'],
+  ['/^(at-|anime-tracker)/', '/^(st-|serien-tracker|serientracker)/'],
   ['async function anilist(query, variables) {', 'async function anilist(query, variables) {\n  throw new Error("AniList ist im Serien Tracker aus");'],
   ['https://aniworld.to/anime/', 'https://serienstream.to/serie/'],
   ['https://aniworld.to/animes', 'https://serienstream.to/serien'],
