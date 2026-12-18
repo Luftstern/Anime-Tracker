@@ -118,6 +118,8 @@ h2 = R(h2, 'esc(x.info || "aniworld")', 'esc(x.info || "S.to")');
 h2 = R(h2, '/url\\(/.test(art.css) ? "aniworld" : "keins"', '/url\\(/.test(art.css) ? "S.to" : "keins"');
 h2 = R(h2, '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Serien-Tracker/" title="Zum Serien Tracker" aria-label="Zum Serien Tracker">', '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Anime-Tracker/" title="Zum Anime Tracker" aria-label="Zum Anime Tracker">');
 h2 = R(h2, '<span>Serien</span></a>', '<span>Animes</span></a>');
+// Serienfolgen sind länger: bekannte Länge bis 3 Std. gilt, sonst 42 Min. (Durchschnitt laut TMDB)
+for (const [f, to] of [['inf.du < 60 ? inf.du : 24', 'inf.du <= 180 ? inf.du : 42'], ['(inf && inf.du && inf.du < 60) ? inf.du : 24', '(inf && inf.du && inf.du <= 180) ? inf.du : 42'], ['(i && i.du && i.du < 60) ? i.du : 24;', '(i && i.du && i.du <= 180) ? i.du : 42;']]) h2 = R(h2, f, to);
 // Serien haben Sender, keine Studios
 for (const [f, to] of [['<span>Studio <b>', '<span>Sender <b>'], ['<div><b>Studio</b>', '<div><b>Sender</b>'], ['Studio: alle', 'Sender: alle'], ['kStu: "Studio"', 'kStu: "Sender"'], ['card("Studios", "laut TMDB"', 'card("Sender", "laut TMDB"'], ['dein Lieblings-Studio', 'dein Lieblings-Sender']]) h2 = R(h2, f, to);
 s = h2.replace("\u0000BM\u0000", lines[bi]);
