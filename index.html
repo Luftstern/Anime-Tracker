@@ -1692,8 +1692,8 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
       <button class="btn primary" id="bkAll"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Mit Bildern sichern</button>
       <button class="btn" id="bkSmall"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Ohne Bilder sichern</button>
-      <button class="btn" id="bkLoad"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Wiederherstellen …</button>
-      <button class="btn" id="bkWeb" title="Deine Listen und Einträge als Datei, die du auf der Website im Admin-Modus übernehmen kannst"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> Listen für die Website exportieren</button>
+      <button class="btn" id="bkLoad"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> <span id="bkLoadT">Wiederherstellen</span></button>
+      <button class="btn" id="bkWeb" title="Deine Listen und Einträge als Datei, die du auf der Website im Admin-Modus übernehmen kannst"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg> <span id="bkWebT">Listen für die Website exportieren</span></button>
       <input type="file" id="bkFile" accept=".jsonl,.json,.txt" hidden>
     </div>
     <div id="bkStatus" class="hint" style="margin-top:10px"></div>
@@ -5277,8 +5277,11 @@ document.querySelectorAll("#navlinks [data-view]").forEach(b => b.onclick = () =
 });
 $("btnWebPack").remove();   // kein Knopf mehr, das Hochladen läuft nach jedem Scan automatisch
 if (WEBF) $("btnImgs").hidden = true;
-if (IS_WEB) $("btnBackup").hidden = true;
-if (IS_WEB) $("bkHint").textContent = "Deine Liste und alles andere aus diesem Browser. Damit kannst du sie auch auf einen anderen PC mitnehmen.";
+if (IS_WEB) {   // Website: Liste als Datei sichern und wieder laden (für alle, nicht nur Admin)
+  $("btnBackup").title = "Deine Liste als Datei sichern oder wieder laden";
+  $("btnBackup").querySelector("b").textContent = "Liste sichern";
+}
+if (IS_WEB) $("bkHint").textContent = "Speichert deine Animes mit Status, gesehenen Folgen, Bewertungen, Notizen und eigenen Listen als Datei. Mit „Liste laden“ holst du sie jederzeit zurück.";
 $("storage").onclick = () => {
   if (IS_WEB) { toast("Deine Liste ist in diesem Browser gespeichert. Mach ab und zu eine Sicherung."); return; }
   if (Store.mode === "local") { if (confirm("Mit Obsidian verbinden? Deine Browser-Einträge werden übernommen.")) connectVault(); }
@@ -6458,22 +6461,23 @@ async function autoBackup() {
 function notesForWeb() { return animes.filter(a => a.status !== "keiner" || (a.lists || []).length || parseFloat(a.rating) > 0 || (a.notes || "").trim() || countEps(a).seen); }
 function exportNotesForWeb() {
   const L = notesForWeb(), d = { animeTrackerNotes: 1, zeit: new Date().toISOString(), mylists: localStorage.getItem("at-mylists") || "[]", notes: L.map(a => ({ name: a.file, text: serializeNote(a) })) };
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); a.download = "Anime-Tracker-fuer-Website-" + today() + ".json";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(d)], { type: "application/json" })); a.download = (IS_WEB ? "Anime-Liste-" : "Anime-Tracker-fuer-Website-") + today() + ".json";
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-  $("bkStatus").textContent = "✓ " + fmtN(L.length) + " Einträge exportiert. Die Datei liegt in deinem Download-Ordner. Auf der Website: Profil → Admin-Modus → Listen von localhost übernehmen.";
+  $("bkStatus").textContent = IS_WEB ? fmtN(L.length) + " Animes gesichert. Die Datei liegt in deinem Download-Ordner."
+    : fmtN(L.length) + " Einträge exportiert. Die Datei liegt in deinem Download-Ordner. Auf der Website: Profil → Admin-Modus → Listen von localhost übernehmen.";
 }
 async function importNotesForWeb(file, say) {
   let d; try { d = JSON.parse(await file.text()); } catch (e) {}
-  if (!d || !d.animeTrackerNotes || !Array.isArray(d.notes)) throw new Error("Das ist keine Export-Datei von localhost.");
-  if (!Cloud.uid) throw new Error("Melde dich zuerst mit deinem Konto an.");
+  if (!d || !d.animeTrackerNotes || !Array.isArray(d.notes)) throw new Error("Das ist keine Sicherung vom Anime Tracker.");
+  const where = Cloud.uid ? "dein Konto" : "diesen Browser";
   const have = new Set(animes.map(a => a.file)), same = d.notes.filter(n => have.has(n.name)).length;
-  if (!confirm(fmtN(d.notes.length) + " Einträge von localhost (" + new Date(d.zeit).toLocaleString("de-DE") + ") in dein Konto übernehmen?" + (same ? "\n" + fmtN(same) + " davon gibt es schon im Konto, die werden mit localhost zusammengeführt." : ""))) return "";
+  if (!confirm(fmtN(d.notes.length) + " Animes aus der Sicherung vom " + new Date(d.zeit).toLocaleString("de-DE") + " in " + where + " laden?" + (same ? "\n" + fmtN(same) + " davon sind schon in deiner Liste, sie bekommen den Stand aus der Sicherung. Alles andere bleibt." : ""))) return "";
   try { const cur = JSON.parse(localStorage.getItem("at-mylists") || "[]"), add = JSON.parse(d.mylists || "[]"); saveListReg([...new Set([...cur, ...add])]); } catch (e) {}
   let i = 0;
   for (const n of d.notes) { if (!n || !/\.md$/i.test(n.name || "") || typeof n.text !== "string") continue;
     await Store.write(n.name, n.text); if (++i % 25 === 0) { say("Übernehme … " + i + " / " + d.notes.length); await new Promise(r => setTimeout(r, 400)); } }
   await loadAll();
-  return fmtN(i) + " Einträge übernommen";
+  return fmtN(i) + (IS_WEB ? " Animes geladen" : " Einträge übernommen");
 }
 async function makeBackup(withImgs, auto) {
   const st = auto ? { set textContent(v) {}, set innerHTML(v) {} } : $("bkStatus"), parts = [JSON.stringify({ animeTrackerBackup: 1, zeit: new Date().toISOString(), bilder: withImgs }) + "\n"];
@@ -6694,8 +6698,20 @@ $("btnBackup").onclick = async () => {
   $("bkInfo").textContent = "Im Browser: " + fmtN(Object.keys(awCache()).length) + " geladene Animes · " + fmtN(awCatalog().length) + " im Katalog · " + fmtN(new Set([...IMG.values()]).size) + " Bilder";
   $("bkAll").onclick = () => makeBackup(true); $("bkSmall").onclick = () => makeBackup(false);
   $("bkLoad").onclick = () => $("bkFile").click();
-  $("bkFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) loadBackup(f); };
-  $("bkWeb").hidden = IS_WEB; $("bkWeb").onclick = exportNotesForWeb;
+  $("bkFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    if (!IS_WEB) return loadBackup(f);
+    const st = $("bkStatus");
+    try { const r = await importNotesForWeb(f, m => { st.textContent = m; }); if (r) { st.textContent = r + "."; toast(r); } }
+    catch (x) { st.textContent = x.message; } };
+  $("bkWeb").onclick = exportNotesForWeb;
+  if (IS_WEB) {
+    $("bkInfo").textContent = fmtN(notesForWeb().length) + " Animes in deiner Liste" + (Cloud.uid ? "" : " (nur in diesem Browser, melde dich an, damit sie im Konto liegt)");
+    $("bkAll").style.display = $("bkSmall").style.display = "none";
+    $("bkWeb").classList.add("primary"); $("bkWebT").textContent = "Liste sichern"; $("bkLoadT").textContent = "Liste laden";
+    $("bkLoad").before($("bkWeb"));
+    const h = dl.querySelector(".dlg-head h3"); if (h && h.lastChild && h.lastChild.nodeType === 3) h.lastChild.textContent = " Liste sichern";
+    $("bkFile").accept = ".json";
+  }
   $("bkClose").onclick = () => dl.close();
   dl.showModal();
 };
