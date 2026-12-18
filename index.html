@@ -203,73 +203,103 @@ html, body { overflow-x: clip; }
 .pop-desc { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* Empfehlungen */
 .recwhy { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* Jahresrückblick (wie Spotify Wrapped, schlicht) */
-#wrapped { position: fixed; inset: 0; z-index: 200; background: rgba(4,8,14,.92); display: none; align-items: center; justify-content: center; }
+/* Jahresrückblick (wie Spotify Wrapped): jede Folie eine kräftige Farbe, Cover-Collagen, große Zahlen. Keine Verläufe (Lukes Design-Regel). */
+#wrapped { position: fixed; inset: 0; z-index: 200; background: rgba(4,8,14,.94); display: none; align-items: center; justify-content: center; }
 #wrapped.show { display: flex; }
-.wr-card { position: relative; width: min(440px, 100vw); height: min(820px, 100dvh); background: #0f1824; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.wr-card { position: relative; width: min(440px, 100vw); height: min(820px, 100dvh); background: #0f1824; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 @media (max-width: 500px) { .wr-card { border-radius: 0; } }
-.wr-prog { position: absolute; top: 12px; left: 14px; right: 54px; display: flex; gap: 4px; z-index: 5; }
-.wr-prog i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.wr-prog { position: absolute; top: 12px; left: 14px; right: 54px; display: flex; gap: 4px; z-index: 7; }
+.wr-prog i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
 .wr-prog i b { display: block; height: 100%; width: 0; background: #fff; }
-.wr-prog i.done b, .wr-prog i.cur b { width: 100%; }
-.wr-prog i.cur b { animation: wrBar .5s ease; }
+.wr-prog i.done b, .wr-prog i.cur b { width: 100%; } .wr-prog i.cur b { animation: wrBar .5s ease; }
 @keyframes wrBar { from { width: 0; } }
-.wr-x { position: absolute; top: 4px; right: 8px; z-index: 6; background: none; border: 0; color: #fff; padding: 8px; cursor: pointer; opacity: .85; }
-.wr-nav { position: absolute; top: 40px; bottom: 0; z-index: 3; background: none; border: 0; cursor: pointer; }
+.wr-x { position: absolute; top: 4px; right: 8px; z-index: 8; background: none; border: 0; color: #fff; padding: 8px; cursor: pointer; }
+.wr-nav { position: absolute; top: 40px; bottom: 0; z-index: 5; background: none; border: 0; cursor: pointer; }
 .wr-nav.l { left: 0; width: 30%; } .wr-nav.r { right: 0; width: 70%; }
-.wr-slide { position: absolute; inset: 0; display: none; }
+.wr-slide { position: absolute; inset: 0; display: none; overflow: hidden; --wf: #fff; --wm: rgba(255,255,255,.72); --wa: #fff; --wc: rgba(255,255,255,.14); --wb: #fff; background: #0f1824; color: var(--wf); }
 .wr-slide.on { display: block; }
-.wr-bg { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: .28; }
+/* Farben */
+.wr-t-dark { background: #0f1824; --wa: #3db4f2; --wc: rgba(255,255,255,.07); --wm: #8fa3bb; --wb: #3db4f2; }
+.wr-t-blue { background: #2f8fd6; --wb: #0f1824; }
+.wr-t-coral { background: #e8574e; --wb: #ffd166; }
+.wr-t-violet { background: #6c4ce0; --wb: #ffd166; }
+.wr-t-yellow { background: #ffcf4a; --wf: #171a24; --wm: rgba(23,26,36,.7); --wa: #171a24; --wc: rgba(23,26,36,.12); --wb: #171a24; }
+.wr-t-green { background: #17a878; --wb: #0f1824; }
+.wr-t-pink { background: #e24a8d; --wb: #ffd166; }
+/* Deko: große Formen, Cover-Collage, Banner */
+.wr-bg { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(2px); opacity: .32; }
+.wr-shape { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
+.wr-t-yellow .wr-shape { background: rgba(23,26,36,.08); }
+.wr-sq { position: absolute; background: rgba(0,0,0,.14); pointer-events: none; transform: rotate(18deg); border-radius: 24px; }
+.wr-slide.on .wr-shape, .wr-slide.on .wr-sq { animation: wrFloat 6s ease-in-out infinite alternate; }
+@keyframes wrFloat { to { translate: 0 -18px; } }
+.wr-mos { position: absolute; inset: -30%; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; transform: rotate(-14deg); opacity: .5; }
+.wr-mos img, .wr-mos span { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; background: rgba(255,255,255,.08); display: block; }
+.wr-slide.on .wr-mos { animation: wrPan 22s linear infinite alternate; }
+@keyframes wrPan { to { translate: 0 -12%; } }
+.wr-shade { position: absolute; inset: 0; background: rgba(10,16,26,.55); }
 .wr-in { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 56px 28px 36px; pointer-events: none; }
 .wr-in button { pointer-events: auto; }
-.wr-slide.on .wr-in > * { animation: wrUp .55s ease both; }
-.wr-slide.on .wr-in > *:nth-child(2) { animation-delay: .08s; } .wr-slide.on .wr-in > *:nth-child(3) { animation-delay: .16s; } .wr-slide.on .wr-in > *:nth-child(4) { animation-delay: .24s; } .wr-slide.on .wr-in > *:nth-child(5) { animation-delay: .32s; }
-@keyframes wrUp { from { opacity: 0; transform: translateY(14px); } }
-.wr-k { color: var(--accent); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
-.wr-big { font-size: 88px; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -.02em; }
-.wr-mid { font-size: 40px; font-weight: 800; line-height: 1.1; color: #fff; }
-.wr-l { font-size: 20px; font-weight: 700; color: var(--strong); margin-top: 6px; }
-.wr-p { color: var(--text); font-size: 15px; line-height: 1.55; margin: 16px 0 0; } .wr-p b { color: #fff; }
-.wr-dim { color: var(--muted); font-size: 14px; }
-.wr-tap { margin-top: 40px; color: var(--muted); font-size: 13px; }
+.wr-slide.on .wr-in > * { animation: wrUp .6s cubic-bezier(.2,.8,.2,1) both; }
+.wr-slide.on .wr-in > *:nth-child(2) { animation-delay: .1s; } .wr-slide.on .wr-in > *:nth-child(3) { animation-delay: .2s; } .wr-slide.on .wr-in > *:nth-child(4) { animation-delay: .3s; } .wr-slide.on .wr-in > *:nth-child(5) { animation-delay: .4s; } .wr-slide.on .wr-in > *:nth-child(6) { animation-delay: .5s; }
+@keyframes wrUp { from { opacity: 0; transform: translateY(22px); } }
+.wr-k { color: var(--wa); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+.wr-big { font-size: 104px; font-weight: 900; line-height: .95; color: var(--wf); letter-spacing: -.04em; }
+.wr-mid { font-size: 44px; font-weight: 900; line-height: 1.05; color: var(--wf); letter-spacing: -.02em; }
+.wr-l { font-size: 21px; font-weight: 800; color: var(--wf); margin-top: 8px; }
+.wr-p { color: var(--wm); font-size: 15px; line-height: 1.55; margin: 16px 0 0; } .wr-p b { color: var(--wf); }
+.wr-dim { font-size: 14px; }
+.wr-tap { margin-top: 44px; color: var(--wm); font-size: 13px; font-weight: 700; }
+.wr-hl { display: inline-block; background: var(--wb); color: #0f1824; padding: 0 10px; border-radius: 8px; }
+.wr-t-yellow .wr-hl { color: #ffcf4a; } .wr-t-dark .wr-hl { color: #0f1824; } .wr-t-blue .wr-hl, .wr-t-green .wr-hl { color: #fff; }
 .wr-row { display: flex; gap: 12px; margin-top: 22px; }
-.wr-row div, .wr-grid div { flex: 1; background: rgba(255,255,255,.06); border-radius: 12px; padding: 14px; }
-.wr-row b, .wr-grid b { display: block; font-size: 26px; font-weight: 800; color: #fff; }
-.wr-row span, .wr-grid span { color: var(--muted); font-size: 13px; font-weight: 600; }
-.wr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; } .wr-grid b { font-size: 20px; line-height: 1.25; }
-.wr-top1 { display: flex; gap: 16px; align-items: flex-end; margin: 6px 0 18px; }
-.wr-top1 img { width: 120px; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.wr-top1 b { display: block; font-size: 24px; font-weight: 800; color: #fff; line-height: 1.2; }
-.wr-top1 span { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 700; margin-top: 6px; } .wr-top1 .wr-star { color: #ffd166; }
+.wr-row div, .wr-grid div { flex: 1; background: var(--wc); border-radius: 14px; padding: 14px; }
+.wr-row b, .wr-grid b { display: block; font-size: 30px; font-weight: 900; color: var(--wf); }
+.wr-row span, .wr-grid span { color: var(--wm); font-size: 13px; font-weight: 700; }
+.wr-row b span, .wr-grid b span { font: inherit; color: inherit; }
+.wr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .wr-grid b { font-size: 21px; line-height: 1.25; }
+.wr-stack { position: relative; height: 170px; margin: 26px 0 4px; }
+.wr-stack img, .wr-stack span { position: absolute; bottom: 0; width: 100px; aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.9); background: rgba(255,255,255,.2); }
+.wr-top1 { display: flex; gap: 16px; align-items: flex-end; margin: 6px 0 18px; position: relative; }
+.wr-top1 img { width: 132px; aspect-ratio: 2/3; object-fit: cover; border-radius: 12px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+.wr-top1 .wr-rank { position: absolute; left: 8px; bottom: 6px; z-index: 2; text-shadow: 0 4px 16px rgba(0,0,0,.6); font-size: 56px; font-weight: 900; color: var(--wb); line-height: 1; }
+.wr-top1 b { display: block; font-size: 26px; font-weight: 900; color: var(--wf); line-height: 1.15; }
+.wr-top1 .wr-hl { font-size: 18px; padding: 4px 12px; }
+.wr-top1 span { display: inline-flex; align-items: center; gap: 4px; color: var(--wm); font-weight: 800; margin-top: 6px; } .wr-top1 .wr-star { color: #ffd166; }
 .wr-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.wr-list li { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.05); border-radius: 10px; padding: 6px 10px 6px 6px; }
-.wr-list i { font-style: normal; font-weight: 800; color: var(--muted); width: 16px; text-align: center; }
-.wr-list img, .wr-noimg { width: 32px; height: 46px; object-fit: cover; border-radius: 5px; background: var(--panel2); flex: none; }
-.wr-list b { flex: 1; color: #fff; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wr-list em { font-style: normal; color: var(--muted); font-weight: 700; font-size: 13px; }
-.wr-bars { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
-.wr-bars div { display: grid; grid-template-columns: 110px 1fr 40px; align-items: center; gap: 10px; }
-.wr-bars span { color: var(--text); font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wr-bars i { height: 10px; border-radius: 99px; background: var(--accent); } .wr-bars div:not(:first-child) i { background: #3d5878; }
-.wr-bars em { font-style: normal; color: var(--muted); font-size: 12px; font-weight: 700; text-align: right; }
-.wr-months { display: flex; align-items: flex-end; gap: 6px; height: 150px; margin-top: 24px; }
+.wr-list li { display: flex; align-items: center; gap: 10px; background: var(--wc); border-radius: 12px; padding: 6px 12px 6px 6px; }
+.wr-list i { font-style: normal; font-weight: 900; color: var(--wf); width: 18px; text-align: center; }
+.wr-list img, .wr-noimg { width: 32px; height: 46px; object-fit: cover; border-radius: 6px; background: var(--wc); flex: none; }
+.wr-list b { flex: 1; color: var(--wf); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-list em { font-style: normal; color: var(--wm); font-weight: 800; font-size: 13px; }
+.wr-bars { margin-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.wr-bars div { display: grid; grid-template-columns: 108px 1fr 40px; align-items: center; gap: 10px; }
+.wr-bars span { color: var(--wf); font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-bars i { height: 16px; border-radius: 99px; background: var(--wf); transform-origin: left; } .wr-bars div:not(:first-child) i { opacity: .45; }
+.wr-slide.on .wr-bars i { animation: wrGrow .9s cubic-bezier(.2,.8,.2,1) both .3s; }
+@keyframes wrGrow { from { transform: scaleX(0); } }
+.wr-bars em { font-style: normal; color: var(--wm); font-size: 12px; font-weight: 800; text-align: right; }
+.wr-months { display: flex; align-items: flex-end; gap: 6px; height: 170px; margin-top: 26px; }
 .wr-months div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
-.wr-months i { width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: #3d5878; }
-.wr-months .on i { background: var(--accent); } .wr-months .fut i { background: rgba(255,255,255,.06); }
-.wr-months span { color: var(--muted); font-size: 11px; font-weight: 700; } .wr-months .on span { color: #fff; }
-.wr-last .wr-in { justify-content: center; }
-.wr-sum { background: #162436; border-radius: 14px; padding: 20px; }
-.wr-sumh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; } .wr-sumh span { color: var(--muted); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; } .wr-sumh b { color: var(--accent); font-size: 28px; font-weight: 800; }
-.wr-sumg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
-.wr-sumg b { display: block; color: #fff; font-size: 20px; font-weight: 800; } .wr-sumg span { color: var(--muted); font-size: 11px; font-weight: 700; }
+.wr-months i { width: 100%; min-height: 4px; border-radius: 6px 6px 2px 2px; background: rgba(15,24,36,.35); transform-origin: bottom; }
+.wr-slide.on .wr-months i { animation: wrGrowY .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes wrGrowY { from { transform: scaleY(0); } }
+.wr-months .on i { background: #fff; } .wr-months .fut i { background: rgba(15,24,36,.12); }
+.wr-months span { color: var(--wm); font-size: 11px; font-weight: 800; } .wr-months .on span { color: var(--wf); }
+.wr-slide.wr-last .wr-in { z-index: 6; }
+.wr-sum { background: #162436; border-radius: 18px; padding: 20px; color: #fff; position: relative; overflow: hidden; }
+.wr-sumcov { display: flex; gap: 6px; margin: -20px -20px 16px; padding: 14px 14px 0; background: #2f8fd6; }
+.wr-sumcov img, .wr-sumcov span { flex: 1; min-width: 0; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.2); }
+.wr-sumh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; } .wr-sumh span { color: #8fa3bb; font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; } .wr-sumh b { color: #ffd166; font-size: 30px; font-weight: 900; }
+.wr-sumg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.wr-sumg b { display: block; color: #fff; font-size: 21px; font-weight: 900; } .wr-sumg span { color: #8fa3bb; font-size: 11px; font-weight: 800; }
 .wr-sumc { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.wr-sumc span { display: block; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-.wr-sumc p { margin: 0 0 5px; color: #fff; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wr-sumc i { font-style: normal; color: var(--accent); margin-right: 6px; }
-.wr-foot { margin-top: 14px; color: var(--muted); font-size: 11px; font-weight: 700; text-align: right; }
-.wr-yrs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; position: relative; z-index: 4; }
-.wr-yrs button { background: rgba(255,255,255,.08); color: #fff; border: 0; border-radius: 99px; padding: 7px 14px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-.wr-yrs button.on { background: var(--accent); color: #0c1520; }
-.wr-slide.wr-last .wr-in { z-index: 4; }
+.wr-sumc span { display: block; color: #8fa3bb; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+.wr-sumc p { margin: 0 0 5px; color: #fff; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .wr-sumc i { font-style: normal; color: #ffd166; margin-right: 6px; font-weight: 900; }
+.wr-foot { margin-top: 14px; color: #8fa3bb; font-size: 11px; font-weight: 800; text-align: right; }
+.wr-yrs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+.wr-yrs button { background: rgba(255,255,255,.12); color: #fff; border: 0; border-radius: 99px; padding: 8px 15px; font-weight: 800; font-size: 13px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.wr-yrs button.on { background: #ffd166; color: #171a24; }
 
 /* ---------- Startseite ---------- */
 .home { display: grid; grid-template-columns: 1fr 280px; gap: 40px; }
@@ -3081,44 +3111,44 @@ let REC_CACHE = null;
 function recItems(n) {
   const mine = animes.filter(a => a.status !== "keiner");
   if (!mine.length) return [];
-  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs2") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
-  if (REC_CACHE && REC_CACHE.k === mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0)) return REC_CACHE.l;
-  const gW = {}, sW = {}, src = [];
-  const SW = { schaue: 0.8, geschaut: 0.8, watchlist: 0.4, pausiert: 0.2, abgebrochen: -1 };
+  const key = mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0);
+  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs3") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
+  if (REC_CACHE && REC_CACHE.k === key) return REC_CACHE.l;
+  /* Wunsch Luftstern: Animes, die deinen geschauten ähnlich sind, ohne feste Ausschlüsse.
+     Ähnlichkeit = gemeinsame Genres (Jaccard) + gleiches Studio + ähnliche Zeit; gewichtet danach, wie gut dir der Anime gefiel. */
+  const SW = { geschaut: 1, schaue: 0.9, pausiert: 0.5, watchlist: 0.3, abgebrochen: 0 };
+  const src = [];
   for (const a of mine) {
-    const r = parseFloat(a.rating), w = r > 0 ? (r - 5) / 2.5 : (SW[a.status] || 0); if (!w) continue;
-    const d = a.awSlug && AWC[a.awSlug] && AWC[a.awSlug].d, gs = (d && d.genres && d.genres.length ? d.genres : []);
-    const inf = alInfo(a), stu = (inf && inf.stu) || [];
-    gs.forEach(g => gW[g] = (gW[g] || 0) + w); stu.slice(0, 1).forEach(x => sW[x] = (sW[x] || 0) + w);
-    if (w > 0.5) src.push({ a, gs: new Set(gs), w });
+    const r = parseFloat(a.rating), w = r > 0 ? r / 10 * 1.4 : (SW[a.status] || 0); if (w <= 0.2 || (r > 0 && r < 5)) continue;
+    const d = a.awSlug && AWC[a.awSlug] && AWC[a.awSlug].d, gs = d && d.genres && d.genres.length ? d.genres : []; if (!gs.length) continue;
+    const inf = alInfo(a) || {}; src.push({ a, gs: new Set(gs), stu: (inf.stu || [])[0] || "", yr: awYr(a.awSlug) || inf.yr || 0, w });
   }
-  const own = animes.map(a => a.awSlug).filter(Boolean), ownSet = new Set(own);
-  const seq = s => own.some(o => s.startsWith(o + "-") || o.startsWith(s + "-"));
+  if (!src.length) return [];
+  const own = new Set(animes.filter(a => a.status !== "keiner").map(a => a.awSlug).filter(Boolean));
   const out = [];
   for (const x of katItems()) {
-    if (x.mine && x.mine.status !== "keiner") continue; if (ownSet.has(x.slug) && x.mine && x.mine.status !== "keiner") continue;
-    const gs = x.genres || []; if (!gs.length || seq(x.slug)) continue;
-    const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}, ms = i.ms || (i.sc ? i.sc / 10 : 0);
-    if (!ms || ms < 7) continue;   // Wunsch Luftstern: nur echte, bekannte Animes
-    const yr = awYr(x.slug) || i.yr || 0; if (yr && yr < 2000) continue;
-    if (i.mm != null ? i.mm < 40000 : !(i.stu || []).length) continue;   // Beliebtheit (MAL-Mitglieder), ohne die Zahl: Studio muss bekannt sein
-    let g = 0; gs.forEach(z => g += gW[z] || 0); g /= Math.sqrt(gs.length);
-    const st = ((i.stu || [])[0] && sW[i.stu[0]]) || 0;
-    const score = g + st * 0.6 + (ms - 7) * 1.5 + (i.mm ? Math.log10(i.mm / 40000) * 1.2 : 0) + (yr >= 2015 ? 0.4 : 0);
-    if (score <= 0) continue;
-    let best = null, bo = 0; for (const s of src) { let o = 0; gs.forEach(z => { if (s.gs.has(z)) o++; }); o *= s.w; if (o > bo) { bo = o; best = s.a; } }
-    out.push({ slug: x.slug, title: x.title, cover: x.cover, score, why: best ? "Weil du " + best.title + " magst" : (gs.slice(0, 2).join(", ")) });
+    if (own.has(x.slug)) continue; const gs = x.genres || []; if (!gs.length) continue;
+    const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}, stu = (i.stu || [])[0] || "", yr = awYr(x.slug) || i.yr || 0, ms = i.ms || (i.sc ? i.sc / 10 : 0);
+    let best = 0, by = null;
+    for (const s2 of src) {
+      let inter = 0; gs.forEach(g => { if (s2.gs.has(g)) inter++; }); if (!inter) continue;
+      const jac = inter / (gs.length + s2.gs.size - inter);
+      const sim = jac + (stu && stu === s2.stu ? 0.25 : 0) + (yr && s2.yr ? Math.max(0, 1 - Math.abs(yr - s2.yr) / 20) * 0.3 : 0);
+      const sc = sim * s2.w; if (sc > best) { best = sc; by = s2.a; }
+    }
+    if (!by) continue;
+    out.push({ slug: x.slug, title: x.title, cover: x.cover, score: best + (ms ? (ms - 7) * 0.08 : -0.05), why: "Ähnlich wie " + by.title });
   }
   out.sort((p, q) => q.score - p.score);
-  { const seen = new Set(), base = t => t.toLowerCase().replace(/^the\s+/, "").split(/\s*[:\-–(]|\s+(season|staffel|movie|film|the movie|director|hallow|brotherhood)\b/)[0].trim().slice(0, 14);   // pro Reihe nur einer (z. B. kein Re:Zero + Director's Cut)
+  { const seen = new Set(), base = t => t.toLowerCase().replace(/^the\s+/, "").split(/\s*[:\-–(]|\s+(season|staffel|movie|film|the movie|director|hallow|brotherhood)\b/)[0].trim().slice(0, 14);   // pro Reihe nur einer
     const keep = []; for (const r of out) { const b = base(r.title); if (seen.has(b)) continue; seen.add(b); keep.push(r); } out.length = 0; out.push(...keep); }
-  // jeden Tag etwas anders: aus den besten 60 gemischt, die stärksten zuerst
+  // jeden Tag etwas anders: aus den ähnlichsten 60 gemischt, die stärksten zuerst
   const top = out.slice(0, 60), day = +today().replace(/-/g, ""); let seed = day;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const l = top.map((r, k) => ({ r, k: k + rnd() * 25 })).sort((p, q) => p.k - q.k).map(z => z.r).slice(0, n || 24)
+  const l = top.map((r, k) => ({ r, k: k + rnd() * 20 })).sort((p, q) => p.k - q.k).map(z => z.r).slice(0, n || 24)
     .map(r => ({ slug: r.slug, title: r.title, cover: r.cover, why: r.why }));
-  REC_CACHE = { k: mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0), l };
-  try { localStorage.setItem("at-recs2", JSON.stringify({ u: mine.length, l })); } catch (e) {}
+  REC_CACHE = { k: key, l };
+  try { localStorage.setItem("at-recs3", JSON.stringify({ u: mine.length, l })); } catch (e) {}
   return l;
 }
 function recHTML() {
@@ -3160,34 +3190,42 @@ function wrapData(Y) {
 }
 function wrapBan(a) { if (!a) return ""; return alBanner(a.awSlug, a.title) || xBan(ALB[alKey(a.awSlug, a.title)]) || ""; }
 function wrapCov(a) { return a ? coverImg(a.cover, a.awSlug, "") : ""; }
+function wrImg(a, cls) { const u = wrapCov(a); return u ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<span${cls ? ` class="${cls}"` : ""}></span>`; }
+function wrMosaic(list) { const L = list.filter(a => wrapCov(a)); if (!L.length) return ""; const out = []; for (let k = 0; k < 40; k++) out.push(wrImg(L[k % L.length])); return `<div class="wr-mos">${out.join("")}</div><div class="wr-shade"></div>`; }
+const wrCnt = (n, txt) => `<span data-cnt="${n}">${txt != null ? txt : fmtN(n)}</span>`;
 function wrapSlides(D) {
   const S = [], f = n => fmtN(n), hrs = Math.round(D.min / 60), dd = k => { const [y, m, d] = k.split("-"); return +d + ". " + WMON[+m - 1]; };
   const top = D.per[0] && D.per[0].a, name = ((Cloud.user && (Cloud.user.displayName || (Cloud.user.email || "").split("@")[0])) || "");
-  S.push({ bg: wrapBan(top), h: `<div class="wr-k">Jahresrückblick</div><div class="wr-big">${D.Y}</div><p class="wr-p">${name ? esc(name) + ", d" : "D"}ein Anime-Jahr in Zahlen.</p><div class="wr-tap">Tippe zum Weitergehen</div>` });
-  S.push({ h: `<div class="wr-k">Du hast geschaut</div><div class="wr-big">${f(D.eps)}</div><div class="wr-l">Folgen${D.films ? ` und ${f(D.films)} ${D.films === 1 ? "Film" : "Filme"}` : ""}</div>
-    <p class="wr-p">Das sind etwa <b>${f(hrs)} Stunden</b>${hrs >= 24 ? `, also <b>${(D.min / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Tage</b> am Stück` : ""}.</p>
-    <p class="wr-p wr-dim">An ${f(D.days)} ${D.days === 1 ? "Tag" : "Tagen"} hast du mindestens eine Folge geschaut.</p>` });
-  S.push({ h: `<div class="wr-k">Animes</div><div class="wr-big">${f(D.per.length)}</div><div class="wr-l">verschiedene Animes</div>
-    <div class="wr-row"><div><b>${f(D.neu)}</b><span>neu angefangen</span></div><div><b>${f(D.done)}</b><span>fertig geschaut</span></div></div>
-    ${D.first ? `<p class="wr-p wr-dim">Dein erster Anime ${D.Y}: <b>${esc(D.first.a.title)}</b> am ${dd(D.first.first)}.</p>` : ""}` });
-  if (top) S.push({ bg: wrapBan(top), h: `<div class="wr-k">Dein Anime des Jahres</div>
-    <div class="wr-top1">${wrapCov(top) ? `<img src="${esc(wrapCov(top))}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(top.title)}</b><span>${f(D.per[0].n)} Folgen</span></div></div>
-    <ol class="wr-list">${D.per.slice(1, 5).map((p, k) => `<li><i>${k + 2}</i>${wrapCov(p.a) ? `<img src="${esc(wrapCov(p.a))}" alt="" referrerpolicy="no-referrer">` : "<span class='wr-noimg'></span>"}<b>${esc(p.a.title)}</b><em>${f(p.n)}</em></li>`).join("")}</ol>` });
-  if (D.genres.length) { const mx = D.genres[0][1]; S.push({ h: `<div class="wr-k">Deine Genres</div><div class="wr-mid">${esc(D.genres[0][0])}</div><div class="wr-l">war dein Lieblings-Genre</div>
-    <div class="wr-bars">${D.genres.map(([g, n]) => `<div><span>${esc(g)}</span><i style="width:${Math.max(6, Math.round(100 * n / mx))}%"></i><em>${f(n)}</em></div>`).join("")}</div>` }); }
+  const sh = (x, y, z) => `<div class="wr-shape" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px"></div>`, sq = (x, y, z) => `<div class="wr-sq" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px"></div>`;
+  S.push({ t: "dark", deco: wrMosaic(D.per.slice(0, 12).map(p => p.a)), h: `<div class="wr-k">Jahresrückblick</div><div class="wr-big">${D.Y}</div><p class="wr-p" style="font-size:18px">${name ? `<b>${esc(name)}</b>, d` : "D"}ein Anime-Jahr ist da.</p><div class="wr-tap">Tippe zum Weitergehen →</div>` });
+  S.push({ t: "coral", deco: sh(60, -8, 260) + sh(-20, 70, 200) + sq(70, 78, 120), h: `<div class="wr-k">Du hast geschaut</div><div class="wr-big">${wrCnt(D.eps)}</div><div class="wr-l">Folgen${D.films ? ` und ${f(D.films)} ${D.films === 1 ? "Film" : "Filme"}` : ""}</div>
+    <p class="wr-p">Das sind etwa <span class="wr-hl"><b>${wrCnt(hrs)} Stunden</b></span>${hrs >= 24 ? `, also <b>${(D.min / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 })} Tage</b> am Stück` : ""}.</p>
+    <p class="wr-p wr-dim">An ${f(D.days)} ${D.days === 1 ? "Tag" : "Tagen"} lief bei dir mindestens eine Folge.</p>` });
+  { const st = D.per.slice(0, 5).map(p => p.a);
+    S.push({ t: "violet", deco: sh(-25, -10, 240) + sq(75, 8, 110), h: `<div class="wr-k">Animes</div><div class="wr-big">${wrCnt(D.per.length)}</div><div class="wr-l">verschiedene Animes</div>
+    ${st.length ? `<div class="wr-stack">${st.map((a, k) => wrImg(a).replace(/^<(img|span)/, `<$1 style="left:${k * 17}%;transform:rotate(${(k - 2) * 6}deg);z-index:${5 - Math.abs(k - 2)}"`)).join("")}</div>` : ""}
+    <div class="wr-row"><div><b>${wrCnt(D.neu)}</b><span>neu angefangen</span></div><div><b>${wrCnt(D.done)}</b><span>fertig geschaut</span></div></div>
+    ${D.first ? `<p class="wr-p wr-dim">Dein erster Anime ${D.Y}: <b>${esc(D.first.a.title)}</b> am ${dd(D.first.first)}.</p>` : ""}` }); }
+  if (top) S.push({ t: "dark", bg: wrapBan(top) || wrapCov(top), h: `<div class="wr-k">Dein Anime des Jahres</div>
+    <div class="wr-top1"><span class="wr-rank">#1</span>${wrImg(top)}<div><b>${esc(top.title)}</b><span>${wrCnt(D.per[0].n)} Folgen</span></div></div>
+    <ol class="wr-list">${D.per.slice(1, 5).map((p, k) => `<li><i>${k + 2}</i>${wrapCov(p.a) ? wrImg(p.a) : "<span class='wr-noimg'></span>"}<b>${esc(p.a.title)}</b><em>${f(p.n)}</em></li>`).join("")}</ol>` });
+  if (D.genres.length) { const mx = D.genres[0][1]; S.push({ t: "yellow", deco: sh(55, -12, 300) + sq(-12, 80, 140), h: `<div class="wr-k">Deine Genres</div><div class="wr-mid">${esc(D.genres[0][0])}</div><div class="wr-l">war dein Ding.</div>
+    <div class="wr-bars">${D.genres.map(([g, n], k) => `<div><span>${esc(g)}</span><i style="width:${Math.max(6, Math.round(100 * n / mx))}%;animation-delay:${0.3 + k * 0.1}s"></i><em>${f(n)}</em></div>`).join("")}</div>` }); }
   { const mx = Math.max(1, ...D.months), tm = D.months.indexOf(Math.max(...D.months)), cur = new Date().getFullYear() === D.Y ? new Date().getMonth() : 11;
-    S.push({ h: `<div class="wr-k">Dein stärkster Monat</div><div class="wr-mid">${WMON[tm]}</div><div class="wr-l">${f(D.months[tm])} Folgen</div>
-    <div class="wr-months">${D.months.map((n, k) => `<div class="${k === tm ? "on" : ""}${k > cur ? " fut" : ""}"><i style="height:${Math.round(100 * n / mx)}%"></i><span>${WMON[k].slice(0, 1)}</span></div>`).join("")}</div>
-    ${D.topDay ? `<p class="wr-p wr-dim">Rekord-Tag: <b>${dd(D.topDay[0])}</b> mit ${f(D.topDay[1])} Folgen.</p>` : ""}` }); }
+    S.push({ t: "green", deco: sh(65, -6, 220) + sh(-18, 82, 180), h: `<div class="wr-k">Dein stärkster Monat</div><div class="wr-mid">${WMON[tm]}</div><div class="wr-l">${wrCnt(D.months[tm])} Folgen</div>
+    <div class="wr-months">${D.months.map((n, k) => `<div class="${k === tm ? "on" : ""}${k > cur ? " fut" : ""}"><i style="height:${Math.round(100 * n / mx)}%;animation-delay:${0.2 + k * 0.05}s"></i><span>${WMON[k].slice(0, 1)}</span></div>`).join("")}</div>
+    ${D.topDay ? `<p class="wr-p">Rekord-Tag: <b>${dd(D.topDay[0])}</b> mit <b>${f(D.topDay[1])} Folgen</b>.</p>` : ""}` }); }
   { const tw = D.wd.indexOf(Math.max(...D.wd));
-    S.push({ h: `<div class="wr-k">Deine Gewohnheiten</div>
-    <div class="wr-grid"><div><b>${WWDL[tw]}</b><span>dein Anime-Tag</span></div><div><b>${f(D.best)} ${D.best === 1 ? "Tag" : "Tage"}</b><span>längste Serie am Stück</span></div>
-    ${D.studio ? `<div><b>${esc(D.studio[0])}</b><span>dein Lieblings-Studio</span></div>` : ""}<div><b>${(D.eps / Math.max(1, D.days)).toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Folgen pro Anime-Tag</span></div></div>` }); }
-  if (D.rated.length) { const r = D.rated[0].a; S.push({ bg: wrapBan(r), h: `<div class="wr-k">Am besten bewertet</div>
-    <div class="wr-top1">${wrapCov(r) ? `<img src="${esc(wrapCov(r))}" alt="" referrerpolicy="no-referrer">` : ""}<div><b>${esc(r.title)}</b><span class="wr-star">${ic("star", 16)} ${esc(r.rating)} / 10</span></div></div>
-    ${D.rated.length > 1 ? `<ol class="wr-list">${D.rated.slice(1, 4).map((p, k) => `<li><i>${k + 2}</i>${wrapCov(p.a) ? `<img src="${esc(wrapCov(p.a))}" alt="" referrerpolicy="no-referrer">` : "<span class='wr-noimg'></span>"}<b>${esc(p.a.title)}</b><em>${esc(p.a.rating)}</em></li>`).join("")}</ol>` : ""}` }); }
+    S.push({ t: "blue", deco: sh(-20, -8, 230) + sq(72, 72, 150), h: `<div class="wr-k">Deine Gewohnheiten</div><div class="wr-mid">${WWDL[tw]}</div><div class="wr-l">ist dein Anime-Tag.</div>
+    <div class="wr-grid" style="margin-top:22px"><div><b>${wrCnt(D.best)} ${D.best === 1 ? "Tag" : "Tage"}</b><span>längste Serie am Stück</span></div>
+    <div><b>${(D.eps / Math.max(1, D.days)).toLocaleString("de-DE", { maximumFractionDigits: 1 })}</b><span>Folgen pro Anime-Tag</span></div>
+    ${D.studio ? `<div style="grid-column:1/-1"><b>${esc(D.studio[0])}</b><span>dein Lieblings-Studio</span></div>` : ""}</div>` }); }
+  if (D.rated.length) { const r = D.rated[0].a; S.push({ t: "pink", deco: sh(58, -10, 260) + sq(-14, 78, 130), h: `<div class="wr-k">Am besten bewertet</div>
+    <div class="wr-top1">${wrImg(r)}<div><b>${esc(r.title)}</b><span class="wr-hl" style="margin-top:8px">${ic("star", 15)} ${esc(r.rating)} / 10</span></div></div>
+    ${D.rated.length > 1 ? `<ol class="wr-list">${D.rated.slice(1, 4).map((p, k) => `<li><i>${k + 2}</i>${wrapCov(p.a) ? wrImg(p.a) : "<span class='wr-noimg'></span>"}<b>${esc(p.a.title)}</b><em>${esc(p.a.rating)}</em></li>`).join("")}</ol>` : ""}` }); }
   const yrs = wrapYears();
-  S.push({ sum: 1, h: `<div class="wr-sum">
+  S.push({ sum: 1, t: "dark", deco: wrMosaic(D.per.slice(0, 12).map(p => p.a)), h: `<div class="wr-sum">
+    <div class="wr-sumcov">${D.per.slice(0, 5).map(p => wrImg(p.a)).join("")}</div>
     <div class="wr-sumh"><span>Mein Anime-Jahr</span><b>${D.Y}</b></div>
     <div class="wr-sumg"><div><b>${f(D.eps)}</b><span>Folgen</span></div><div><b>${f(hrs)}</b><span>Stunden</span></div><div><b>${f(D.per.length)}</b><span>Animes</span></div><div><b>${f(D.best)}</b><span>Tage Serie</span></div></div>
     <div class="wr-sumc"><div><span>Top Animes</span>${D.per.slice(0, 5).map((p, k) => `<p><i>${k + 1}</i>${esc(p.a.title)}</p>`).join("")}</div>
@@ -3203,14 +3241,17 @@ function openWrapped(Y) {
   if (!Y) { el.innerHTML = `<div class="wr-card"><button class="wr-x" data-wrx title="Schließen">${ic("x", 20)}</button><div class="wr-slide on"><div class="wr-in"><div class="wr-k">Jahresrückblick</div><div class="wr-mid">Noch keine Daten</div><p class="wr-p">Hak Folgen ab, dann siehst du hier dein Anime-Jahr. Folgen ohne Datum (aus dem Verlauf oder nachgetragen) zählen nicht mit.</p></div></div></div>`; el.className = "show"; document.body.style.overflow = "hidden"; return; }
   const S = wrapSlides(wrapData(Y)); WR = { i: 0, n: S.length };
   el.innerHTML = `<div class="wr-card"><div class="wr-prog">${S.map(() => `<i><b></b></i>`).join("")}</div><button class="wr-x" data-wrx title="Schließen">${ic("x", 20)}</button>
-    ${S.map((s, k) => `<div class="wr-slide${s.sum ? " wr-last" : ""}" data-k="${k}">${s.bg ? `<div class="wr-bg" style="background-image:url('${esc(s.bg)}')"></div>` : ""}<div class="wr-in">${s.h}</div></div>`).join("")}
+    ${S.map((s, k) => `<div class="wr-slide wr-t-${s.t || "dark"}${s.sum ? " wr-last" : ""}" data-k="${k}">${s.bg ? `<div class="wr-bg" style="background-image:url('${esc(s.bg)}')"></div><div class="wr-shade"></div>` : ""}${s.deco || ""}<div class="wr-in">${s.h}</div></div>`).join("")}
     <button class="wr-nav l" data-wrnav="-1" aria-label="Zurück"></button><button class="wr-nav r" data-wrnav="1" aria-label="Weiter"></button></div>`;
   el.className = "show"; document.body.style.overflow = "hidden"; wrGo(0);
 }
 function wrGo(i) { const el = $("wrapped"); if (!el || !WR) return; WR.i = Math.max(0, Math.min(WR.n - 1, i));
   el.querySelectorAll(".wr-slide").forEach((s, k) => s.classList.toggle("on", k === WR.i));
   el.querySelectorAll(".wr-prog i").forEach((p, k) => p.className = k < WR.i ? "done" : k === WR.i ? "cur" : "");
-  el.querySelector(".wr-nav.l").hidden = WR.i === 0; el.querySelector(".wr-nav.r").hidden = WR.i === WR.n - 1; }
+  el.querySelector(".wr-nav.l").hidden = WR.i === 0; el.querySelector(".wr-nav.r").hidden = WR.i === WR.n - 1;
+  const cur = el.querySelectorAll(".wr-slide")[WR.i]; if (cur) cur.querySelectorAll("[data-cnt]").forEach(x => { const n = +x.dataset.cnt, t0 = performance.now(), d = 900;   // Zahlen zählen hoch
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || n < 2) { x.textContent = fmtN(n); return; }
+    const step = t => { const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3); x.textContent = fmtN(Math.round(n * e)); if (p < 1 && x.isConnected) requestAnimationFrame(step); }; x.textContent = "0"; requestAnimationFrame(step); }); }
 function closeWrapped() { const el = $("wrapped"); if (el) { el.className = ""; el.innerHTML = ""; } WR = null; document.body.style.overflow = ""; }
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
