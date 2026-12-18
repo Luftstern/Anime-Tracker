@@ -120,6 +120,10 @@ h2 = R(h2, '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/S
 h2 = R(h2, '<span>Serien</span></a>', '<span>Animes</span></a>');
 // Serienfolgen sind länger: bekannte Länge bis 3 Std. gilt, sonst 42 Min. (Durchschnitt laut TMDB)
 for (const [f, to] of [['inf.du < 60 ? inf.du : 24', 'inf.du <= 180 ? inf.du : 42'], ['(inf && inf.du && inf.du < 60) ? inf.du : 24', '(inf && inf.du && inf.du <= 180) ? inf.du : 42'], ['(i && i.du && i.du < 60) ? i.du : 24;', '(i && i.du && i.du <= 180) ? i.du : 42;']]) h2 = R(h2, f, to);
+// Ohne Wertung aus irgendeiner Quelle: „Keine Wertung“ (erst wenn mal.json geladen ist, sonst blitzt es beim Laden auf)
+h2 = R(h2, 'if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`);', 'if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`); else if (malDone) parts.push(`<span class="norate">${ic("star", 14)} Keine Wertung</span>`);');
+h2 = R(h2, 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);', 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`); else if (malDone) parts.push(`<span class="norate">${ic("star", 14)} Keine Wertung</span>`);');
+h2 = R(h2, '</style>', '.norate{opacity:.6}</style>', false);
 // Serien haben Sender, keine Studios
 for (const [f, to] of [['<span>Studio <b>', '<span>Sender <b>'], ['<div><b>Studio</b>', '<div><b>Sender</b>'], ['Studio: alle', 'Sender: alle'], ['kStu: "Studio"', 'kStu: "Sender"'], ['card("Studios", "laut TMDB"', 'card("Sender", "laut TMDB"'], ['dein Lieblings-Studio', 'dein Lieblings-Sender']]) h2 = R(h2, f, to);
 s = h2.replace("\u0000BM\u0000", lines[bi]);
