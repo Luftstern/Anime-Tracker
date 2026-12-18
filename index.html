@@ -1769,6 +1769,9 @@ function serializeNote(a) {
   return L.join("\n");
 }
 
+// A–Z ohne führende Zeichen (hier im ersten Skript, damit Speichern es immer findet)
+function titleKey(t) { return String(t || "").replace(/^[^\p{L}\p{N}]+/u, ""); }
+function byTitleDe(x, y) { return titleKey(x).localeCompare(titleKey(y), "de", { sensitivity: "base", numeric: true }); }
 function serializeOverview(list) {
   const L = ["---", "type: uebersicht", "updated: " + today(), "tags: [anime]", "---", "# 📊 Anime-Übersicht", "",
              "🪐 Planet: [[Entertainment & Watchlist]]", "",
@@ -2752,8 +2755,6 @@ function awFsk(slug) { const d = awM(slug); return d && d.fsk != null ? +d.fsk :
 function awYrTxt(slug, yr) { const d = awM(slug), b = d && +d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
 function awYr(slug) { const d = awM(slug); return (d && +d.jahr) || 0; }   // Startjahr von aniworld (Scan)
 // A–Z ohne führende Zeichen: „.hack//SIGN“ unter H, „'Tis Time“ unter T, „#Compass“ unter C (Zahlen bleiben vorne)
-const titleKey = t => String(t || "").replace(/^[^\p{L}\p{N}]+/u, "");
-const byTitleDe = (x, y) => titleKey(x).localeCompare(titleKey(y), "de", { sensitivity: "base", numeric: true });
 function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
 function airingText(a, short) {
