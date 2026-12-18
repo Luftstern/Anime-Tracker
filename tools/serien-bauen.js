@@ -106,6 +106,8 @@ h2 = R(h2, "async function runImgLoad2(o, keep) {\n", "async function runImgLoad
 // S.to-Cover: es gibt keinen Ersatz, also nie abschalten und langsame Bilder weiterladen lassen
 h2 = RX(h2, /function awImgOff\(\) \{ return IS_WEB && [^}]*\}/, "function awImgOff() { return false; }");
 h2 = R(h2, 'if (Date.now() - im.dataset.wt > 7000) { im.removeAttribute("data-ws"); imgFail(im, true); }', 'if (Date.now() - im.dataset.wt > 7000 && im.src.includes("/channel/2x-desktop/") && !im.dataset.lo) { im.dataset.lo = 1; im.removeAttribute("data-ws"); im.src = im.src.replace("/channel/2x-desktop/", "/channel/desktop/"); }');
+// S.to-Cover in Kartengröße (375×563, wie die aniworld-Cover mit 342×513): 2000er-Bilder wirken stark verkleinert matschig und laden langsam
+h2 = R(h2, 'replace(/\\/channel\\/(?:thumb|mobile|2x-mobile|desktop)\\//, "/channel/2x-desktop/")', 'replace(/\\/channel\\/(?:thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/")');
 h2 = R(h2, 'const row = [x.slug, x.titel || slugTitle(x.slug), x.cover || ""];', 'const row = [x.slug, x.titel || slugTitle(x.slug), x.cover || (have.has(x.slug) && cat[have.get(x.slug)][2]) || ""];');
 // TMDB statt AniList: Daten kommen aus mal.json (GitHub Action tools/tmdb.mjs), immer den neuesten Stand übernehmen
 h2 = R(h2, "if (!x.id || (v && v.id && !v.off && (!x.fx || v.id === x.id))) continue;", "if (!x.id || (v && v.off)) continue;");
