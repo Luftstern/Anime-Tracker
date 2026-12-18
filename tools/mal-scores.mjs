@@ -110,7 +110,7 @@ if (TT) {
       let j = null;
       try { const r = await fetch("https://api.themoviedb.org/3/search/" + typ + "?include_adult=false&query=" + encodeURIComponent(q), { headers: { Authorization: "Bearer " + TT, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
         if (r.status === 429) { await sleep(10000); } else if (r.ok) j = await r.json(); else if (r.status === 401) { console.log("TMDB_TOKEN ungültig"); break; } } catch (e) {}
-      const yr = +((((pack.aw || {})[k] || {}).d || {}).jahr || 0);   // Jahr nur von aniworld (Lukes Regel): TMDB-Treffer muss passen (z. B. Biene Maja 1975, nicht 2013)
+      const yr = +((((pack.aw || {})[k] || {}).d || {}).jahr || 0);   // Jahr nur von aniworld: TMDB-Treffer muss passen (z. B. Biene Maja 1975, nicht 2013)
       const hit = j && (j.results || []).find(x => x.backdrop_path && (x.genre_ids || []).includes(16) && (!yr || !(x.first_air_date || x.release_date) || Math.abs(+(x.first_air_date || x.release_date).slice(0, 4) - yr) <= 1) && (() => {   // nur Animationsserien/-filme (sonst Realserie mit gleichem Namen)
  const a = norm(x.name || x.title), b = norm(x.original_name || x.original_title), t = norm(q);
         if (!t) return (x.original_name || x.original_title || "").replace(/\s/g, "") === q.replace(/\s/g, "");   // japanischer Titel: genau gleich

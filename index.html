@@ -149,9 +149,9 @@ main { padding-bottom: 80px; }
 #alWidget { position: fixed; right: 10px; bottom: 10px; z-index: 60; width: 300px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .25s, transform .25s; }
 #alWidget.show { opacity: 1; transform: none; }
 html, body { overflow-x: clip; }
-.awdays, .lfilters, .stabs2, .schips { scrollbar-width: none; } .awdays::-webkit-scrollbar, .lfilters::-webkit-scrollbar, .stabs2::-webkit-scrollbar, .schips::-webkit-scrollbar { display: none; }   /* Wischleisten ohne sichtbare Bildlaufleiste */   /* Wunsch Luftstern: keine waagerechte Bildlaufleiste auf der Startseite */
+.awdays, .lfilters, .stabs2, .schips { scrollbar-width: none; } .awdays::-webkit-scrollbar, .lfilters::-webkit-scrollbar, .stabs2::-webkit-scrollbar, .schips::-webkit-scrollbar { display: none; }   /* Wischleisten ohne sichtbare Bildlaufleiste */   /* keine waagerechte Bildlaufleiste auf der Startseite */
 .isweb:not(.isadmin) #alWidget { display: none !important; }
-.isweb:not(.isadmin) .bsrc { display: none !important; }   /* Wunsch Luftstern: Banner-Quelle (Debug) sehen Freunde nicht */
+.isweb:not(.isadmin) .bsrc { display: none !important; }   /* Banner-Quelle (Debug) sehen Freunde nicht */
 #scanWidget { position: fixed; left: 330px; bottom: 18px; z-index: 60; width: 320px; background: rgba(11,22,34,.94); border: 1px solid #22344a; border-radius: 12px; padding: 11px 14px 12px; font-size: 12.5px; color: var(--text); box-shadow: 0 12px 30px rgba(0,0,0,.5); display: none; }
 #scanWidget.show { display: block; } #scanWidget .alw-top { color: var(--strong); margin-bottom: 4px; } #scanWidget .alw-top .ico { vertical-align: -2px; color: var(--accent); animation: alSpin 1.4s linear infinite; } #scanWidget small { color: var(--muted); display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #scanWidget { width: 360px; max-height: 70vh; overflow: auto; }
@@ -203,7 +203,7 @@ html, body { overflow-x: clip; }
 .pop-desc { color: var(--muted); font-size: 12px; line-height: 1.5; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* Empfehlungen */
 .recwhy { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-/* Jahresrückblick (wie Spotify Wrapped): jede Folie eine kräftige Farbe, Cover-Collagen, große Zahlen. Keine Verläufe (Lukes Design-Regel). */
+/* Jahresrückblick (wie Spotify Wrapped): jede Folie eine kräftige Farbe, Cover-Collagen, große Zahlen. Keine Verläufe. */
 #wrapped { position: fixed; inset: 0; z-index: 200; background: rgba(4,8,14,.94); display: none; align-items: center; justify-content: center; }
 #wrapped.show { display: flex; }
 .wr-card { position: relative; width: min(440px, 100vw); height: min(820px, 100dvh); background: #0f1824; border-radius: 18px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
@@ -573,7 +573,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .hslide .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12,21,32,.97) 0%, rgba(12,21,32,.8) 32%, rgba(12,21,32,.1) 68%), linear-gradient(0deg, rgba(12,21,32,.55), transparent 45%); }
 .hposter { position: absolute; right: 24%; top: 26px; bottom: 26px; aspect-ratio: 23/33; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,.6); transform: rotate(2deg); }
 .hslide .art.mobcov { display: none; }
-@media (max-width: 760px) { .hslide.hasmob .art:not(.mobcov) { display: none; } .hslide .art.mobcov { display: block; background-size: cover; background-position: center 18%; } }   /* Wunsch Luftstern: am Handy Cover statt Banner */
+@media (max-width: 760px) { .hslide.hasmob .art:not(.mobcov) { display: none; } .hslide .art.mobcov { display: block; background-size: cover; background-position: center 18%; } }   /* am Handy Cover statt Banner */
 .hposter img, .hposter .ph { width: 100%; height: 100%; object-fit: cover; }
 .hinfo { position: absolute; left: 34px; bottom: 32px; max-width: 54%; }
 .hbadges { display: flex; gap: 10px; align-items: center; }
@@ -624,7 +624,7 @@ a.btn { text-decoration: none; display: inline-block; text-align: center; }
 .ahead h2 { margin: 0; color: #6f8cff; font-size: 22px; font-weight: 700; }
 .ahead h2.plain { color: var(--strong); }
 .cwrow { display: grid; grid-auto-flow: column; grid-auto-columns: 320px; gap: 14px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; scroll-behavior: smooth; }
-/* Pfeil-Knöpfe an den Reihen (Wunsch Luftstern, wie bei aniworld) statt Scrollleiste */
+/* Pfeil-Knöpfe an den Reihen statt Scrollleiste */
 .hsw { position: relative; }
 .hsbtn { position: absolute; top: calc(50% - 30px); width: 42px; height: 42px; border-radius: 50%; border: 0; z-index: 5; display: grid; place-items: center; cursor: pointer;
   background: rgba(11,22,34,.88); color: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .2s, transform .15s, background .15s; }
@@ -777,7 +777,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
   .wrap { padding: 0 16px; }
 }
 
-/* Weiche Übergänge (Wunsch Luftstern): Platzhalter-Schimmer, Bilder blenden ein */
+/* Weiche Übergänge: Platzhalter-Schimmer, Bilder blenden ein */
 @keyframes atShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes atFade { from { opacity: 0; } to { opacity: 1; } }
 .mcover:has(img:not(.ld)), .dcover:has(img:not(.ld)), .th:has(img:not(.ld)), .awthumb:has(img:not(.ld)), .collage:has(img:not(.ld)) { background: linear-gradient(90deg, var(--panel2) 30%, #243850 50%, var(--panel2) 70%); background-size: 200% 100%; animation: atShimmer 1.3s linear infinite; }
@@ -820,14 +820,14 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .lsec-title { font-size: 16px; text-transform: none; }
 .ltable { box-shadow: 0 6px 20px rgba(0,0,0,.18); }
 .lhead { color: var(--muted) !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .05em; }
-/* Warteschlange und Scan-Ablauf unten rechts (Wunsch Luftstern) */
+/* Warteschlange und Scan-Ablauf unten rechts */
 #alWidget.queue, #alWidget.steps { left: auto; right: 18px; }
 #alWidget.steps { right: 10px; bottom: 10px; width: 320px; }
 #alWidget.steps.min { width: auto; max-width: 300px; padding: 8px 12px; } #alWidget.steps.min > :not(.alw-top) { display: none; } #alWidget.steps.min .alw-top { margin: 0; }
 #scanWidget { left: auto; right: 18px; }
 .dtext .dback { align-self: flex-start; }
 .awstart > .hero .hposter { z-index: 1; }
-/* Widgets ganz unten rechts in der Ecke, einklappbar (Wunsch Luftstern) */
+/* Widgets ganz unten rechts in der Ecke, einklappbar */
 #alWidget.queue, #scanWidget { right: 10px; bottom: 10px; left: auto; }
 #alWidget.queue { width: 270px; }
 #scanWidget { width: 320px; }
@@ -837,7 +837,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 #alWidget.queue.min, #scanWidget.min { width: auto; max-width: 300px; padding: 8px 12px; }
 #alWidget.queue.min > :not(.alw-top), #scanWidget.min > :not(.alw-top) { display: none; }
 #alWidget.queue.min .alw-top, #scanWidget.min .alw-top { margin: 0; }
-/* Profil-Menü oben rechts (Wunsch Luftstern, wie das Profil-Menü bei aniworld) */
+/* Profil-Menü oben rechts */
 .umenu-wrap { position: relative; justify-self: end; }
 .uavatar { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--panel2); color: var(--strong); display: grid; place-items: center; cursor: pointer; position: relative; transition: background .15s; }
 .uavatar:hover, .uavatar.open { background: var(--accent); color: #0b1622; }
@@ -883,13 +883,13 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .umi b { font-size: 13.5px; color: var(--strong); font-weight: 600; }
 .umi small { font-size: 12px; color: var(--muted); }
 .umi.on b::after { content: "aktiv"; margin-left: 8px; font-size: 10.5px; font-weight: 800; color: #0b1622; background: #e8a33d; border-radius: 4px; padding: 1px 5px; vertical-align: 1px; }
-/* Navigation als Pillen wie bei aniworld (Wunsch Luftstern) */
+/* Navigation als Pillen wie bei aniworld */
 #navlinks { gap: 6px; align-items: center; }
 #navlinks button { color: #fff; font-size: 15px; font-weight: 700; padding: 9px 20px; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
 #navlinks button:hover { background: rgba(255,255,255,.08); color: #fff; }
 #navlinks button.on { background: #fff; color: #0c1520; box-shadow: none; border-radius: 999px; }
 
-/* Kopfzeile wie bei aniworld: Lupe + Pillen in der Mitte, Suche als Feld darunter (Wunsch Luftstern) */
+/* Kopfzeile wie bei aniworld: Lupe + Pillen in der Mitte, Suche als Feld darunter */
 .topnav .wrap { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; position: relative; }
 .navc { display: flex; align-items: center; gap: 10px; }
 .stoggle { width: 40px; height: 40px; border-radius: 50%; border: 0; background: none; color: #fff; display: grid; place-items: center; cursor: pointer; transition: background .15s; }
@@ -911,7 +911,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 @media (max-width: 860px) { .topnav .wrap { grid-template-columns: auto 1fr auto; } .navside { display: none; } #navlinks button { padding: 8px 12px; font-size: 14px; } .skeys { display: none; } }
 .spanel .search .skeys { position: static; transform: none; opacity: 1; font-size: inherit; }
 
-/* aniworld-Stil: Ausstrahlungen, Neueste Episoden, Kalender (Wunsch Luftstern) */
+/* aniworld-Stil: Ausstrahlungen, Neueste Episoden, Kalender */
 .eppanel.awp { background: #22324a; border-radius: 14px; margin-top: 26px; }
 .awp .eppanel-head { padding: 16px 20px; }
 .awp .eppanel-head h3 { font-size: 17px; font-weight: 700; }
@@ -1186,7 +1186,7 @@ dialog.lvldlg { width: min(520px, 94vw); }
 .dash2 .reps { border-radius: 14px; background: var(--panel); border: 1px solid rgba(255,255,255,.05); }
 @media (max-width: 900px) { .dh-nums, .dash2 .kpis, .dash2 .kpis.k3 { grid-template-columns: 1fr 1fr; } .dgrid, .dgrid.g21 { grid-template-columns: 1fr; } }
 
-/* ===== Statistik Rework 16.12.2026: wie der Rest der Seite (Wunsch Luftstern) ===== */
+/* ===== Statistik Rework 16.12.2026: wie der Rest der Seite ===== */
 .dash2 { padding-top: 0; }
 .dash2 > .ahead { margin: 44px 0 18px; }
 .dash2 > .ahead .hint { color: var(--muted); font-size: 13px; text-align: right; }
@@ -1221,7 +1221,7 @@ dialog.lvldlg { width: min(520px, 94vw); }
 @media (max-width: 760px) { .dash2 .dh-nums > div:nth-child(odd) { border-left: 0; padding-left: 0; } .sbars { grid-template-columns: 1fr; } .dash2 > .ahead { flex-wrap: wrap; gap: 6px; } .dash2 > .ahead .hint { text-align: left; } .scards, .srecs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } .scards .mtitle, .srecs .mtitle { font-size: 12.5px; } .dgrid, .dgrid.g21 { gap: 36px; } }
 
 .ph.phwait { background: var(--panel2); }
-/* ===== Fenster (Dialoge) im Stil der Seite, Wunsch Luftstern 16.12. ===== */
+/* ===== Fenster (Dialoge) im Stil der Seite ===== */
 dialog:not(.authdlg) { border: 1px solid rgba(255,255,255,.07); border-radius: 12px; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
 dialog:not(.authdlg)::backdrop { background: rgba(4,8,14,.72); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
 dialog:not(.authdlg) .dlg-head { padding: 20px 22px 4px; }
@@ -1270,7 +1270,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
 .awh-prog .bar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
 .awh-prog .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 .awh-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-/* Aktions-Knöpfe überarbeitet (Wunsch Luftstern): gleiche Höhe, flach, ein Hauptknopf */
+/* Aktions-Knöpfe überarbeitet: gleiche Höhe, flach, ein Hauptknopf */
 .awh-actions .btn { height: 40px !important; padding: 0 16px !important; border-radius: 6px !important; font-size: 14px; font-weight: 600; border: 1px solid transparent; }
 .awh-actions .btn .ico { opacity: 1; }
 .awh-actions .btn.awopen { background: rgba(255,255,255,.08); color: var(--strong); border-color: rgba(255,255,255,.1); }
@@ -1378,7 +1378,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
 .acdanger { margin-top: 18px; padding: 14px; border: 1px solid rgba(232,93,117,.35); border-radius: 14px; background: rgba(232,93,117,.06); display: flex; flex-direction: column; gap: 4px; }
 .acdanger > b { color: #ffb3c0; } .acdanger > span { color: var(--muted); font-size: 13px; }
 .authbox .acdel { background: var(--bad); color: #fff; }
-/* Anmelde-Fenster schlicht (Wunsch Luftstern: kein „AI slop“) */
+/* Anmelde-Fenster schlicht */
 .authdlg .authbox { background: var(--panel); border: 0; border-top: 3px solid var(--accent); border-radius: 6px; padding: 28px 30px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: authIn .15s ease-out; }
 @keyframes authIn { from { opacity: 0; } to { opacity: 1; } }
 .authdlg .authbox h2 { text-align: left; font-size: 24px; font-weight: 800; margin: 0 0 14px; }
@@ -1438,9 +1438,9 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
 @media (max-width: 800px) { .kongrid { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .authbox { padding: 22px 18px 18px; border-radius: 16px; } }
 
-/* =================== Handy (Wunsch Luftstern: ganze Website fürs Handy) =================== */
+/* =================== Handy =================== */
 @media (max-width: 760px) {
-  #btnAw { display: none !important; }   /* Wunsch Luftstern: Watchlist-Knopf im Profilmenü nicht auf dem Handy */
+  #btnAw { display: none !important; }   /* Watchlist-Knopf im Profilmenü nicht auf dem Handy */
   .wrap { padding: 0 14px; }
   .topnav .wrap { display: flex; justify-content: space-between; height: 56px; gap: 8px; }
   .navside { display: none; }
@@ -1465,7 +1465,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .awrow { grid-template-columns: 1fr; gap: 6px; }
   .awlab { padding-top: 0; }
   .cwx { width: 32px; height: 32px; }
-  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }   /* Wunsch Luftstern: drei Cover pro Reihe (Liste, Katalog) */
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }   /* drei Cover pro Reihe (Liste, Katalog) */
   .cards .mtitle { font-size: 12.5px; }
   .cards .mprog { padding: 6px 7px; font-size: 11px; }
   .katcard .kmeta { font-size: 11px; }
@@ -1489,7 +1489,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .epcols > div + div { border-left: 0; }
   .awp .eprow2, .eprow2 { grid-template-columns: 50px 1fr auto; gap: 8px; padding: 9px 12px; }
   .eprow2 .eptags { display: none; }
-  .eprow2 .lchips { grid-column: 2 / -1; margin-top: -4px; }   /* Wunsch Luftstern: Sub/Dub auch am Handy, unter dem Titel */
+  .eprow2 .lchips { grid-column: 2 / -1; margin-top: -4px; }   /* Sub/Dub auch am Handy, unter dem Titel */
   .epday { padding: 10px 12px; flex-wrap: wrap; gap: 4px; }
   .epmore { flex-wrap: wrap; gap: 8px; }
   .intro { padding: 16px; margin: 14px 0; }
@@ -1933,11 +1933,11 @@ let animes = [];
 let view = localStorage.getItem("at-view") || "home";
 if (view === "detail") view = "home";
 let listFilter = "alle", listSort = "status", listMode = localStorage.getItem("at-listmode") || "grid";
-const epMode = "list";   // Wunsch Luftstern: Umschalter Titel/Kompakt entfernt, immer mit Titeln
+const epMode = "list";   // Umschalter Titel/Kompakt entfernt, immer mit Titeln
 let epBlock = { key: "", n: 0 };
 let search = "";
 let openFile = null, prevView = "home";
-// Wunsch Luftstern: beim Neuladen auf derselben Seite bleiben (Anime-Seite, Vorschau, Einstellungen, gewählte Liste)
+// beim Neuladen auf derselben Seite bleiben (Anime-Seite, Vorschau, Einstellungen, gewählte Liste)
 const PAGE0 = (() => { try { return JSON.parse(sessionStorage.getItem("at-page") || "null"); } catch (e) { return null; } })();
 let pendingPv = null;
 if (PAGE0 && PAGE0.v) {
@@ -1949,7 +1949,7 @@ if (PAGE0 && PAGE0.v) {
 }
 let pvSaved = "";
 function savePage() {
-  if (view === "preview" && preview && preview.d && pvSaved !== preview.slug + !!preview.d.beschreibung) { try { sessionStorage.setItem("at-pv-d", JSON.stringify([preview.slug, preview.d])); pvSaved = preview.slug + !!preview.d.beschreibung; } catch (e) {} }   // Daten der offenen Anime-Seite, damit sie beim Neuladen sofort komplett da ist (Wunsch Luftstern)
+  if (view === "preview" && preview && preview.d && pvSaved !== preview.slug + !!preview.d.beschreibung) { try { sessionStorage.setItem("at-pv-d", JSON.stringify([preview.slug, preview.d])); pvSaved = preview.slug + !!preview.d.beschreibung; } catch (e) {} }   // Daten der offenen Anime-Seite, damit sie beim Neuladen sofort komplett da ist
   try { sessionStorage.setItem("at-page", JSON.stringify({ v: view, prev: prevView, lf: listFilter, kt: typeof konTab === "string" ? konTab : "",
     file: view === "detail" ? openFile : null, pv: view === "preview" && preview ? { slug: preview.slug, title: preview.title, cover: preview.cover } : null })); } catch (e) {}
 }
@@ -1966,7 +1966,7 @@ function toast(msg) {
 /* =================== Speicher: Starter, Vault-Ordner oder Browser =================== */
 const LOCAL_KEY = "anime-tracker-notes";
 const localData = () => JSON.parse(localStorage.getItem(LOCAL_KEY) || "{}");
-/* =================== Konto (nur Website, Wunsch Luftstern) ===================
+/* =================== Konto (nur Website) ===================
    Freunde melden sich mit Google an. Jede Notiz liegt zusätzlich in Firestore unter users/{uid}/notes/{Datei}.
    Regeln in Firebase: jeder darf nur users/{seine uid}/… lesen und schreiben. Leer lassen = Funktion aus. */
 const FB_CONFIG = { apiKey: "AIzaSyAJg89UcD8cU9TAMr0IvoRviUTQrLiWFHY", authDomain: "anime-tracker-b7611.firebaseapp.com", projectId: "anime-tracker-b7611", storageBucket: "anime-tracker-b7611.firebasestorage.app", messagingSenderId: "570197159418", appId: "1:570197159418:web:324281f6a66a4cfc404843" };
@@ -1981,7 +1981,7 @@ async function cloudInit() {
   $("hLogin").onclick = () => cloudLogin("login"); $("hReg").onclick = () => cloudLogin("reg");
   $("verOk2").onclick = () => verifyCheck(); $("verSend2").onclick = verifySend;
   window.addEventListener("focus", () => { if (needVerify()) verifyCheck(true); });
-  // Wunsch Luftstern (Sync verbessern): offen gebliebene Uploads nachholen, Änderungen von anderen Geräten holen
+  // offen gebliebene Uploads nachholen, Änderungen von anderen Geräten holen
   window.addEventListener("online", () => cloudRetry());
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible" || !Cloud.uid) return;
@@ -1997,20 +1997,20 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
-      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } } else if (view === "konto" && !document.querySelector("main .konto [data-kt]")) render();   /* Einstellungen nach dem Neuladen zeigen, sobald die Anmeldung da ist (Wunsch Luftstern) */
+      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } } else if (view === "konto" && !document.querySelector("main .konto [data-kt]")) render();   /* Einstellungen nach dem Neuladen zeigen, sobald die Anmeldung da ist */
       verifyBar(); if (u && needVerify()) verifyCheck(true);
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
-      renderNav(); try { bellUpdate(); } catch (e) {} if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // Wunsch Luftstern: beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
+      renderNav(); try { bellUpdate(); } catch (e) {} if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
       if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) location.reload();   // Konto gewechselt: Admin-Modus an/aus
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }
 }
-// Website: Abhaken, Status, Listen und Scannen nur mit Konto (Wunsch Luftstern). true = blockiert.
+// Website: Abhaken, Status, Listen und Scannen nur mit Konto. true = blockiert.
 const needVerify = () => { const u = Cloud.user; return !!(u && !u.emailVerified && u.providerData.some(p => p.providerId === "password")); };
 function needLogin(why) {
-  if (Cloud.uid && needVerify()) { verifyDialog(); return true; }   // Wunsch Luftstern: erst E-Mail bestätigen
+  if (Cloud.uid && needVerify()) { verifyDialog(); return true; }   // erst E-Mail bestätigen
   if (!IS_WEB || !FB_CONFIG || Cloud.off || Cloud.uid) return false;
   if (!Cloud.known) { toast("Einen Moment, deine Anmeldung wird noch geprüft …"); return true; }
   cloudLogin("login", why || "Melde dich an, um Folgen abzuhaken und Listen anzulegen.");
@@ -2305,7 +2305,7 @@ function renderKonto() {
       if (tab === "daten") {
         const n = $("acName").value.trim(), m = $("acMail").value.trim(), done = [];
         if (!/^[A-Za-z0-9_-]{3,32}$/.test(n)) return msg("Benutzername: 3–32 Zeichen, nur Buchstaben, Zahlen, - und _.");
-        const mailNew = m.toLowerCase() !== (u.email || "").toLowerCase();   // Wunsch Luftstern: auch mit Google-Anmeldung
+        const mailNew = m.toLowerCase() !== (u.email || "").toLowerCase();   // auch mit Google-Anmeldung
         if (mailNew && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) return msg("Die neue E-Mail-Adresse ist ungültig.");
         if (mailNew && hasPw && !$("acCur").value) return msg("Gib dein aktuelles Passwort ein, um die E-Mail zu ändern.");
         if (n === (u.displayName || "") && !mailNew) return msg("Du hast nichts geändert.");
@@ -2533,7 +2533,7 @@ async function loadAll() {
   const files = await Store.list();
   animes = files.filter(f => /^﻿?---[\s\S]*?\ntype:\s*anime/.test(f.text)).map(f => parseNote(f.text, f.name));
   if (pendingPv) { const pv = pendingPv; pendingPv = null; openPreview(pv.slug, pv.title, pv.cover);
-    if (preview && preview.slug === pv.slug && !preview.d) try { const x = JSON.parse(sessionStorage.getItem("at-pv-d") || "null"); if (x && x[0] === pv.slug && x[1]) { preview.d = x[1]; pvSaved = pv.slug + !!x[1].beschreibung; if (!preview.cover) preview.cover = x[1].cover || ""; render(); } } catch (e) {}   // sofort zeigen (Wunsch Luftstern: keine leere Seite beim Neuladen), Folgen kommen nach
+    if (preview && preview.slug === pv.slug && !preview.d) try { const x = JSON.parse(sessionStorage.getItem("at-pv-d") || "null"); if (x && x[0] === pv.slug && x[1]) { preview.d = x[1]; pvSaved = pv.slug + !!x[1].beschreibung; if (!preview.cover) preview.cover = x[1].cover || ""; render(); } } catch (e) {}   // sofort zeigen, Folgen kommen nach
     AWC_READY.then(() => { const c = AWC[pv.slug]; if (view === "preview" && preview && preview.slug === pv.slug && !preview.d && c && c.d) { preview.d = c.d; preview.title = cleanAwTitle(c.d.serie) || preview.title; if (!preview.cover) preview.cover = c.d.cover || ""; const y = scrollY; render(); scrollTo(0, y); } }); } else render();
   if (!(IS_WEB && !Cloud.uid)) repairNotes();
 }
@@ -2635,18 +2635,18 @@ async function saveImgs(list) {
 function imgCached(u, slug, k) { if (IS_WEB && !awImgOff()) return ""; return (slug && IMG.get((k || "c") + ":" + slug)) || (u && IMG.get(u)) || ""; }   // neuestes Bild pro Anime zuerst (z. B. Cover in voller Größe aus dem Katalog)
 // Bild für ein Cover: gespeichertes Cover → gespeichertes Banner → Original-Adresse
 let awProbeDone = false;
-function awWait() { return IS_WEB && !awProbeDone && !!localStorage.getItem("at-awimg-off"); }   // Test läuft noch: kurz Platzhalter statt AniList (Wunsch Luftstern: aniworld zuerst, AniList nur wenn aniworld nicht antwortet)
+function awWait() { return IS_WEB && !awProbeDone && !!localStorage.getItem("at-awimg-off"); }   // Test läuft noch: kurz Platzhalter statt AniList
 function coverImg(u, slug, banner) { const r = coverImg0(u, slug, banner); if (r) return r; if (!slug || !IS_WEB) return "";
   if (!AWC_OK || awWait()) return ""; return alCover(slug) || (u && !/aniworld\.to\//.test(u) ? u : "") || ""; }
-function coverImg0(u, slug, banner) { return (slug && !(IS_WEB && !awImgOff()) && IMG.get("C:" + slug)) ||   // Wunsch Luftstern: Cover nur von aniworld (voll > klein), AniList nur für Banner
+function coverImg0(u, slug, banner) { return (slug && !(IS_WEB && !awImgOff()) && IMG.get("C:" + slug)) ||   // Cover nur von aniworld (voll > klein), AniList nur für Banner
    imgCached(u, slug) || (awBanOk(banner, slug) ? imgCached(banner, slug, "b") : "") || (u && /aniworld\.to\//.test(u) && !awImgOff() && u.replace("/channel/desktop/", "/channel/2x-desktop/")) || (!awImgOff() && slug && AWC[slug] && AWC[slug].d && /aniworld\.to\//.test(AWC[slug].d.cover || "") && coverHi(slug)) ||
    (u && !/aniworld\.to\//.test(u) && !(IS_WEB && slug) ? u : "") || ""; }   // gespeichertes AniList-Cover (z. B. in der eigenen Liste) nie vor dem aniworld-Cover
 /* aniworld-Bilder laden auf diesem Gerät nicht (z. B. gesperrt): einen Tag lang gleich AniList nehmen, statt jedes Mal erst zu warten */
-function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 7 * 864e5; }   // Wunsch Luftstern: aniworld-Cover zuerst, AniList nur als Ersatz
+function awImgOff() { return IS_WEB && Date.now() - (+localStorage.getItem("at-awimg-off") || 0) < 7 * 864e5; }   // aniworld-Cover zuerst, AniList nur als Ersatz
 /* Lädt das aniworld-Cover nicht (z. B. aniworld gesperrt), springt das Bild auf das AniList-Cover, sonst auf den Platzhalter */
 function imgFb(slug, u, t) { const al = slug ? alCover(slug) : "", up = coverHi(slug);
   return ` data-ph="${esc(t)}"${al && al !== u ? ` data-al="${esc(al)}"` : ""}${up && up !== u ? ` data-up="${esc(up)}"` : ""}`; }
-/* Scharfes Cover (Wunsch Luftstern: Cover waren teils unscharf): aniworld in doppelter Größe, sonst AniList. Ist das geladene Bild klein, wird es dagegen getauscht. */
+/* Scharfes Cover: aniworld in doppelter Größe, sonst AniList. Ist das geladene Bild klein, wird es dagegen getauscht. */
 function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; if (c && !awImgOff() && /aniworld\.to\//.test(c)) return c.replace("/channel/desktop/", "/channel/2x-desktop/"); return (slug && alCover(slug)) || ""; }
 /* Banner-Reihenfolge: AniList → aniworld (nur Ersatz) */
 /* aniworld-Banner nur, wenn die Bild-Adresse zum Anime gehört (aniworld: …/backdrop/desktop/<slug>-xxxx).
@@ -2659,24 +2659,24 @@ function awBanOk(u, slug) {
 function bannerOpts(u, slug, cover, title) {
   const o = [], al = alBanner(slug, title), aw = awBanOk(u, slug) ? (imgCached(u, slug, "b") || (imgCached(cover, slug) ? "" : u) || "") : "";
   if (al) o.push(["al", "AniList", al]);
-  // Reihenfolge (Wunsch Luftstern): AniList → Kitsu → aniworld → Cover
+  // Reihenfolge: AniList → Kitsu → aniworld → Cover
   const kv = ALB[alKey(slug, title)]; if (kv && kv.kb && !kv.off) o.push(["kitsu", "Kitsu", kv.kb]);
-  if (kv && kv.tb && !kv.kb && !kv.off) o.push(["tmdb", "TMDB", kv.tb]);   // 3. Quelle: TMDB-Hintergrundbild (über GitHub, Wunsch Luftstern)
+  if (kv && kv.tb && !kv.kb && !kv.off) o.push(["tmdb", "TMDB", kv.tb]);   // 3. Quelle: TMDB-Hintergrundbild (über GitHub)
   if (aw && aw !== al) o.push(["aw", "aniworld", aw]);
   if (coverImg(cover, slug)) o.push(["cover", "Cover", ""]);
   return o;
 }
 function bannerImg(u, slug, cover, title) {
-  // Wunsch Luftstern: immer den AniList-Banner; aniworld nur, wenn AniList keinen hat
+  // immer den AniList-Banner; aniworld nur, wenn AniList keinen hat
   const o = bannerOpts(u, slug, cover, title); return o[0] && o[0][0] !== "cover" ? o[0][2] : "";
 }
-/* AniList-Banner (Wunsch Luftstern): werden bevorzugt, das aniworld-Banner ist nur noch Ersatz.
+/* AniList-Banner: werden bevorzugt, das aniworld-Banner ist nur noch Ersatz.
    AniList ist erreichbar (anders als aniworld), die Bilder laden direkt von anilist.co. */
-// Web-Version (Wunsch Luftstern 2026-12-15): auf einer echten Website (nicht localhost) speichert jeder im eigenen Browser, ohne Obsidian
+// Web-Version: auf einer echten Website (nicht localhost) speichert jeder im eigenen Browser, ohne Obsidian
 const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-/* Admin-Modus auf der Website (Wunsch Luftstern 16.12.): wer in diesem Browser den GitHub-Schlüssel hinterlegt hat, bekommt die Admin-Werkzeuge
+/* Admin-Modus auf der Website: wer in diesem Browser den GitHub-Schlüssel hinterlegt hat, bekommt die Admin-Werkzeuge
    (aniworld scannen, Banner & Cover, automatisch für Freunde hochladen). Freunde haben keinen Schlüssel, also nur die Freunde-Ansicht. */
-/* Admin-Modus gehört zu einem Konto (Wunsch Luftstern: nach Abmelden/anderem Konto kein Admin mehr): Schlüssel + Konto-ID des Admins */
+/* Admin-Modus gehört zu einem Konto: Schlüssel + Konto-ID des Admins */
 const adminUid = () => { try { return localStorage.getItem("at-gh-admin-uid") || ""; } catch (e) { return ""; } };
 const WEB_ADMIN = IS_WEB && (() => { try { const a = adminUid(); return !!localStorage.getItem("at-gh-token") && !!a && a === localStorage.getItem("at-cloud-uid"); } catch (e) { return false; } })();
 const WEBF = IS_WEB && !WEB_ADMIN;   // Freunde-Ansicht
@@ -2687,16 +2687,16 @@ let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
 function xBan(v) { return (v && !v.off && (v.kb || v.tb)) || ""; }   // Kitsu-, sonst TMDB-Banner
 function alBanner(slug, title) { const v = ALB[alKey(slug, title)]; return (v && v.v5 && v.u) || ""; }
-// AniList-Cover in hoher Auflösung (Wunsch Luftstern: bessere Cover-Qualität); aniworld-Cover nur Ersatz
-/* Fortschritt unten links (Wunsch Luftstern, wie beim Scanner): AniList X/Y · noch ca. … · fertig ca. HH:MM */
+// AniList-Cover in hoher Auflösung; aniworld-Cover nur Ersatz
+/* Fortschritt unten links: AniList X/Y · noch ca. … · fertig ca. HH:MM */
 /* Pausen über einen Web Worker: Brave/Chrome bremst Timer in minimierten Tabs stark (nach 5 Min. nur noch 1× pro Minute),
    Worker-Timer sind davon nicht betroffen – so läuft das Laden auch über Nacht im Hintergrund weiter. */
 const wsleep = (() => { let w = null, id = 0; const cb = {};
   try { w = new Worker(URL.createObjectURL(new Blob(["onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])"], { type: "text/javascript" }))); w.onmessage = e => { const f = cb[e.data]; delete cb[e.data]; if (f) f(); }; } catch (e) { w = null; }
   return ms => new Promise(r => { if (!w) return setTimeout(r, ms); const k = ++id; cb[k] = r; w.postMessage([k, ms]); }); })();
-let bgStop = false;   // Stopp-Knopf unten links (Wunsch Luftstern)
+let bgStop = false;   // Stopp-Knopf unten links
 function bgStopped() { return bgStop; }
-/* Banner-Lauf als Ablauf rechts unten (Wunsch Luftstern: wie die Warteschlange, mit „als Nächstes“) */
+/* Banner-Lauf als Ablauf rechts unten */
 let imgSteps = null;
 function imgStepsHTML(done, total, t0, wait, src) {
   const i = imgSteps.findIndex(x => x.k === src); if (i >= 0) imgSteps.forEach((x, k) => { if (k < i && x.st !== "stop") x.st = "ok"; if (k === i && x.st === "wait") x.st = "run"; });
@@ -2710,7 +2710,7 @@ function imgStepsHTML(done, total, t0, wait, src) {
     <div class="sw-foot"><button class="btn small" id="bgStopBtn">${bgStop ? "Wird gestoppt …" : "■ Stopp"}</button></div>`;
 }
 function alWidget(done, total, t0, wait, end, src) {
-  if (WEBF) { const o = $("alWidget"); if (o) o.remove(); return; }   // Wunsch Luftstern: Freunde sehen keine Lade-Anzeige
+  if (WEBF) { const o = $("alWidget"); if (o) o.remove(); return; }   // Freunde sehen keine Lade-Anzeige
   src = src || "AniList";
   let el = $("alWidget");
   if (!el) { el = document.createElement("div"); el.id = "alWidget"; document.body.appendChild(el); }
@@ -2778,7 +2778,7 @@ function scanWidget(p) {
 function getReports() { try { return JSON.parse(localStorage.getItem("at-reports") || "[]"); } catch (e) { return []; } }
 function addReport(r) { r.zeit = new Date().toISOString(); const L = [r].concat(getReports()).slice(0, 20); try { localStorage.setItem("at-reports", JSON.stringify(L)); } catch (e) {} }
 function reportsHTML() {
-  // Wunsch Luftstern: bei Freunden (Website) nur Berichte zum Watchlist-Scan, keine Banner- oder Katalog-Läufe
+  // bei Freunden (Website) nur Berichte zum Watchlist-Scan, keine Banner- oder Katalog-Läufe
   const L = getReports().filter(r => !WEBF || r.typ === "scan"); if (!L.length) return "";
   const dur = ms => { const m = Math.round((ms || 0) / 6e4); return m < 1 ? "unter 1 Min." : m < 60 ? m + " Min." : Math.floor(m / 60) + " Std. " + (m % 60) + " Min."; };
   const MOD = { komplett: "Alles neu", update: "Schnelles Update", katalog: "Ganzer Katalog", neu: "Nur ungescannte", alle: "Alle neu", wahl: "Auswahl", diese: "Ein Anime", keine: "Nur Listen", fortsetzen: "Fortgesetzt" };
@@ -2813,7 +2813,7 @@ function alPick(L, q) {
 // Jahr/FSK sofort beim Laden: kleine Liste in localStorage (at-aw-meta), die großen aniworld-Daten kommen erst danach aus IndexedDB
 const AWM = (() => { try { return JSON.parse(localStorage.getItem("at-aw-meta") || "{}"); } catch (e) { return {}; } })();
 let awmT = 0;
-/* Staffeln/Folgen/Filme pro Anime auch im schnellen Speicher, damit der Katalog sie sofort zeigt (Wunsch Luftstern) */
+/* Staffeln/Folgen/Filme pro Anime auch im schnellen Speicher, damit der Katalog sie sofort zeigt */
 const AWN = (() => { try { return JSON.parse(localStorage.getItem("at-aw-cnt") || "{}"); } catch (e) { return {}; } })();
 let awnT = 0;
 function awnPut(slug, d) { if (!slug || !d || !Array.isArray(d.staffeln)) return; const tv = d.staffeln.filter(x => x.staffel > 0), n = x => (x.folgen ? x.folgen.length : x.n) || 0;
@@ -2826,7 +2826,7 @@ function awFsk(slug) { const d = awM(slug); return d && d.fsk != null ? +d.fsk :
 function awYrTxt(slug, yr) { const d = awM(slug), b = d && +d.jahrBis; return yr ? yr + (b && b !== +yr ? " – " + b : "") : ""; }   // wie aniworld: 2017 – 2026
 function awYr(slug) { const d = awM(slug); return (d && +d.jahr) || 0; }   // Startjahr von aniworld (Scan)
 // A–Z ohne führende Zeichen: „.hack//SIGN“ unter H, „'Tis Time“ unter T, „#Compass“ unter C (Zahlen bleiben vorne)
-function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld (Lukes Regel)
+function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || null, y = awYr(a.awSlug); if (!i && !y) return null; return Object.assign({}, i || {}, { yr: y || 0 }); }   // Jahr nur von aniworld
 /* Countdown zur nächsten Folge (AniList nextAiringEpisode) */
 function airingText(a, short) {
   const i = alInfo(a); if (!i || !i.nx) return "";
@@ -2837,9 +2837,9 @@ function airingText(a, short) {
   const when = new Date(i.nx.at * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" });
   return short ? "Folge " + i.nx.e + " in " + t : "Folge " + i.nx.e + " in " + t + " (" + when + " Uhr)";
 }
-function alCover(slug) { const v = ALB[slug]; if (!v || !v.v5) return ""; if (v.c) return v.c; const m = /media\.kitsu\.(?:app|io)\/anime\/(?:cover_images\/(\d+)|(\d+)\/cover_image)\//.exec(v.kb || ""); return m ? "https://media.kitsu.app/anime/poster_images/" + (m[1] || m[2]) + "/large.jpg" : ""; }   // ohne AniList-Cover: Kitsu-Poster (Wunsch Luftstern)
+function alCover(slug) { const v = ALB[slug]; if (!v || !v.v5) return ""; if (v.c) return v.c; const m = /media\.kitsu\.(?:app|io)\/anime\/(?:cover_images\/(\d+)|(\d+)\/cover_image)\//.exec(v.kb || ""); return m ? "https://media.kitsu.app/anime/poster_images/" + (m[1] || m[2]) + "/large.jpg" : ""; }   // ohne AniList-Cover: Kitsu-Poster
 let lastAlErr = "", alBatch = +localStorage.getItem("at-al-batch") || 15, alBusy = false, alNext = 0, alErr = "", alStatus = "noch nicht abgefragt";
-function alNeeds(x) { const v = ALB[x.k]; if (v && v.off) return false; if (v && x.id && v.id !== undefined && String(v.id) !== String(x.id)) return true; return !v || !("c" in v) || !v.v5 || (!v.u && !v.v6 && !v.off) || (!v.u && Date.now() - v.t > 14 * 864e5) ||   /* Wunsch Luftstern: Animes ohne AniList-Banner nicht jeden Tag neu abfragen (waren ~400 auf einmal) */ (v.i && v.i.nx && v.i.nx.at * 1000 < Date.now() - 36e5 && Date.now() - v.t > 36e5) || (v.i && v.i.st === "RELEASING" && Date.now() - v.t > 3 * 864e5); }
+function alNeeds(x) { const v = ALB[x.k]; if (v && v.off) return false; if (v && x.id && v.id !== undefined && String(v.id) !== String(x.id)) return true; return !v || !("c" in v) || !v.v5 || (!v.u && !v.v6 && !v.off) || (!v.u && Date.now() - v.t > 14 * 864e5) ||   /* Animes ohne AniList-Banner nicht jeden Tag neu abfragen (waren ~400 auf einmal) */ (v.i && v.i.nx && v.i.nx.at * 1000 < Date.now() - 36e5 && Date.now() - v.t > 36e5) || (v.i && v.i.st === "RELEASING" && Date.now() - v.t > 3 * 864e5); }
 /* AniList erlaubt nur ca. 30 Anfragen pro Minute (sonst Fehler 429). Es zählt aber die Anfrage, nicht die Zahl der Animes darin:
    deshalb 15 Animes pro Anfrage (wird bei „zu groß“ automatisch kleiner), 2,2 s Pause, bei 429 kurz warten und etwas langsamer weiter.
    Reihenfolge: geöffneter Anime → „schaue“ → Rest. */
@@ -2851,7 +2851,7 @@ function got0() { return view === "home" || view === "list"; }
 async function fetchAlBanners(list) {
   if (alBusy) return;
   const cur = animes.find(x => x.file === openFile), rank = x => (view === "detail" && cur && x.k === alKey(cur.awSlug, cur.title)) || (view === "preview" && preview && x.k === alKey(preview.slug, preview.title)) ? 0 : 1;
-  const todo = list.filter(alNeeds).sort((a, b) => rank(a) - rank(b) || (a.title || "").localeCompare(b.title || "", "de"));   // Wunsch Luftstern: von A bis Z (geöffneter Anime zuerst)
+  const todo = list.filter(alNeeds).sort((a, b) => rank(a) - rank(b) || (a.title || "").localeCompare(b.title || "", "de"));   // von A bis Z (geöffneter Anime zuerst)
   if (!todo.length) return;
   alBusy = true; let got = 0, done = 0, waits = 0, pause = 2200, nerr = 0; const t0 = Date.now();
   const label = t => { alStatus = t; alWidget(done, todo.length, t0, /Limit/.test(t) ? t : ""); };
@@ -2903,7 +2903,7 @@ function alSweep() {
   if (!list.some(alNeeds)) { ksSweep(list).then(() => malSweep(list)).then(() => { if (bgStop) { bgStop = false; alNext = Date.now() + 30 * 6e4; } }); return; }
   alNext = Date.now() + 15000; setTimeout(() => fetchAlBanners(list).then(() => { bgStop = false; }), 800);
 }
-/* Bewertungen von MyAnimeList (Wunsch Luftstern: AniList-Wertungen sind schlecht, MAL ist am bekanntesten).
+/* Bewertungen von MyAnimeList.
    MAL-Nummer kommt von AniList (idMal), die Wertung von Jikan (freie MAL-Schnittstelle, ca. 1 Anfrage pro Sekunde).
    Admin: alle Animes (gehen mit dem Paket zu den Freunden). Freunde: nur eigene Liste + geöffneter Anime, falls im Paket nichts steht. */
 let malBusy = false, malNext = 0;
@@ -2928,7 +2928,7 @@ async function malSweep(list, run) {   // run = aus „Banner & Cover“ gestart
   } finally { malBusy = false; malNext = Date.now() + 30 * 6e4; save(); if (n) alRefresh(); if (run) alWidget(n, n, t0, "", true, "MyAnimeList"); }
   return n;
 }
-/* Kitsu als 3. Banner-Quelle (Wunsch Luftstern: hochauflösend statt gestrecktem Cover).
+/* Kitsu als 3. Banner-Quelle.
    Für alle Animes ohne AniList-Banner, kommt vor dem aniworld-Banner. 1 Anfrage alle 1,5 s, Ergebnis bleibt gespeichert. */
 let ksBusy = false;
 Object.values(ALB).forEach(v => { if (v && v.kb && (/default/i.test(v.kb) || !/cover_images?\//.test(v.kb))) v.kb = ""; if (v && v.kb === "" && !v.v6) delete v.kb; });
@@ -2969,7 +2969,7 @@ function imgSrc(u, slug, k) { if (u && IS_WEB && !awImgOff()) return u; return (
 /* =================== Hilfsfunktionen =================== */
 /* Bilder als geladen markieren (für das Einblenden) */
 let awImgFail = 0, awImgGood = false;
-/* Schon einmal geladene Bilder nach dem Neuzeichnen nicht noch mal einblenden (Wunsch Luftstern: Cover und Banner luden scheinbar zweimal) */
+/* Schon einmal geladene Bilder nach dem Neuzeichnen nicht noch mal einblenden */
 const seenImg = new Set(), seenBg = new Set();
 new MutationObserver(ms => { const old = new Map();   // beim Neuzeichnen das alte Bild-Element weiterverwenden, wenn es noch lädt (sonst fängt es von vorne an)
   for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1) (n.tagName === "IMG" ? [n] : n.querySelectorAll("img")).forEach(im => { if (im.src && !old.has(im.src)) old.set(im.src, im); });
@@ -2981,11 +2981,11 @@ new MutationObserver(ms => { const old = new Map();   // beim Neuzeichnen das al
     const u = (el.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1]; if (!u) continue; if (seenBg.has(u)) el.style.animation = "none"; else seenBg.add(u); } } })
   .observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("load", e => { if (e.target && e.target.tagName === "IMG") { e.target.classList.add("ld"); if (e.target.naturalWidth) seenImg.add(e.target.src);
-  { const t = e.target; if (t.dataset.up && /aniworld\.to\//.test(t.src) && !/aniworld\.to\//.test(t.dataset.up)) delete t.dataset.up;   /* kleines aniworld-Cover nie gegen AniList tauschen (Wunsch Luftstern) */
+  { const t = e.target; if (t.dataset.up && /aniworld\.to\//.test(t.src) && !/aniworld\.to\//.test(t.dataset.up)) delete t.dataset.up;   /* kleines aniworld-Cover nie gegen AniList tauschen */
     if (t.dataset.up && t.naturalWidth && t.naturalWidth < 260 && t.closest(".mcover,.dcover,.rcov")) { const up = t.dataset.up; delete t.dataset.up; t.classList.remove("ld"); t.src = up; } }
   if (IS_WEB && /aniworld\.to\//.test(e.target.src)) { awImgGood = true; if (localStorage.getItem("at-awimg-off")) localStorage.removeItem("at-awimg-off"); } } }, true);
 document.addEventListener("error", e => imgFail(e.target), true);
-/* Bild lädt nicht. Auch wenn es nur hängt (z. B. aniworld auf dem Handy gesperrt, ohne Fehlermeldung, Wunsch Luftstern): Ersatz nehmen */
+/* Bild lädt nicht. Auch wenn es nur hängt (z. B. aniworld auf dem Handy gesperrt, ohne Fehlermeldung): Ersatz nehmen */
 function imgFail(t, hang) { if (!t || t.tagName !== "IMG") return; t.classList.add("ld");
   if (/aniworld\.to\//.test(t.src) && IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }   // erst nach 5 Fehlern ohne einen Erfolg
   if (!hang && t.src.includes("/channel/2x-desktop/") && !t.dataset.lo) { t.dataset.lo = 1; t.classList.remove("ld"); t.src = t.src.replace("/channel/2x-desktop/", "/channel/desktop/"); return; }   // große Fassung fehlt: normale aniworld-Größe
@@ -2999,7 +2999,7 @@ function bgFix() { document.querySelectorAll('.art[style*="aniworld.to"]').forEa
   pr.then(good => { if (good || !el.isConnected) return; if (IS_WEB && ++awImgFail >= 5 && !awImgGood && !awImgOff()) { try { localStorage.setItem("at-awimg-off", Date.now()); } catch (x) {} }
     const al = el.dataset.slug ? alCover(el.dataset.slug) : ""; if (al) { el.classList.add("coverart"); el.style.backgroundImage = `url('${al}')`; } else el.style.backgroundImage = "none"; }); }); }
 setInterval(bgFix, 1000);
-/* Gleich beim Start einmal testen, ob aniworld-Bilder auf diesem Gerät laden (Wunsch Luftstern: auf dem Handy sofort Cover, nicht erst nach Wartezeit).
+/* Gleich beim Start einmal testen, ob aniworld-Bilder auf diesem Gerät laden.
    Klappt es nicht, sofort AniList nehmen und neu zeichnen; klappt es wieder, zurück zu aniworld. */
 function awProbe(n) {
   if (!IS_WEB) return; const k = Object.keys(AWC || {}).find(s => AWC[s] && AWC[s].d && /aniworld\.to\//.test(AWC[s].d.cover || ""));
@@ -3061,7 +3061,7 @@ function coverHTML(a) {
 function artStyle(a) {
   const b = bannerImg(a.banner, a.awSlug, a.cover, a.title), c = coverImg(a.cover, a.awSlug, a.banner);
   if (b) return { cls: "", css: `background-image:url('${esc(b)}')` };
-  if (c) return { cls: "coverart", css: `background-image:url('${esc(c)}')` };   // Wunsch Luftstern: Cover scharf, wenn es keinen Banner gibt
+  if (c) return { cls: "coverart", css: `background-image:url('${esc(c)}')` };   // Cover scharf, wenn es keinen Banner gibt
   return { cls: "", css: `background:linear-gradient(120deg,hsl(${hue(a.title)},55%,25%),hsl(${(hue(a.title) + 60) % 360},55%,12%))` };
 }
 function pct(a) { const c = countMain(a); return c.total ? Math.round(c.seen / c.total * 100) : 0; }
@@ -3180,7 +3180,7 @@ function bindCards(root) {
     toast(a.title + " → " + STATUS[v].label);
   });
   root.querySelectorAll("[data-pop]").forEach(el => {
-    el.removeAttribute("title"); if (NOHOVER) return; el.querySelectorAll("[title]:not(button)").forEach(t => t.removeAttribute("title"));   // Wunsch Luftstern: kein schwarzer Browser-Hinweis mit dem Namen, das Hover-Fenster reicht
+    el.removeAttribute("title"); if (NOHOVER) return; el.querySelectorAll("[title]:not(button)").forEach(t => t.removeAttribute("title"));   // kein schwarzer Browser-Hinweis mit dem Namen, das Hover-Fenster reicht
     el.onmouseenter = () => { clearTimeout(popTimer); popTimer = setTimeout(() => showPop(el), 220); };
     el.onmouseleave = () => { clearTimeout(popTimer); hidePop(); };
   });
@@ -3209,7 +3209,7 @@ function placePop(el) {
   pop.style.top = r.top + window.scrollY + "px";
   pop.className = "show " + (right ? "r" : "l");
 }
-/* Hover-Karte auch für Animes ohne Eintrag (Wunsch Luftstern: bei jedem Anime) – Daten aus dem aniworld-Paket */
+/* Hover-Karte auch für Animes ohne Eintrag – Daten aus dem aniworld-Paket */
 function showPopAw(el, slug) {
   if (!slug || !document.body.contains(el)) return;
   const mine = animes.find(a => a.awSlug === slug); if (mine) { el.dataset.pop = mine.file; return showPop(el); }
@@ -3223,7 +3223,7 @@ function showPopAw(el, slug) {
   placePop(el);
 }
 
-/* =================== Empfehlungen (Wunsch Luftstern) =================== */
+/* =================== Empfehlungen =================== */
 /* Nach deinen Bewertungen und Listen: Genres und Studios, die du magst, plus MAL-Wertung. Fortsetzungen von Animes, die du schon hast, fallen raus. */
 let REC_CACHE = null;
 function recItems(n) {
@@ -3232,7 +3232,7 @@ function recItems(n) {
   const key = mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0);
   if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs4") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
   if (REC_CACHE && REC_CACHE.k === key) return REC_CACHE.l;
-  /* Wunsch Luftstern: Animes, die deinen geschauten ähnlich sind, ohne feste Ausschlüsse.
+  /* Animes, die deinen geschauten ähnlich sind, ohne feste Ausschlüsse.
      Ähnlichkeit = gemeinsame Genres (Jaccard) + gleiches Studio + ähnliche Zeit; gewichtet danach, wie gut dir der Anime gefiel. */
   const SW = { geschaut: 1, schaue: 0.9, pausiert: 0.5, watchlist: 0.3, abgebrochen: 0 };
   const src = [];
@@ -3260,7 +3260,7 @@ function recItems(n) {
   out.sort((p, q) => q.score - p.score);
   { const seen = new Set(), base = t => t.toLowerCase().replace(/^the\s+/, "").split(/\s*[:\-–(]|\s+(season|staffel|movie|film|the movie|director|hallow|brotherhood)\b/)[0].trim().slice(0, 14);   // pro Reihe nur einer
     const keep = []; for (const r of out) { const b = base(r.title); if (seen.has(b)) continue; seen.add(b); keep.push(r); } out.length = 0; out.push(...keep); }
-  /* Wunsch Luftstern: nicht alles von denselben paar Animes ableiten. Pro Anime aus deiner Liste höchstens 2 Empfehlungen, reihum verteilt; welche Animes drankommen, wechselt jeden Tag. */
+  /* nicht alles von denselben paar Animes ableiten. Pro Anime aus deiner Liste höchstens 2 Empfehlungen, reihum verteilt; welche Animes drankommen, wechselt jeden Tag. */
   let seed = +today().replace(/-/g, ""); const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const groups = new Map(); for (const r of out) { if (!groups.has(r.by)) groups.set(r.by, []); const g = groups.get(r.by); if (g.length < 6) g.push(r); }
   const order = [...groups.values()].map(g => ({ g, k: rnd() * 2 - g[0].score })).sort((p, q) => p.k - q.k).map(z => z.g);
@@ -3273,7 +3273,7 @@ function recItems(n) {
   try { localStorage.setItem("at-recs4", JSON.stringify({ u: mine.length, l })); } catch (e) {}
   return l;
 }
-/* =================== Anime-Quiz (Wunsch Luftstern): mehrere Modi, Bestenliste pro Modus unter Freunden =================== */
+/* =================== Anime-Quiz: mehrere Modi, Bestenliste pro Modus unter Freunden =================== */
 const QZ_T = 15, QZ_BLITZ = 60;
 const QZ_MODES = [
   { k: "mix", t: "Gemischt", d: "10 Fragen aus allen Arten: Cover, Folgen und Jahr.", ic: "layers", u: "Punkte" },
@@ -3282,7 +3282,7 @@ const QZ_MODES = [
   { k: "year", t: "Jahr raten", d: "In welchem Jahr startete der Anime? 10 Fragen.", ic: "cal", u: "Punkte" },
   { k: "blitz", t: "Zeitangriff", d: "60 Sekunden, so viele richtige Antworten wie möglich.", ic: "flame", u: "richtig" }
 ];
-// Wunsch Luftstern: bei jedem Modus wählen, aus welchen Animes die Fragen kommen (alle wäre sonst zu schwer)
+// bei jedem Modus wählen, aus welchen Animes die Fragen kommen (alle wäre sonst zu schwer)
 const QZ_SRC = [["top", "Bekannte"], ["mine", "Meine Liste"], ["all", "Alle"]];
 let QZ_P = (() => { const v = localStorage.getItem("at-quiz-src"); return QZ_SRC.some(x => x[0] === v) ? v : "top"; })();
 const qzSrcT = p => (QZ_SRC.find(x => x[0] === p) || QZ_SRC[0])[1];
@@ -3294,7 +3294,7 @@ function qzShuffle(l) { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { 
 function qzBest(m) { const v = +localStorage.getItem("at-quiz-best-" + m) || 0; return m === "mix" ? Math.max(v, +localStorage.getItem("at-quiz-best") || 0) : v; }
 function qzBests() { const o = {}; for (const m of QZ_MODES) for (const [p] of QZ_SRC) { const k = qzKey(m.k, p), v = qzBest(k); if (v) o[k] = v; } return o; }
 function qzGames() { return +localStorage.getItem("at-quiz-games") || 0; }
-function qzName() { return (Cloud.user && Cloud.user.displayName) || "Spieler"; }   // Benutzername vom Konto (Lukes Wunsch)
+function qzName() { return (Cloud.user && Cloud.user.displayName) || "Spieler"; }   // Benutzername vom Konto
 function qzPool(src) {
   const all = katItems().filter(x => x.title && coverImg(x.cover, x.slug, "")), own = x => x.mine && x.mine.status !== "keiner";
   if (src === "mine") return all.filter(own);
@@ -3325,7 +3325,7 @@ function qzQ(t, z) {
   const rest = qzShuffle((z.all || pool).filter(y => y.slug !== a.slug && y.title !== a.title)).slice(0, 3), opts = qzShuffle([a, ...rest]);
   return { t: "cover", q: "Welcher Anime ist das?", a, opts, ok: opts.indexOf(a) };
 }
-// Cover der nächsten Frage vorladen (Luke: „dauert zu lange bis die covers da geladen werden“)
+// Cover der nächsten Frage vorladen
 function qzPre(q) {
   if (!q || q.pre) return q; q.pre = 1;
   const list = q.t === "eps" ? q.opts : q.t === "hl" ? [q.a, q.b] : [q.a];
@@ -3504,7 +3504,7 @@ function recHTML() {
       <div class="mtitle">${esc(x.title)}</div><div class="hint recwhy">${esc(x.why)}</div></div>`).join("")}</div>`;
 }
 
-/* =================== Jahresrückblick (Wunsch Luftstern, wie Spotify Wrapped) =================== */
+/* =================== Jahresrückblick =================== */
 const WMON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const WWDL = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
 function wrapYears() { const y = new Set(); for (const a of animes) for (const s of a.seasons) (s.dates || []).forEach((d, i) => { if (s.eps[i] && /^\d{4}-\d\d-\d\d$/.test(d || "")) y.add(+d.slice(0, 4)); }); return [...y].sort((p, q) => q - p); }
@@ -3536,7 +3536,7 @@ function wrapData(Y) {
 function wrapCov(a) { return a ? coverImg(a.cover, a.awSlug, "") : ""; }
 function wrImg(a, cls) { const u = wrapCov(a); return u ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<span${cls ? ` class="${cls}"` : ""}></span>`; }
 // Level-System: 1 Folge = 1 XP, 1 Film = 3 XP, fertiger Anime = 10 XP
-const LVL_NEED = L => L <= 1 ? 0 : Math.round(50000 * Math.pow((L - 1) / 99, 2));   // XP gesamt für Level L (Level 100 = 50.000 XP, Lukes Wunsch)
+const LVL_NEED = L => L <= 1 ? 0 : Math.round(50000 * Math.pow((L - 1) / 99, 2));   // XP gesamt für Level L (Level 100 = 50.000 XP)
 const LVL_RANKS = [[1, "Neuling"], [5, "Zuschauer"], [10, "Gelegenheitsgucker"], [18, "Anime-Fan"], [28, "Kenner"], [40, "Experte"], [55, "Otaku"], [75, "Veteran"], [100, "Anime-Legende"]];
 function lvlOf(xp) { let L = 1; while (L < 100 && xp >= LVL_NEED(L + 1)) L++; return L; }
 function lvlRank(L) { let r = LVL_RANKS[0][1]; for (const [l, t] of LVL_RANKS) if (L >= l) r = t; return r; }
@@ -3645,7 +3645,7 @@ document.addEventListener("keydown", e => { const el = $("wrapped"); if (!el || 
 { let sx = null; document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest("#wrapped")) sx = e.touches[0].clientX; }, { passive: true });
   document.addEventListener("touchend", e => { if (sx == null || !WR) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) wrGo(WR.i + (dx < 0 ? 1 : -1)); }, { passive: true }); }
 
-/* Inhalt der Hover-Karte (Wunsch Luftstern: anschaulicher, alle wichtigen Infos) */
+/* Inhalt der Hover-Karte */
 function popCard(o) {
   const v = ALB[alKey(o.slug, o.title)], ban = (o.slug && (alBanner(o.slug, o.title) || xBan(v))) || "";
   const yr = o.slug ? awYrTxt(o.slug, awYr(o.slug)) : "", fsk = o.slug ? awFsk(o.slug) : null, r = o.i && rateOf(o.i), stu = ((o.i && o.i.stu) || []).slice(0, 2).join(", ");
@@ -3677,7 +3677,7 @@ function renderNav() {
 }
 
 /* =================== Ansichten =================== */
-/* Status-Auswahl als eigenes Menü (Wunsch Luftstern: statt der Browser-Auswahlliste, schlicht wie bei aniworld) */
+/* Status-Auswahl als eigenes Menü */
 function stPickHTML(id, cur) {
   const s = STATUS[cur] || STATUS.keiner;
   const item = ([k, x]) => `<button type="button" class="stitem ${k === cur ? "on" : ""}" data-st="${k}"><i class="sdot" style="background:${x.color}"></i><span>${x.label}</span>${k === cur ? ic("check", 15) : ""}</button>`;
@@ -3693,7 +3693,7 @@ function bindStPick(id, onPick) {
   m.querySelectorAll("[data-st]").forEach(x => x.onclick = e => { e.stopPropagation(); m.hidden = true; w.classList.remove("open"); onPick(x.dataset.st); });
 }
 document.addEventListener("click", e => { document.querySelectorAll(".stpick.open").forEach(w => { if (!w.contains(e.target)) { w.classList.remove("open"); w.querySelector(".stmenu").hidden = true; } }); });
-/* =================== Glocke: neue Folgen (Wunsch Luftstern) ===================
+/* =================== Glocke: neue Folgen ===================
    Erschienene Folgen (aus „Episoden“ der aniworld-Startseite) von Animes in deiner Liste, die du noch nicht gesehen hast.
    Gelesen-Stand pro Folge in localStorage at-bell-seen. */
 const BELL_ST = ["schaue", "watchlist", "pausiert"];
@@ -3882,7 +3882,7 @@ function ageText(z) { const m = Math.round((Date.now() - new Date(z).getTime()) 
 function awRow(x) {
   const mine = animes.find(a => a.awSlug === x.slug), seen = mine && x.s != null && awEpSeen(mine, x.s, x.e);
   const title = cleanAwTitle(x.titel) || slugTitle(x.slug);
-  // Punkt nur, wenn der Anime wirklich in einer Liste ist (nicht bei „Kein Status“), in der Farbe dieser Liste (Wunsch Luftstern)
+  // Punkt nur, wenn der Anime wirklich in einer Liste ist (nicht bei „Kein Status“), in der Farbe dieser Liste
   const mc = mine && (mine.status !== "keiner" && STATUS[mine.status] ? STATUS[mine.status].color : (mine.lists || []).length ? listColor(mine.lists[0]) : "");
   return `<div class="eprow2 ${mc ? "mine" : ""} ${x.soon ? "soon" : ""}"${mc ? ` style="--mc:${mc}"` : ""} ${mine ? `data-open="${esc(mine.file)}"` : `data-awslug="${esc(x.slug)}"`}>
       <span class="tm" ${x.soon ? `title="Geplant, noch nicht auf aniworld"` : x.on ? `title="Schon auf aniworld"` : ""}>${x.on ? `<i class="ondot"></i>` : ""}${esc(x.zeit || "")}</span>
@@ -3895,11 +3895,11 @@ function awRow(x) {
 let epOpen = {}, planMore = false, epMineOnly = false;
 const DAYS = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"], DAYSL = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], MON = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 function dayLbl(datum, fb) { const d = /^\d{4}-\d\d-\d\d$/.test(datum || "") ? new Date(datum + "T12:00") : null; return d ? `<b>${DAYS[d.getDay()]}</b> ${d.getDate()}. ${MON[d.getMonth()]}` : esc(fb || ""); }
-/* aniworld nennt Zeiten in deutscher Zeit; der Tracker zeigt sie in der Zeitzone des Geräts (Luke war in Malaysia, 7 Std. voraus) */
+/* aniworld nennt Zeiten in deutscher Zeit; der Tracker zeigt sie in der Zeitzone des Geräts */
 const AW_TZ = "Europe/Berlin";
 function awISO(d) { try { return new Intl.DateTimeFormat("sv-SE", { timeZone: AW_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d || new Date()); } catch (e) { return today(); } }
 function nowClock() { return new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr"; }
-/* aniworld-Zeit (deutsche Zeit) → Datum und Uhrzeit dort, wo man gerade ist (Wunsch Luftstern) */
+/* aniworld-Zeit (deutsche Zeit) → Datum und Uhrzeit dort, wo man gerade ist */
 function awLocal(datum, zeit) {
   if (!/^\d{4}-\d\d-\d\d$/.test(datum || "") || !/^\d{1,2}:\d{2}$/.test(zeit || "")) return { datum, zeit };
   try { const [y, m, d] = datum.split("-").map(Number), [hh, mm] = zeit.split(":").map(Number), guess = Date.UTC(y, m - 1, d, hh, mm);
@@ -3953,7 +3953,7 @@ function leDate(label, idx, zeit) {
   if (d) { if (d - base > 40 * 864e5) d.setFullYear(d.getFullYear() - 1); return iso(d); }
   return off(idx);
 }
-// Neueste Episoden + Ausstrahlungen in einem: Tage von „schon erschienen“ bis „kommt noch“ (Wunsch Luftstern)
+// Neueste Episoden + Ausstrahlungen in einem: Tage von „schon erschienen“ bis „kommt noch“
 function fusedDays(h) {
   const m = new Map(), get = d => { if (!m.has(d)) m.set(d, new Map()); return m.get(d); };
   const put = (datum, x, on) => {
@@ -3965,7 +3965,7 @@ function fusedDays(h) {
   const loc = (datum, x, on) => { const L = awLocal(datum, x.zeit); put(L.datum, L.zeit !== x.zeit ? Object.assign({}, x, { zeit: L.zeit }) : x, on); };
   (h.neueste || []).forEach((d, i) => d.items.forEach(x => loc(leDate(d.label, i, h.zeit), x, true)));
   ((h.plan && h.plan.tage) || []).forEach(t => t.datum && t.items.forEach(x => loc(t.datum, x, false)));
-  /* Folge schon erschienen, aber an einem anderen Tag als im Kalender (z. B. nach Mitternacht in Gerätezeit): Kalender-Eintrag weglassen, sonst steht sie doppelt da (Wunsch Luftstern) */
+  /* Folge schon erschienen, aber an einem anderen Tag als im Kalender (z. B. nach Mitternacht in Gerätezeit): Kalender-Eintrag weglassen, sonst steht sie doppelt da */
   const real = new Set(); m.forEach(mm => mm.forEach((x, k) => { if (x.on) real.add(k); }));
   m.forEach(mm => mm.forEach((x, k) => { if (!x.on && real.has(k)) mm.delete(k); }));
   const now = nowClock().slice(0, 5), td = today();
@@ -4221,7 +4221,7 @@ function bindAwHome(root, part) {
   if (!part) bindHero();
 }
 
-/* Beschreibung und Genres der Startfolien merken, damit sie beim Neuladen sofort da sind (Wunsch Luftstern) */
+/* Beschreibung und Genres der Startfolien merken, damit sie beim Neuladen sofort da sind */
 let HDESC = {}; try { HDESC = JSON.parse(localStorage.getItem("at-hero-desc") || "{}"); } catch (e) {}
 function newEpSlides(h, max) {
   if (!h || max <= 0) return [];
@@ -4247,11 +4247,11 @@ function newEpSlides(h, max) {
   }
   for (const sl of out) { const c = AWC[sl.slug], o = HDESC[sl.slug] || {}; hd[sl.slug] = { d: sl.desc || o.d || "", g: (c && c.d && c.d.genres && c.d.genres.length ? c.d.genres.slice(0, 2) : o.g) || [] }; }
   if (AWC_OK && JSON.stringify(hd) !== JSON.stringify(HDESC)) { HDESC = hd; try { localStorage.setItem("at-hero-desc", JSON.stringify(hd)); } catch (e) {} }
-  return out.slice(0, max);   // Wunsch Luftstern: streng die neuesten, ohne Banner mit Cover als Hintergrund
+  return out.slice(0, max);   // streng die neuesten, ohne Banner mit Cover als Hintergrund
 }
 function heroSlides(P) {
   const slides = [];
-  // Wunsch Luftstern: Banner zeigt immer frisch erschienene Folgen
+  // Banner zeigt immer frisch erschienene Folgen
   slides.push(...newEpSlides(P.h, 10));
   // Banner von aniworld werden nicht mehr gezeigt – nur deine Animes, die du gerade schaust
   for (const x of []) {
@@ -4273,7 +4273,7 @@ function renderHome() {
     $("main").innerHTML = `<div class="wrap"><div class="empty"><h2>Deine Liste ist noch leer</h2><p>Tipp oben in die <b>Suchleiste</b> und füg deinen ersten Anime hinzu.<br>Oder hol dir mit dem Knopf <b>„→ Anime Tracker“</b> die aniworld-Startseite: <button class="link" data-awhelp>So geht's</button></p></div></div>`;
     bindAwHome($("main")); return;
   }
-  // Die Suchleiste ändert die Startseite nicht (Wunsch Luftstern) – Treffer zeigt nur das Aufklapp-Menü
+  // Die Suchleiste ändert die Startseite nicht – Treffer zeigt nur das Aufklapp-Menü
   $("main").innerHTML = `<div class="wrap awstart">
     ${heroHTML(heroSlides(P))}
     ${introHTML()}
@@ -4281,7 +4281,7 @@ function renderHome() {
     ${contHTML(P)}
     ${collHTML()}
     ${recHTML()}
-    ${(() => { // Wunsch Luftstern: „Entdecken“ direkt unter „Neu auf aniworld“
+    ${(() => { // „Entdecken“ direkt unter „Neu auf aniworld“
       const k = P.rows.findIndex(b => /neu auf/i.test(b.titel || ""));
       if (k < 0) return discHTML(P) + rowsHTML(P);
       return rowsHTML(Object.assign({}, P, { rows: P.rows.slice(0, k + 1) })) + discHTML(P) + rowsHTML(Object.assign({}, P, { rows: P.rows.slice(k + 1) }));
@@ -4291,7 +4291,7 @@ function renderHome() {
   bindAwHome($("main"));
   bindIntro($("main"));
 }
-/* Einstieg für neue Freunde (Wunsch Luftstern): solange die eigene Liste leer ist, drei Schritte zeigen */
+/* Einstieg für neue Freunde: solange die eigene Liste leer ist, drei Schritte zeigen */
 const hasOwn = () => animes.some(a => a.status && a.status !== "keiner");
 function introHTML() {
   if (hasOwn() || localStorage.getItem("at-intro-off")) return "";
@@ -4329,7 +4329,7 @@ function sortList(list) {
 /* =================== Eigene Listen =================== */
 // Gespeichert in jeder Notiz als „listen: [...]“ (Obsidian), die Reihenfolge und leere Listen zusätzlich im Browser.
 function listColor(n) { return `hsl(${hue(n)},65%,60%)`; }
-/* Eigene Listen eines Animes als kleine Marken (Wunsch Luftstern: eigene Listen sichtbarer, nicht nur „Kein Status“) */
+/* Eigene Listen eines Animes als kleine Marken */
 function listTags(a, cls) { return (a.lists || []).length ? `<span class="${cls || "mlists"}">${a.lists.slice(0, 2).map(n => `<i style="--c:${listColor(n)}">${esc(n)}</i>`).join("")}${a.lists.length > 2 ? `<i style="--c:var(--muted)">+${a.lists.length - 2}</i>` : ""}</span>` : ""; }
 function myLists() {
   let reg = []; try { reg = JSON.parse(localStorage.getItem("at-mylists") || "[]"); } catch (e) {}
@@ -4372,7 +4372,7 @@ let virtLim = 120;   // „Kein Status“ (alle aniworld-Animes) stückweise zei
 function renderList() {
   if (listSort === "status" || listSort === "updated") listSort = "title";
   const all = filtered(animes);
-  // Wunsch Luftstern: Katalog-Animes ohne eigene Notiz stehen unter „Kein Status“ (neues Konto: alle dort, Status änderbar)
+  // Katalog-Animes ohne eigene Notiz stehen unter „Kein Status“ (neues Konto: alle dort, Status änderbar)
   const have = new Set(animes.map(a => a.awSlug).filter(Boolean)), sq = search.trim().toLowerCase();
   const virt = awCatalog().filter(c => c && c[0] && !have.has(c[0]) && (!sq || String(c[1] || c[0]).toLowerCase().includes(sq)))
     .map(c => ({ slug: c[0], title: c[1] || c[0], cover: c[2] || "" })).sort((x, y) => byTitleDe(x.title, y.title));
@@ -4381,7 +4381,7 @@ function renderList() {
   counts.keiner += virt.length;
   const mls = myLists(), curL = listFilter.startsWith("L:") ? mls.find(l => l.name === listFilter.slice(2)) : null;
   if (listFilter.startsWith("L:") && !curL) listFilter = "alle";
-  // Wunsch Luftstern: Animes ohne Status, aber in einer eigenen Liste, stehen in „Alle“ unter ihrer Liste statt unter „Kein Status“
+  // Animes ohne Status, aber in einer eigenen Liste, stehen in „Alle“ unter ihrer Liste statt unter „Kein Status“
   const inOwn = a => a.status === "keiner" && (a.lists || []).length && listFilter === "alle";
   const ownGroups = listFilter === "alle" ? mls.map(l => ({ k: "L:" + l.name, s: { label: l.name, color: l.color }, own: true, items: sortList(all.filter(a => inOwn(a) && a.lists[0] === l.name)) })).filter(g => g.items.length) : [];
   const groups = curL ? [{ k: listFilter, s: { label: curL.name, color: curL.color }, items: sortList(all.filter(a => (a.lists || []).includes(curL.name))) }]
@@ -4523,7 +4523,7 @@ function katItems() {
   }
   return [...map.values()];
 }
-/* Wunsch Luftstern: ganzen aniworld-Katalog als Notizen anlegen (Status „Kein Status“), damit alles abhakbar ist.
+/* ganzen aniworld-Katalog als Notizen anlegen (Status „Kein Status“), damit alles abhakbar ist.
    Läuft nacheinander, überspringt Animes, die schon eine Notiz haben. Gescannte Daten (Staffeln/Folgen) werden übernommen. */
 let addAllBusy = false;
 async function addAllCatalog(noAsk) {
@@ -4623,7 +4623,7 @@ function renderKatalog() {
   draw();
   fancySelects($("main").querySelectorAll(".kat-filters select.field"), { kLen: "Länge", kMine: "Animes", kSort: "Sortieren", kSc: "Wertung", kYr: "Jahr", kSt: "Ausstrahlung", kStu: "Studio", kFilm: "Filme" });
 }
-/* Eigene Aufklapp-Menüs statt der grauen Browser-Auswahl (Wunsch Luftstern, Stil wie AniList): Überschrift + Liste, gewählter Eintrag in Blau.
+/* Eigene Aufklapp-Menüs statt der grauen Browser-Auswahl: Überschrift + Liste, gewählter Eintrag in Blau.
    Das echte <select> bleibt versteckt erhalten, damit alle bisherigen onchange-Funktionen weiterlaufen. */
 let fselOpen = null;
 function fselClose() { if (fselOpen) { fselOpen.classList.remove("open"); fselOpen = null; } }
@@ -4681,7 +4681,7 @@ function renderStats() {
   const best = [...scored].sort((x, y) => parseFloat(y.rating) - parseFloat(x.rating))[0];
   const almost = per.filter(p => p.a.status === "schaue" && p.et && p.e > 0 && p.e < p.et).map(p => ({ ...p, pc: Math.round(p.e / p.et * 100) })).sort((x, y) => y.pc - x.pc).slice(0, 6);
   const fmt = (x) => x.toLocaleString("de-DE");
-  // genaue Prozentzahl: unter 10 % mit 2 Nachkommastellen, sonst 1 (Wunsch Luftstern: genauer als „<1 %“)
+  // genaue Prozentzahl: unter 10 % mit 2 Nachkommastellen, sonst 1
   const pctTxt = (val, tot) => { const x = val / tot * 100; if (!val) return "0"; if (x >= 100) return "100"; return x.toLocaleString("de-DE", { maximumFractionDigits: x < 10 ? 2 : 1, minimumFractionDigits: x < 10 ? 2 : 1 }); };
   // Fortschritt als schlichter Balken (Rework 16.12.: statt Ringen, wie der Rest der Seite)
   const ring = (val, tot, label, sub, col) => `<div class="hb2 sprog" title="${esc(label)}: ${fmt(val)} von ${fmt(tot)}"><div class="hrow"><span class="hl">${esc(label)}</span><span class="hn">${fmt(val)} <em>von ${tot ? fmt(tot) : "?"} · ${tot ? pctTxt(val, tot) : "0"} %</em></span></div><div class="ht"><i style="width:${tot ? Math.max(val ? 0.8 : 0, Math.min(1, val / tot) * 100) : 0}%;${col ? "background:" + col : ""}"></i></div><small>${esc(sub)}</small></div>`;
@@ -4803,7 +4803,7 @@ function openPreview(slug, title, cover) {
   if (view !== "preview" && view !== "detail") prevView = view;
   view = "preview"; render(); window.scrollTo(0, 0);
 }
-document.addEventListener("click", e => { const pd = e.target.closest && e.target.closest("#pDesc"); if (pd && !e.target.closest("button,a")) pd.classList.toggle("clamp"); });   // Beschreibung aufklappen, auch bei Animes außerhalb der Liste (Wunsch Luftstern)
+document.addEventListener("click", e => { const pd = e.target.closest && e.target.closest("#pDesc"); if (pd && !e.target.closest("button,a")) pd.classList.toggle("clamp"); });   // Beschreibung aufklappen, auch bei Animes außerhalb der Liste
 document.addEventListener("click", e => {
   if (!e.target.closest || !e.target.closest("#pBanFix") || !preview) return;
   const P = preview, k = alKey(P.slug, P.title);
@@ -4827,7 +4827,7 @@ function renderPreview() {
   const cur = st.find(s => s.staffel === previewSeason);
   const fa = { awSlug: P.slug, title: P.title }, info = alInfo(fa), at = (() => { try { return airingText(fa); } catch (e) { return ""; } })();
   const ST = { RELEASING: "Läuft gerade", FINISHED: "Abgeschlossen", NOT_YET_RELEASED: "Noch nicht gestartet", CANCELLED: "Abgesetzt", HIATUS: "Pausiert" };
-  // Vorschau im selben Stil wie die Anime-Seite (Wunsch Luftstern)
+  // Vorschau im selben Stil wie die Anime-Seite
   $("main").innerHTML = `
     <div class="awh">
       <div class="awh-bg art ${ban ? "" : "coverart"}" data-slug="${esc(P.slug || "")}" style="${art}"></div><div class="awh-shade"></div>
@@ -4847,7 +4847,7 @@ function renderPreview() {
           <div class="desc clamp" id="pDesc">${d && d.beschreibung ? esc(cleanDesc(d.beschreibung)).replace(/\n+/g, "<br>") : (AWC_OK ? `<span class="hint">Für diesen Anime sind noch keine Details geladen.</span>` : "")}</div>
           <div class="awh-actions" style="margin-top:16px">
             ${stPickHTML("pvStatus", "keiner")}
-            ${(() => { const base = "https://aniworld.to/anime/" + encodeURIComponent(P.slug), t1 = tv.find(s => s.folgen.length);   // Wunsch Luftstern: gleiche Knöpfe wie auf der Anime-Seite
+            ${(() => { const base = "https://aniworld.to/anime/" + encodeURIComponent(P.slug), t1 = tv.find(s => s.folgen.length);   // gleiche Knöpfe wie auf der Anime-Seite
               if (!t1) return `<a class="btn awopen awlink" href="${base}" target="_blank" rel="noreferrer">${ic("play")} Ansehen</a>`;
               return `<button class="btn primary" id="pvNext" title="Folge abhaken">${ic("check", 16)} ${tv.length > 1 ? "Staffel " + t1.staffel + " · " : ""}Folge 1</button>`
                 + `<a class="btn awopen awlink" href="${base}/staffel-${t1.staffel}/episode-1" target="_blank" rel="noreferrer" title="Erste Folge ansehen">${ic("play")} Ansehen · S${t1.staffel} · E1</a>`
@@ -4892,11 +4892,11 @@ function renderPreview() {
     </div>`;
   $("pvBack").onclick = () => { preview = null; setView(prevView || "home"); };
   $("main").querySelectorAll("[data-pvs]").forEach(b => b.onclick = () => { previewSeason = +b.dataset.pvs; render(); });
-  // Nummer anklicken = abhaken wie auf der Anime-Seite (Wunsch Luftstern; ohne Konto kommt das Anmelde-Fenster)
+  // Nummer anklicken = abhaken wie auf der Anime-Seite (ohne Konto kommt das Anmelde-Fenster)
   $("main").querySelectorAll("[data-pvj]").forEach(b => b.onclick = e => {
     const row = $("main").querySelector(`[data-pve="${b.dataset.pvj}"]`); if (row) row.onclick({ shiftKey: e.shiftKey });
   });
-  // Wunsch Luftstern: Folgen direkt in der Vorschau abhaken → Notiz wird automatisch angelegt (Status „Schaue gerade“)
+  // Folgen direkt in der Vorschau abhaken → Notiz wird automatisch angelegt (Status „Schaue gerade“)
   $("main").querySelectorAll("[data-pve]").forEach(row => row.onclick = e => {
     if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return; }
     if (needLogin("Melde dich an, um Folgen abzuhaken.")) return;
@@ -4912,7 +4912,7 @@ function renderPreview() {
     else for (let j = e.shiftKey ? 0 : i; j <= i && j < sea.eps.length; j++) sea.eps[j] = true;
     stampDates(a); preview = null; addAnime(a);
   });
-  // Wunsch Luftstern: gleiche Infos wie auf der Anime-Seite. Score, Liste oder Notiz legt den Anime an (Status bleibt „Kein Status“)
+  // gleiche Infos wie auf der Anime-Seite. Score, Liste oder Notiz legt den Anime an (Status bleibt „Kein Status“)
   const pvMake = (why, fill) => {
     if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return false; }
     if (needLogin(why)) return false;
@@ -4931,7 +4931,7 @@ function renderPreview() {
     if (!r) { e.target.value = ""; e.target.oninput = pvNote; return; }
     r.then(() => { const t = $("dNotes"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } });
   };
-  // Wunsch Luftstern: statt „Zu meiner Liste“ eine Status-Auswahl wie auf der Anime-Seite (Start: Kein Status)
+  // statt „Zu meiner Liste“ eine Status-Auswahl wie auf der Anime-Seite (Start: Kein Status)
   bindStPick("pvStatus", s => {
     if (s === "keiner") return false;
     if (!Store.mode) { toast("Wähle zuerst einen Speicherort"); return false; }
@@ -4974,7 +4974,7 @@ function renderDetail() {
   const desc = a.desc ? esc(a.desc).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
   const body = episodesHTML(a, nx) + `<div class="morebar"><span style="flex:1"></span>${WEBF ? "" : `<button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button>`}</div>`;
 
-  // Anime-Seite im aniworld-Stil (Wunsch Luftstern): großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen
+  // Anime-Seite im aniworld-Stil: großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen
   $("main").innerHTML = `
     <div class="awh">
       <div class="awh-bg art ${art.cls}" data-slug="${esc(a.awSlug || "")}" style="${art.css}"></div><div class="awh-shade"></div>
@@ -5018,7 +5018,7 @@ function renderDetail() {
           <div><b>Filme &amp; Extras</b><span>${a.seasons.filter(isFilm).length}</span></div>
           ${(() => { const i = alInfo(a); if (!i) return ""; const ST = { RELEASING: "Läuft gerade", FINISHED: "Abgeschlossen", NOT_YET_RELEASED: "Noch nicht gestartet", CANCELLED: "Abgesetzt", HIATUS: "Pausiert" }; let h = "";
             if (i.st) h += `<div><b>Ausstrahlung</b><span>${esc(ST[i.st] || i.st)}</span></div>`;
-            { const n = a.seasons.filter(s => !isFilm(s)).reduce((k, s) => k + s.eps.length, 0); if (n) h += `<div><b>Folgen</b><span>${n}</span></div>`; }   // Folgenzahl von aniworld (Lukes Wunsch), nicht AniList
+            { const n = a.seasons.filter(s => !isFilm(s)).reduce((k, s) => k + s.eps.length, 0); if (n) h += `<div><b>Folgen</b><span>${n}</span></div>`; }   // Folgenzahl von aniworld, nicht AniList
             if (awFsk(a.awSlug) != null) h += `<div><b>FSK</b><span>${awFsk(a.awSlug)}</span></div>`;
             if ((i.stu || []).length) h += `<div><b>Studio</b><span>${esc(i.stu.join(", "))}</span></div>`;
             if (rateOf(i)) h += `<div><b>${rateOf(i).src}-Wertung</b><span>${rateOf(i).txt}</span></div>`;
@@ -5232,7 +5232,7 @@ document.querySelectorAll("#navlinks [data-view]").forEach(b => b.onclick = () =
   if (b.dataset.view !== "list" && search) { search = ""; $("search").value = ""; closeSPop(); }   // Suche zurücksetzen, sonst bleibt die Seite gefiltert
   setView(b.dataset.view);
 });
-$("btnWebPack").remove();   // Wunsch Luftstern: kein Knopf mehr, das Hochladen läuft nach jedem Scan automatisch
+$("btnWebPack").remove();   // kein Knopf mehr, das Hochladen läuft nach jedem Scan automatisch
 if (WEBF) $("btnImgs").hidden = true;
 if (IS_WEB) $("btnBackup").hidden = true;
 if (IS_WEB) $("bkHint").textContent = "Deine Liste und alles andere aus diesem Browser. Damit kannst du sie auch auf einen anderen PC mitnehmen.";
@@ -5842,13 +5842,13 @@ async function loadAwCache() {
   return Object.keys(AWC).length;
 }
 const AWC_READY = loadAwCache();
-// Beim Neuladen: bis die gespeicherten aniworld-Daten da sind, grauer Ladeplatz statt Buchstaben-Platzhalter (Wunsch Luftstern)
+// Beim Neuladen: bis die gespeicherten aniworld-Daten da sind, grauer Ladeplatz statt Buchstaben-Platzhalter
 let AWC_OK = false;
 AWC_READY.then(() => { AWC_OK = true; for (const k in AWC) { const x = AWC[k]; if (x && x.d) awmPut(k, x.d); } try { const cat = awCatalog(); let ch = 0; for (const c of cat) { const x = AWC[c[0]]; if (!c[2] && x && x.d && x.d.cover) { c[2] = x.d.cover; ch++; } } if (ch) localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); } catch (e) {}   /* Cover in den Katalog, damit beim Neuladen gleich das aniworld-Cover kommt */ if (document.querySelector(".phwait, .kwait")) { const y = scrollY; render(); scrollTo(0, y); } });
 function awCache() { return AWC; }
 /* Webseiten-Paket: Katalog, Banner/Cover-Adressen (AniList/Kitsu), aniworld-Startseite und gescannte Folgen.
    Luftstern erstellt es im Tracker (Profil-Menü), es liegt auf der Website als webpaket.json. Freunde bekommen es beim Öffnen automatisch. */
-/* Schneller laden (Wunsch Luftstern 16.12.): erst das kleine paket-lite.json (Katalog, Bilder, Infos, nur Folgen-Anzahl),
+/* Schneller laden: erst das kleine paket-lite.json (Katalog, Bilder, Infos, nur Folgen-Anzahl),
    dann das volle webpaket.json mit Beschreibungen und Folgentiteln im Hintergrund oder sobald ein Anime geöffnet wird.
    Hat der Browser die Version schon, wird gar nichts Großes geladen. */
 function liteToAw(x) { return { t: x.t, lite: 1, d: Object.assign({}, x.d, { staffeln: (x.d.staffeln || []).map(s => ({ staffel: s.staffel, folgen: Array.from({ length: s.n || 0 }, (_, i) => ({ n: String(i + 1), de: "", en: "" })) })) }) }; }
@@ -5881,7 +5881,7 @@ function loadFullPack() {   // volles Paket (Beschreibungen, Folgentitel), höch
   })());
 }
 function needFullPack(slug) { const x = slug && AWC[slug]; if (IS_WEB && x && x.lite) setTimeout(loadFullPack, 2500); }   // erst nach dem Banner laden (Paket ist mehrere MB groß und bremst sonst das Bild)
-/* Banner schon beim Draufzeigen vorladen, damit die Anime-Seite sofort ein Bild hat (Wunsch Luftstern: TMDB-Banner kamen erst nach 2–3 s) */
+/* Banner schon beim Draufzeigen vorladen, damit die Anime-Seite sofort ein Bild hat */
 const banPre = new Set();
 document.addEventListener("pointerover", e => { const el = e.target.closest && e.target.closest("[data-k],[data-awslug],[data-pop],[data-open]"); if (!el) return;
   let slug = el.dataset.k || el.dataset.awslug || "", t = ""; const pop = el.dataset.pop || el.dataset.open || "";
@@ -5918,7 +5918,7 @@ async function buildWebPack() {
   const katalog = awCatalog().map(c => (c[2] || !(aw[c[0]] && aw[c[0]].d && aw[c[0]].d.cover)) ? c : [c[0], c[1], aw[c[0]].d.cover]);   // Cover gleich im Katalog, sonst kommt erst kurz das AniList-Cover
   return { v: Date.now(), zeit: new Date().toISOString(), katalog, alb, home, aw };
 }
-/* Freunde-Website direkt aktualisieren (Wunsch Luftstern): Paket per GitHub-API als webpaket.json ins Repo legen.
+/* Freunde-Website direkt aktualisieren: Paket per GitHub-API als webpaket.json ins Repo legen.
    Der Schlüssel (Fine-grained Token, nur dieses Repo, nur „Contents“) bleibt nur in diesem Browser gespeichert. */
 const GH_REPO_DEF = "Luftstern/Anime-Tracker";
 function adminDialog() {
@@ -5994,7 +5994,7 @@ function autoUploadSoon(scan) {
     autoUpBusy = false;
   }, 90000);
 }
-/* Wunsch Luftstern: beim Hochladen nichts verlieren. Was schon im Paket auf GitHub steht, bleibt erhalten,
+/* beim Hochladen nichts verlieren. Was schon im Paket auf GitHub steht, bleibt erhalten,
    auch wenn es hier im Browser fehlt (z. B. nach dem Löschen der Websitedaten). Neues von hier gewinnt. */
 function mergeWebPack(d, old) {
   if (!old || typeof old !== "object") return d;
@@ -6096,7 +6096,7 @@ function scanWishlist() {
   }
   for (const k in cache) if (!fehlt.includes(k) && !fertig.includes(k)) fertig.push(k);
   // Nächste Folge deiner laufenden Animes (für das Folgenbild bei „Weiter anschauen“)
-  // Folgen-Startbilder sind abgeschaltet (Wunsch: bei „Weiter anschauen“ nur das Banner)
+  // Folgen-Startbilder sind abgeschaltet
   const next = {};
   for (const a of []) {
     if (!a.awSlug || (a.status !== "schaue" && a.status !== "pausiert")) continue;
@@ -6119,7 +6119,7 @@ function handleScan(d) {
     const cat = awCatalog(), have = new Map(cat.map((c, i) => [c[0], i])); newKat = d.katalog.filter(x => !have.has(x.slug)).length;
     for (const x of d.katalog) { const row = [x.slug, x.titel || slugTitle(x.slug), x.cover || ""]; if (have.has(x.slug)) cat[have.get(x.slug)] = row; else cat.push(row); }
     localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); parts.push(d.katalog.length + " Animes im Katalog");
-    // Entscheidung Luftstern: der ganze Katalog gehört in die Liste → neue Katalog-Animes automatisch als Notiz (ohne Status) anlegen
+    // der ganze Katalog gehört in die Liste → neue Katalog-Animes automatisch als Notiz (ohne Status) anlegen
     if (!d.teil) setTimeout(() => { const have = new Set(animes.map(a => a.awSlug).filter(Boolean)); if (!IS_WEB && Store.mode && !addAllBusy && katItems().some(x => !x.mine && !have.has(x.slug))) addAllCatalog(true); }, 3000);
   }
   let upd = 0, cached = 0; const catArr = awCatalog();
@@ -6244,7 +6244,7 @@ function chooseStatus(title, cover, canLoad) {
     dl.showModal();
   });
 }
-/* Automatischer Abgleich (Wunsch Luftstern: keine Zeit, jeden Tag selbst zu scannen): Tampermonkey-Skript für aniworld.
+/* Automatischer Abgleich: Tampermonkey-Skript für aniworld.
    Öffnet höchstens im gewählten Abstand (Vorgabe 6 Stunden) einen Hintergrund-Tab mit ?atxauto=1. Dort läuft der Knopf-Code ohne Menü als schnelles Update und schließt den Tab. */
 function autoUserscript(h) {
   const code = decodeURIComponent(AW_BOOKMARKLET.slice("javascript:".length));
@@ -6284,7 +6284,7 @@ function openAwDialog(a) {
     catch (e) { const t = document.createElement("textarea"); t.value = AW_BOOKMARKLET; dl.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
     $("awCopyHint").hidden = false; toast("Link kopiert");
   };
-  $("awAutoBox").hidden = WEBF;   // Wunsch Luftstern: automatisches Skript nur für den Admin
+  $("awAutoBox").hidden = WEBF;   // automatisches Skript nur für den Admin
   if (WEBF) { $("awHandHint").textContent = "„Watchlist & Verlauf scannen“"; $("awAutoTxt").textContent = "Sobald du aniworld öffnest und der letzte Abgleich länger her ist als unten eingestellt, holt ein neuer Tab im Hintergrund deine Watchlist und deinen Verlauf und schließt sich danach wieder."; }
   { const t = +localStorage.getItem("at-auto-scan") || 0; $("awAutoLast").textContent = t ? "Letzter automatischer Abgleich: " + new Date(t).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + " Uhr" : ""; }
   $("awAutoH").value = localStorage.getItem("at-auto-h") || "6";
@@ -6351,13 +6351,13 @@ $("btnAw").onclick = () => { if (!Store.mode) { toast("Wähle zuerst einen Speic
 function routeAw(t, a) {
   let d = parseAniworld(t);
   if (!d) { toast("Das ist kein (vollständiger) kopierter aniworld-Text. Erst den Lesezeichen-Knopf auf aniworld klicken."); return false; }
-  // Freunde-Version (Webseite): nur eigene Watchlist und Verlauf übernehmen. Neue Animes, Katalog, Startseite und Bilder kommen nur aus Luftsterns Webseiten-Paket.
+  // Freunde-Version (Webseite): nur eigene Watchlist und Verlauf übernehmen. Neue Animes, Katalog, Startseite und Bilder kommen nur aus dem Webseiten-Paket des Admins.
   if (WEBF) {
     if (needLogin("Melde dich an, um deine Watchlist und deinen Verlauf zu übernehmen.")) return false;
     if (d.gesamt && !d.teil) d = { gesamt: true, watchlist: d.watchlist, verlauf: d.verlauf, bericht: d.bericht };
     else if (!(d.liste && !d.katalog)) { toast("Hier kannst du nur deine Watchlist und deinen Verlauf scannen."); return false; }
   }
-  if (!WEBF && !d.teil) autoUploadSoon(!!d.gesamt || !!d.slug);   // auch Einzel-Scan sofort hochladen (sonst fehlt es auf dem Handy)   // Wunsch Luftstern: nach dem Scan automatisch für Freunde hochladen
+  if (!WEBF && !d.teil) autoUploadSoon(!!d.gesamt || !!d.slug);   // auch Einzel-Scan sofort hochladen (sonst fehlt es auf dem Handy)   // nach dem Scan automatisch für Freunde hochladen
   if (d.bilder) { saveImgs(d.bilder).then(() => render()); delete d.bilder; }
   if (d.gesamt) { handleScan(d); return true; }
   if (d.liste) { handleAwList(d); return true; }
@@ -6403,14 +6403,14 @@ function routeAw(t, a) {
 const lsKeys = () => Object.keys(localStorage).filter(k => /^(at-|anime-tracker)/.test(k));
 function idbAll(open, store) { return open().then(db => new Promise(res => { const st = db.transaction(store).objectStore(store); const kr = st.getAllKeys(), vr = st.getAll(); vr.onsuccess = () => res(kr.result.map((k, i) => [k, vr.result[i]])); vr.onerror = () => res([]); })).catch(() => []); }
 const blobToData = b => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(""); r.readAsDataURL(b); });
-/* Automatische Sicherung (Wunsch Luftstern): einmal am Tag ohne Bilder nach „Anime-Sicherungen“,
+/* Automatische Sicherung: einmal am Tag ohne Bilder nach „Anime-Sicherungen“,
    der Server (Version 3) löscht automatische Sicherungen nach 14 Tagen. Nur im Server-Modus. */
 async function autoBackup() {
   if (Store.mode !== "server" || localStorage.getItem("at-auto-backup") === today()) return;
   try { const v = await (await fetch("/api/ping")).json(); if (!v || !(v.version >= 3)) return; } catch (e) { return; }
   try { if (await makeBackup(false, true)) localStorage.setItem("at-auto-backup", today()); } catch (e) {}
 }
-/* Listen und Einträge von localhost auf die Website mitnehmen (Wunsch Luftstern 16.12.): nur Animes, an denen du etwas gemacht hast
+/* Listen und Einträge von localhost auf die Website mitnehmen: nur Animes, an denen du etwas gemacht hast
    (Status, Liste, Bewertung, Notiz oder gesehene Folgen). Die übrigen Katalog-Animes zeigt die Website sowieso unter „Kein Status“. */
 function notesForWeb() { return animes.filter(a => a.status !== "keiner" || (a.lists || []).length || parseFloat(a.rating) > 0 || (a.notes || "").trim() || countEps(a).seen); }
 function exportNotesForWeb() {
@@ -6484,7 +6484,7 @@ async function loadBackup(file) {
   st.textContent = "✓ Wiederhergestellt: " + nl + " Einstellungen, " + na + " geladene Animes, " + ni + " Bilder. Der Tracker lädt neu …";
   setTimeout(() => location.reload(), 1500);
 }
-/* Knopf „Banner & Cover laden“ (Wunsch Luftstern, wie beim Scannen) */
+/* Knopf „Banner & Cover laden“ */
 function imgLists() {
   const mine = animes.filter(a => a.status !== "keiner" || (a.lists || []).length).map(a => ({ k: alKey(a.awSlug, a.title), title: a.title, id: a.anilistId, st: a.status }));
   const seen = new Set(mine.map(x => x.k)), home = [], kat = [];
@@ -6561,7 +6561,7 @@ $("btnImgs").onclick = () => {
   d.showModal();
 };
 $("imClose").onclick = () => $("imgDialog").close();
-/* Warteschlange (Wunsch Luftstern): nach dem Scan automatisch Notizen anlegen und Banner laden – über Nacht */
+/* Warteschlange: nach dem Scan automatisch Notizen anlegen und Banner laden – über Nacht */
 function imgOpts() { return { mine: $("imMine").checked, home: $("imHome").checked, kat: $("imKat").checked, all: document.querySelector('input[name="imMode"]:checked').value === "alle", addAll: $("imAddAll").checked, mal: $("imMal").checked }; }
 function getQueue() { try { return JSON.parse(localStorage.getItem("at-queue") || "null"); } catch (e) { return null; } }
 function queueWidget() {
@@ -6582,7 +6582,7 @@ async function runQueue() {
   if (bgStop) { bgStop = false; return; }
   await runImgLoad(q, true);
 }
-/* Banner-Lauf übersteht Neuladen (Wunsch Luftstern): Auftrag in at-imgrun, Herzschlag in at-imgrun-hb.
+/* Banner-Lauf übersteht Neuladen: Auftrag in at-imgrun, Herzschlag in at-imgrun-hb.
    Läuft er schon in einem anderen Tab, startet dieser Tab keinen zweiten (sonst teilen sich beide das AniList-Limit). */
 const IMG_TAB = Math.random().toString(36).slice(2);
 const imgRunOther = () => { try { const hb = JSON.parse(localStorage.getItem("at-imgrun-hb") || "null"); return hb && hb.id !== IMG_TAB && Date.now() - hb.t < 20000; } catch (e) { return false; } };
@@ -6623,7 +6623,7 @@ async function runImgLoad2(o, keep) {
       const now = list.filter(alNeeds).length; if (now >= left) break; left = now;
     }
     if (!bgStop) await ksSweep(list);
-    if (!bgStop && o.mal !== false) await malSweep(list, { all: o.all });   // Wunsch Luftstern: MyAnimeList-Wertungen gleich mit scannen
+    if (!bgStop && o.mal !== false) await malSweep(list, { all: o.all });   // MyAnimeList-Wertungen gleich mit scannen
   } finally {
     const seen = new Set(), L = list.filter(x => !seen.has(x.k) && seen.add(x.k)), ohne = L.filter(x => { const v = ALB[x.k]; return !alNeeds(x) && !(v && (v.u || v.kb)) && !x.aw; });
     addReport({ typ: "banner", gesamt: L.length, anilist: L.filter(x => ALB[x.k] && ALB[x.k].u).length, kitsu: L.filter(x => ALB[x.k] && !ALB[x.k].u && ALB[x.k].kb).length, ohneN: ohne.length, ohne: ohne.slice(0, 40).map(x => x.title), fehler: err || (list.some(alNeeds) ? list.filter(alNeeds).length + " nicht abgefragt" : ""), dauer: Date.now() - t0, gestoppt: bgStop });
@@ -6631,7 +6631,7 @@ async function runImgLoad2(o, keep) {
       if (el) { el.innerHTML = imgStepsHTML(0, 0, Date.now(), "", "").replace("Banner &amp; Cover · Ablauf", bgStop ? "Banner &amp; Cover · gestoppt" : "Banner &amp; Cover · fertig").replace(/<div class="sw-foot">[\s\S]*$/, ""); el.style.pointerEvents = ""; setTimeout(() => { if (!imgSteps && !alBusy) el.className = ""; }, 8000); }
       imgSteps = null; }
     alNext = 0; if (bgStop) toast("Gestoppt"); else toast("Banner fertig – Bericht in der Statistik"); bgStop = false;
-    if (!WEBF) autoUploadSoon(true);   // Wunsch Luftstern: geladene Banner automatisch für Freunde hochladen (auch nach Stopp)
+    if (!WEBF) autoUploadSoon(true);   // geladene Banner automatisch für Freunde hochladen (auch nach Stopp)
   }
   render();
 }
