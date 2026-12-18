@@ -3083,7 +3083,12 @@ async function loadMalScores(fresh) {
   if (!malDone) { malDone = true; if (malWaited) setTimeout(alRefresh, 0); }
   if (!d || !d.s) return 0; let n = 0;
   if (d.a) for (const k in d.a) { const x = d.a[k], v = ALB[k]; if (!x.id || (v && v.id && !v.off && (!x.fx || v.id === x.id))) continue;   // von Hand zugeordnet (fx) ersetzt auch eine falsche Zuordnung   // AniList-Zuordnung, von GitHub mit besserer Titelsuche gefunden
-    ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
+    ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i, x.i && x.i.sc ? { scs: "" } : {}) }); n++; }
+  if (d.x) for (const k in d.x) { const x = d.x[k], v = ALB[k] || {}; if (!x || !x.i || v.off) continue;   // Lücken füllen (IMDb-Wertung, TVmaze-Status/Sender), TMDB bleibt vorne
+    const i = Object.assign({}, v.i || {}); let ch = false;
+    if (!i.sc && x.i.sc) { i.sc = x.i.sc; i.scs = x.i.scs; ch = true; }
+    for (const f of ["st", "stu", "du", "ep"]) if (x.i[f] && (!i[f] || (Array.isArray(i[f]) && !i[f].length))) { i[f] = x.i[f]; ch = true; }
+    if (ch) { ALB[k] = Object.assign({}, v, { i, v5: 1, v6: 1 }); n++; } }
   if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1] && (x[2] == null || v.i.mm === x[2]))) continue; v.i.ms = x[0] || 0; if (x[2] != null) v.i.mm = x[2]; v.mt = x[1]; n++; }

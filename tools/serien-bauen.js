@@ -112,12 +112,14 @@ h2 = R(h2, 'replace(/\\/channel\\/(?:thumb|mobile|2x-mobile|desktop)\\//, "/chan
 h2 = R(h2, 'const row = [x.slug, x.titel || slugTitle(x.slug), x.cover || ""];', 'const row = [x.slug, x.titel || slugTitle(x.slug), x.cover || (have.has(x.slug) && cat[have.get(x.slug)][2]) || ""];');
 // TMDB statt AniList: Daten kommen aus mal.json (GitHub Action tools/tmdb.mjs), immer den neuesten Stand übernehmen
 h2 = R(h2, "if (!x.id || (v && v.id && !v.off && (!x.fx || v.id === x.id))) continue;", "if (!x.id || (v && v.off)) continue;");
-h2 = R(h2, 'if (i && i.sc) return { n: i.sc, txt: i.sc + " %", src: "AniList" };', 'if (i && i.sc) return { n: i.sc, txt: (i.sc / 10).toFixed(1).replace(".", ","), src: "TMDB" };');
+h2 = R(h2, 'if (i && i.sc) return { n: i.sc, txt: i.sc + " %", src: "AniList" };', 'if (i && i.sc) return { n: i.sc, txt: (i.sc / 10).toFixed(1).replace(".", ","), src: i.scs || "TMDB" };');
 h2 = h2.replace(/AniList/g, "TMDB");
 h2 = R(h2, 'esc(x.info || "aniworld")', 'esc(x.info || "S.to")');
 h2 = R(h2, '/url\\(/.test(art.css) ? "aniworld" : "keins"', '/url\\(/.test(art.css) ? "S.to" : "keins"');
 h2 = R(h2, '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Serien-Tracker/" title="Zum Serien Tracker" aria-label="Zum Serien Tracker">', '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Anime-Tracker/" title="Zum Anime Tracker" aria-label="Zum Anime Tracker">');
 h2 = R(h2, '<span>Serien</span></a>', '<span>Animes</span></a>');
+// Serien haben Sender, keine Studios
+for (const [f, to] of [['<span>Studio <b>', '<span>Sender <b>'], ['<div><b>Studio</b>', '<div><b>Sender</b>'], ['Studio: alle', 'Sender: alle'], ['kStu: "Studio"', 'kStu: "Sender"'], ['card("Studios", "laut TMDB"', 'card("Sender", "laut TMDB"'], ['dein Lieblings-Studio', 'dein Lieblings-Sender']]) h2 = R(h2, f, to);
 s = h2.replace("\u0000BM\u0000", lines[bi]);
 fs.writeFileSync(OUT, s);
 console.log("fehlend:", miss);
