@@ -987,7 +987,20 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .dh-top p { margin: 0; color: var(--muted); }
 /* ---------- Anime-Quiz ---------- */
 .qz-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; margin-top: 14px; }
-.qz-stage { padding: 22px; min-height: 420px; }
+.qz-stage.panel { padding: 22px; min-height: 420px; }
+.qz-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.qz-mode { text-align: left; background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 18px; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
+.qz-mode:hover { border-color: var(--accent); transform: translateY(-2px); }
+.qz-mi { width: 40px; height: 40px; border-radius: 10px; background: rgba(61,180,242,.12); color: var(--accent); display: grid; place-items: center; margin-bottom: 6px; }
+.qz-mode > b { font-size: 17px; color: var(--strong); } .qz-mode p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; flex: 1; }
+.qz-mb { margin-top: 8px; font-size: 12.5px; color: var(--muted); } .qz-mb b { color: var(--strong); }
+.qz-hl .qz-card { cursor: default; } .qz-hlb { max-width: 420px; margin: 16px auto 0; } .qz-hlb .qz-o { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; text-align: center; }
+.qz-down { display: inline-grid; transform: scaleY(-1); }
+.qz-btns { display: flex; gap: 10px; justify-content: center; }
+.qz-src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; } .qz-src > span { color: var(--muted); font-size: 13px; font-weight: 700; margin-right: 4px; }
+.qz-src button { background: var(--panel2); border: 0; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 99px; cursor: pointer; } .qz-src button.on { background: #fff; color: #0c1520; }
+.qz-src small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.qz-lbtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; } .qz-lbtabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; cursor: pointer; } .qz-lbtabs button.on { background: #fff; color: #0c1520; }
 .qz-intro p { margin: 0 0 18px; line-height: 1.55; color: var(--text); max-width: 560px; }
 .qz-me { display: flex; gap: 14px; margin-bottom: 20px; }
 .qz-me > div { background: var(--panel2); border-radius: 12px; padding: 12px 16px; min-width: 150px; }
@@ -1016,10 +1029,10 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .qz-big { font-size: 64px; font-weight: 800; color: var(--strong); line-height: 1.1; font-variant-numeric: tabular-nums; } .qz-end p { color: var(--muted); margin: 6px 0 22px; }
 .qz-side { padding: 18px; } .qz-side #qzLb { margin-top: 8px; } .qz-name { display: block; margin: 12px 0 14px; } .qz-name span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
 .qz-name input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--strong); padding: 9px 11px; font: inherit; }
-.qz-lb { list-style: none; margin: 10px 0 0; padding: 0; } .qz-lb li { display: grid; grid-template-columns: 24px 1fr auto 60px; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; font-size: 14px; }
+.qz-lb { list-style: none; margin: 10px 0 0; padding: 0; } .qz-lb li { display: grid; grid-template-columns: 24px 1fr auto 58px; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; font-size: 14px; }
 .qz-lb li.me { background: rgba(61,180,242,.12); } .qz-lb i { font-style: normal; color: var(--muted); font-weight: 800; } .qz-lb b { color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qz-lb span { color: var(--muted); font-size: 12px; } .qz-lb em { font-style: normal; text-align: right; font-weight: 800; color: var(--strong); font-variant-numeric: tabular-nums; }
-@media (max-width: 900px) { .qz-grid { grid-template-columns: 1fr; } .qz-stage { padding: 16px; } .qz-opts { grid-template-columns: 1fr; } .qz-4 { grid-template-columns: 1fr 1fr; } .qz-card { width: 46%; } .qz-vs { gap: 8px; } .qz-cov canvas { width: 170px; height: 240px; } }
+.qz-lb span { color: var(--muted); font-size: 12px; text-align: left; } .qz-lb em { font-style: normal; text-align: right; font-weight: 800; color: var(--strong); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .qz-grid { grid-template-columns: 1fr; } .qz-stage.panel { padding: 16px; } .qz-modes { grid-template-columns: 1fr 1fr; gap: 10px; } .qz-mode { padding: 14px; } .qz-mode p { font-size: 12px; } .qz-opts { grid-template-columns: 1fr; } .qz-4 { grid-template-columns: 1fr 1fr; } .qz-card { width: 46%; } .qz-vs { gap: 8px; } .qz-cov canvas { width: 170px; height: 240px; } }
 .lvl { display: flex; align-items: center; gap: 18px; margin: 22px 0 24px; background: var(--panel2); border: 1px solid rgba(255,255,255,.05); border-radius: 14px; padding: 14px 18px; }
 .lvl-badge { flex: none; width: 66px; height: 66px; border-radius: 12px; border: 2px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .lvl-badge small { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -3238,42 +3251,74 @@ function recItems(n) {
   try { localStorage.setItem("at-recs4", JSON.stringify({ u: mine.length, l })); } catch (e) {}
   return l;
 }
-/* =================== Anime-Quiz (Wunsch Luftstern): Cover erraten, Folgen vergleichen, Jahr; Bestenliste unter Freunden =================== */
-const QZ_N = 10, QZ_T = 15;
-let QZ = null, QZ_LB = null, QZ_TICK = null;
+/* =================== Anime-Quiz (Wunsch Luftstern): mehrere Modi, Bestenliste pro Modus unter Freunden =================== */
+const QZ_T = 15, QZ_BLITZ = 60;
+const QZ_MODES = [
+  { k: "mix", t: "Gemischt", d: "10 Fragen aus allen Arten: Cover, Folgen und Jahr.", ic: "layers", u: "Punkte" },
+  { k: "cover", t: "Cover raten", d: "Das Cover wird langsam schärfer. Wer früher rät, bekommt mehr Punkte.", ic: "tv", u: "Punkte" },
+  { k: "hl", t: "Mehr oder weniger", d: "Hat der nächste Anime mehr oder weniger Folgen? Bis zum ersten Fehler.", ic: "trend", u: "in Folge" },
+  { k: "year", t: "Jahr raten", d: "In welchem Jahr startete der Anime? 10 Fragen.", ic: "cal", u: "Punkte" },
+  { k: "blitz", t: "Zeitangriff", d: "60 Sekunden, so viele richtige Antworten wie möglich.", ic: "flame", u: "richtig" }
+];
+// Wunsch Luftstern: bei jedem Modus wählen, aus welchen Animes die Fragen kommen (alle wäre sonst zu schwer)
+const QZ_SRC = [["top", "Bekannte"], ["mine", "Meine Liste"], ["all", "Alle"]];
+let QZ_P = (() => { const v = localStorage.getItem("at-quiz-src"); return QZ_SRC.some(x => x[0] === v) ? v : "top"; })();
+const qzSrcT = p => (QZ_SRC.find(x => x[0] === p) || QZ_SRC[0])[1];
+const qzKey = (m, p) => p === "top" ? m : m + "." + p;
+const qzMode = k => QZ_MODES.find(m => m.k === k) || QZ_MODES[0];
+let QZ = null, QZ_LB = null, QZ_TICK = null, QZ_LBM = "mix";
 const qzRnd = n => Math.floor(Math.random() * n);
 function qzShuffle(l) { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = qzRnd(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; }
-function qzBest() { return +localStorage.getItem("at-quiz-best") || 0; }
+function qzBest(m) { const v = +localStorage.getItem("at-quiz-best-" + m) || 0; return m === "mix" ? Math.max(v, +localStorage.getItem("at-quiz-best") || 0) : v; }
+function qzBests() { const o = {}; for (const m of QZ_MODES) for (const [p] of QZ_SRC) { const k = qzKey(m.k, p), v = qzBest(k); if (v) o[k] = v; } return o; }
+function qzGames() { return +localStorage.getItem("at-quiz-games") || 0; }
 function qzName() { return (Cloud.user && Cloud.user.displayName) || "Spieler"; }   // Benutzername vom Konto (Lukes Wunsch)
-function qzPool() {
-  const all = katItems().filter(x => x.title && coverImg(x.cover, x.slug, ""));
-  const pop = x => { const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}; return (x.mine && x.mine.status !== "keiner" ? 1e6 : 0) + (i.mm || 0) + (i.ms || 0) * 2000; };
-  const top = all.sort((a, b) => pop(b) - pop(a)).slice(0, 300);
-  return top.length >= 12 ? top : all;
+function qzPool(src) {
+  const all = katItems().filter(x => x.title && coverImg(x.cover, x.slug, "")), own = x => x.mine && x.mine.status !== "keiner";
+  if (src === "mine") return all.filter(own);
+  if (src === "all") return all;   // ganzer Katalog; bekannte Animes kommen über qzPop öfter dran
+  const top = qzPop(all), have = new Set(top.map(x => x.slug)); return top.concat(all.filter(x => own(x) && !have.has(x.slug)));   // Bekannte + deine Liste
 }
-function qzMake() {
-  const pool = qzPool(); if (pool.length < 8) return null;
-  const used = new Set(), Q = [], pick = l => { for (let k = 0; k < 60; k++) { const x = l[qzRnd(l.length)]; if (!used.has(x.slug)) { used.add(x.slug); return x; } } return null; };
-  const others = (x, n) => qzShuffle(pool.filter(y => y.slug !== x.slug && y.title !== x.title)).slice(0, n);
-  const types = qzShuffle(["cover", "cover", "cover", "cover", "cover", "eps", "eps", "eps", "year", "year"]);
-  for (const t of types) {
-    if (t === "eps") {
-      const l = pool.filter(x => x.eps > 0); const a = pick(l), b = a && l.find(y => !used.has(y.slug) && y.eps > 0 && Math.abs(y.eps - a.eps) / Math.max(y.eps, a.eps) > 0.15);
-      if (a && b) { used.add(b.slug); Q.push({ t, q: "Welcher Anime hat mehr Folgen?", opts: [a, b], ok: a.eps > b.eps ? 0 : 1 }); continue; }
-    }
-    if (t === "year") {
-      const l = pool.filter(x => awYr(x.slug) > 1960); const a = pick(l);
-      if (a) { const y = awYr(a.slug), ys = new Set([y]); while (ys.size < 4) { const d = (qzRnd(6) + 1) * (Math.random() < .5 ? -1 : 1); if (y + d <= new Date().getFullYear()) ys.add(y + d); }
-        const opts = qzShuffle([...ys]); Q.push({ t, q: "In welchem Jahr startete dieser Anime?", a, opts, ok: opts.indexOf(y) }); continue; }
-    }
-    const a = pick(pool); if (!a) continue; const opts = qzShuffle([a, ...others(a, 3)]);
-    Q.push({ t: "cover", q: "Welcher Anime ist das?", a, opts, ok: opts.indexOf(a) });
+function qzPop(all) {
+  const pop = x => { const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}; return (i.mm || 0) + (i.ms || 0) * 3000; };
+  return all.slice().sort((a, b) => pop(b) - pop(a)).slice(0, 400);
+}
+function qzRecent() { try { return new Set(JSON.parse(localStorage.getItem("at-quiz-recent") || "[]")); } catch (e) { return new Set(); } }
+function qzSeen(slug) { try { const l = JSON.parse(localStorage.getItem("at-quiz-recent") || "[]").filter(x => x !== slug); l.push(slug); localStorage.setItem("at-quiz-recent", JSON.stringify(l.slice(-250))); } catch (e) {} }
+function qzQ(t, z) {
+  const pool = z.pool, used = z.used, pick = l => {
+    const P = z.pop && l === pool ? z.pop : null;
+    for (let k = 0; k < 120; k++) { const src = P && Math.random() < 0.5 ? P : l, x = src[qzRnd(src.length)]; if (x && !used.has(x.slug) && (k > 90 || !z.recent.has(x.slug))) { used.add(x.slug); qzSeen(x.slug); return x; } }
+    return null; };
+  if (t === "eps") {
+    const l = pool.filter(x => x.eps > 0); const a = pick(l), b = a && qzShuffle(l).find(y => !used.has(y.slug) && Math.abs(y.eps - a.eps) / Math.max(y.eps, a.eps) > 0.15);
+    if (a && b) { used.add(b.slug); return { t, q: "Welcher Anime hat mehr Folgen?", opts: [a, b], ok: a.eps > b.eps ? 0 : 1 }; }
   }
-  return Q.length >= 5 ? Q : null;
+  if (t === "year") {
+    const a = pick(pool.filter(x => awYr(x.slug) > 1960));
+    if (a) { const y = awYr(a.slug), ys = new Set([y]); while (ys.size < 4) { const d = (qzRnd(6) + 1) * (Math.random() < .5 ? -1 : 1); if (y + d <= new Date().getFullYear()) ys.add(y + d); }
+      const opts = qzShuffle([...ys]); return { t, q: "In welchem Jahr startete dieser Anime?", a, opts, ok: opts.indexOf(y) }; }
+  }
+  const a = pick(pool); if (!a) return null;
+  const rest = qzShuffle((z.all || pool).filter(y => y.slug !== a.slug && y.title !== a.title)).slice(0, 3), opts = qzShuffle([a, ...rest]);
+  return { t: "cover", q: "Welcher Anime ist das?", a, opts, ok: opts.indexOf(a) };
 }
-function qzStart() {
-  const Q = qzMake(); if (!Q) return toast("Für das Quiz fehlen noch Katalog-Daten");
-  QZ = { Q, i: 0, score: 0, right: 0, ans: null, t0: 0 }; qzShow();
+function qzNextQ(z) {
+  if (z.m === "hl") {
+    const l = z.pool.filter(x => x.eps > 0 && !z.used.has(x.slug)); if (!z.cur) { z.cur = l[qzRnd(l.length)]; if (!z.cur) return null; z.used.add(z.cur.slug); }
+    const b = qzShuffle(l).find(y => y.slug !== z.cur.slug && y.eps !== z.cur.eps); if (!b) return null; z.used.add(b.slug);
+    return { t: "hl", q: "Hat er mehr oder weniger Folgen?", a: z.cur, b, ok: b.eps > z.cur.eps ? 0 : 1 };
+  }
+  if (z.m === "blitz") { const t = ["cover", "cover", "year", "eps"][qzRnd(4)]; return qzQ(t, z) || qzQ("cover", z); }
+  if (z.i >= z.types.length) return null;
+  const t = z.types[z.i]; return qzQ(t, z) || qzQ("cover", z);
+}
+function qzStart(m) {
+  const P = QZ_P, mine = P === "mine", pool = qzPool(P);
+  if (pool.length < (mine ? 6 : 8)) { toast(mine ? "Dafür brauchst du mindestens 6 Animes mit Cover in deiner Liste" : "Für das Quiz fehlen noch Katalog-Daten"); $("qzStage").classList.remove("panel"); return; }
+  const types = m === "cover" ? Array(10).fill("cover") : m === "year" ? Array(10).fill("year") : qzShuffle(["cover", "cover", "cover", "cover", "eps", "eps", "eps", "year", "year", "year"]);
+  QZ = { m, p: P, pool, pop: P === "all" ? qzPop(pool) : null, recent: pool.length > 80 ? qzRecent() : new Set(), all: pool, used: new Set(), types, i: 0, n: 0, score: 0, right: 0, ans: null, t0: 0, end: m === "blitz" ? Date.now() + QZ_BLITZ * 1000 : 0, cur: null };
+  qzShow();
 }
 function qzPixel(cv, img, step) {
   const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -3284,85 +3329,108 @@ function qzPixel(cv, img, step) {
   const tc = t.getContext("2d"); tc.imageSmoothingEnabled = true; tc.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
   ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(t, 0, 0, w, h, 0, 0, W, H);
 }
-function qzOpt(x) { return `<span class="qz-ot">${esc(x.title)}</span>`; }
+function qzTopTxt(z) {
+  const M = { t: qzMode(z.m).t + " · " + qzSrcT(z.p) };
+  return z.m === "hl" ? `<span>${M.t}</span><b>${fmtN(z.right)} in Folge</b>` : z.m === "blitz" ? `<span>${M.t}</span><b>${fmtN(z.right)} richtig</b>`
+    : `<span>${M.t} · Frage ${z.i + 1} von ${z.types.length}</span><b>${fmtN(z.score)} Punkte</b>`;
+}
 function qzShow() {
-  clearInterval(QZ_TICK); const z = QZ, q = z.Q[z.i]; if (!q) return qzEnd();
-  z.ans = null; z.t0 = Date.now();
-  const head = `<div class="qz-top"><span>Frage ${z.i + 1} von ${z.Q.length}</span><b>${fmtN(z.score)} Punkte</b></div><div class="qz-time"><i id="qzBar"></i></div><h3 class="qz-q">${q.q}</h3>`;
+  clearInterval(QZ_TICK); const z = QZ; if (!z) return;
+  if (z.m === "blitz" && Date.now() >= z.end) return qzEnd();
+  const q = qzNextQ(z); if (!q) return qzEnd();
+  z.q = q; z.ans = null; z.t0 = Date.now(); z.n++;
+  const head = `<div class="qz-top">${qzTopTxt(z)}</div><div class="qz-time"><i id="qzBar"></i></div><h3 class="qz-q">${q.q}</h3>`;
   let body = "";
-  if (q.t === "cover") body = `<div class="qz-cov"><canvas id="qzCv" width="240" height="340"></canvas></div><div class="qz-opts">${q.opts.map((x, k) => `<button class="qz-o" data-qz="${k}">${qzOpt(x)}</button>`).join("")}</div>`;
+  if (q.t === "cover") body = `<div class="qz-cov"><canvas id="qzCv" width="240" height="340"></canvas></div><div class="qz-opts">${q.opts.map((x, k) => `<button class="qz-o" data-qz="${k}"><span class="qz-ot">${esc(x.title)}</span></button>`).join("")}</div>`;
   else if (q.t === "eps") body = `<div class="qz-vs">${q.opts.map((x, k) => `<button class="qz-card" data-qz="${k}"><span class="qz-ci">${awImg(x)}</span><b>${esc(x.title)}</b><em class="qz-n" hidden>${fmtN(x.eps)} Folgen</em></button>`).join('<span class="qz-or">oder</span>')}</div>`;
+  else if (q.t === "hl") body = `<div class="qz-vs qz-hl"><div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b><em class="qz-n">${fmtN(q.a.eps)} Folgen</em></div><span class="qz-or">vs</span>
+      <div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.b)}</span><b>${esc(q.b.title)}</b><em class="qz-n" id="qzHlN">? Folgen</em></div></div>
+      <div class="qz-opts qz-hlb"><button class="qz-o" data-qz="0">${ic("trend", 16)} Mehr</button><button class="qz-o" data-qz="1"><span class="qz-down">${ic("trend", 16)}</span> Weniger</button></div>`;
   else body = `<div class="qz-yr"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b></div><div class="qz-opts qz-4">${q.opts.map((y, k) => `<button class="qz-o" data-qz="${k}"><span class="qz-ot">${y}</span></button>`).join("")}</div>`;
   $("qzStage").innerHTML = head + body + `<div class="qz-foot" id="qzFoot"></div>`;
-  if (q.t === "cover") { const img = new Image(); img.referrerPolicy = "no-referrer"; img.onload = () => { q.img = img; qzPixel($("qzCv"), img, 34); }; img.onerror = () => { q.img = null; }; img.src = coverImg(q.a.cover, q.a.slug, ""); }
+  if (q.t === "cover") { const img = new Image(); img.referrerPolicy = "no-referrer"; img.onload = () => { q.img = img; if ($("qzCv")) qzPixel($("qzCv"), img, z.m === "blitz" ? 12 : 34); }; img.src = coverImg(q.a.cover, q.a.slug, ""); }
   QZ_TICK = setInterval(() => {
     if (!$("qzBar") || QZ !== z) return clearInterval(QZ_TICK);
+    if (z.m === "blitz") { const left = Math.max(0, (z.end - Date.now()) / 1000); $("qzBar").style.width = left / QZ_BLITZ * 100 + "%"; if (left <= 0) { clearInterval(QZ_TICK); qzEnd(); } return; }
     const el = (Date.now() - z.t0) / 1000, left = Math.max(0, 1 - el / QZ_T); $("qzBar").style.width = left * 100 + "%";
     if (q.t === "cover" && q.img && $("qzCv")) { const st = [34, 24, 17, 12, 8, 6][Math.min(5, Math.floor(el / 2.5))]; if (st !== q.st) { q.st = st; qzPixel($("qzCv"), q.img, st); } }
     if (left <= 0) qzAnswer(-1);
   }, 100);
 }
 function qzAnswer(k) {
-  const z = QZ; if (!z || z.ans != null) return; const q = z.Q[z.i]; z.ans = k; clearInterval(QZ_TICK);
+  const z = QZ; if (!z || z.ans != null) return; const q = z.q; z.ans = k;
+  if (z.m !== "blitz") clearInterval(QZ_TICK);
   const el = (Date.now() - z.t0) / 1000, ok = k === q.ok, pts = ok ? 50 + Math.round(150 * Math.max(0, 1 - el / QZ_T)) : 0;
-  z.score += pts; if (ok) z.right++;
+  if (ok) { z.right++; z.score += pts; }
   document.querySelectorAll("#qzStage [data-qz]").forEach(b => { const i = +b.dataset.qz; b.disabled = true; if (i === q.ok) b.classList.add("ok"); else if (i === k) b.classList.add("bad"); });
   document.querySelectorAll("#qzStage .qz-n").forEach(e => e.hidden = false);
+  if (q.t === "hl" && $("qzHlN")) $("qzHlN").textContent = fmtN(q.b.eps) + " Folgen";
   if (q.t === "cover" && q.img && $("qzCv")) qzPixel($("qzCv"), q.img, 0);
-  const sol = q.t === "cover" ? esc(q.a.title) : q.t === "year" ? q.opts[q.ok] : esc(q.opts[q.ok].title);
-  $("qzFoot").innerHTML = `<span class="qz-res ${ok ? "ok" : "bad"}">${ok ? `Richtig, +${pts} Punkte` : k < 0 ? `Zeit um. Richtig war: ${sol}` : `Falsch. Richtig war: ${sol}`}</span><button class="btn primary sm" data-qznext>${z.i + 1 < z.Q.length ? "Weiter" : "Ergebnis"}</button>`;
-  const top = $("qzStage").querySelector(".qz-top b"); if (top) top.textContent = fmtN(z.score) + " Punkte";
+  const top = $("qzStage").querySelector(".qz-top"); if (top) top.innerHTML = qzTopTxt(z);
+  if (z.m === "blitz") { setTimeout(() => { if (QZ === z) qzShow(); }, ok ? 450 : 1100); return; }
+  if (z.m === "hl") { if (ok) { z.cur = q.b; } else z.over = true; }
+  const sol = q.t === "cover" ? esc(q.a.title) : q.t === "year" ? q.opts[q.ok] : q.t === "hl" ? (q.ok === 0 ? "Mehr" : "Weniger") : esc(q.opts[q.ok].title);
+  const last = z.m === "hl" ? z.over : z.i + 1 >= z.types.length;
+  $("qzFoot").innerHTML = `<span class="qz-res ${ok ? "ok" : "bad"}">${ok ? (z.m === "hl" ? "Richtig" : `Richtig, +${pts} Punkte`) : k < 0 ? `Zeit um. Richtig war: ${sol}` : `Falsch. Richtig war: ${sol}`}</span><button class="btn primary sm" data-qznext>${last ? "Ergebnis" : "Weiter"}</button>`;
 }
 async function qzEnd() {
-  const z = QZ, best = qzBest(), nb = z.score > best;
-  if (nb) localStorage.setItem("at-quiz-best", z.score);
-  localStorage.setItem("at-quiz-games", (+localStorage.getItem("at-quiz-games") || 0) + 1);
-  $("qzStage").innerHTML = `<div class="qz-end"><span class="qz-k">Ergebnis</span><div class="qz-big">${fmtN(z.score)}</div><p>${z.right} von ${z.Q.length} richtig${nb ? " · neuer Rekord" : ` · dein Rekord: ${fmtN(Math.max(best, z.score))}`}</p>
-    <div class="qz-btns"><button class="btn primary" data-qzstart>Nochmal spielen</button></div></div>`;
-  QZ = null; await qzUpload(); qzLbDraw();
+  clearInterval(QZ_TICK); const z = QZ; if (!z) return; const M = qzMode(z.m), K = qzKey(z.m, z.p), val = z.m === "hl" || z.m === "blitz" ? z.right : z.score, best = qzBest(K), nb = val > best;
+  if (nb) localStorage.setItem("at-quiz-best-" + K, val);
+  localStorage.setItem("at-quiz-games", qzGames() + 1);
+  const sub = z.m === "hl" ? `${fmtN(z.right)} richtig in Folge` : z.m === "blitz" ? `${fmtN(z.right)} von ${fmtN(Math.max(0, z.n))} richtig in ${QZ_BLITZ} Sekunden` : `${z.right} von ${z.types.length} richtig`;
+  $("qzStage").innerHTML = `<div class="qz-end"><span class="qz-k">${M.t} · ${qzSrcT(z.p)}</span><div class="qz-big">${fmtN(val)}</div><p>${sub}${nb ? " · neuer Rekord" : ` · dein Rekord: ${fmtN(Math.max(best, val))}`}</p>
+    <div class="qz-btns"><button class="btn primary" data-qzstart="${z.m}">Nochmal spielen</button><button class="btn" data-qzmodes>Anderer Modus</button></div></div>`;
+  QZ = null; QZ_LBM = z.m; await qzUpload(); QZ_LB = null; qzLbDraw();
 }
 async function qzUpload() {
   if (!Cloud.uid || !Cloud.fs) return;
-  const F = Cloud.fs, name = qzName().trim() || "Spieler";
-  try { await F.setDoc(F.doc(Cloud.db, "quiz", Cloud.uid), { uid: Cloud.uid, name: name.slice(0, 24), best: qzBest(), games: +localStorage.getItem("at-quiz-games") || 0, t: Date.now() }); QZ_LB = null; }
+  const F = Cloud.fs, b = qzBests();
+  try { await F.setDoc(F.doc(Cloud.db, "quiz", Cloud.uid), { uid: Cloud.uid, name: qzName().slice(0, 24), best: b.mix || 0, b, games: qzGames(), t: Date.now() }); }
   catch (e) { if (e && e.code === "permission-denied") QZ_LB = "denied"; }
 }
 async function qzLbLoad() {
   if (!Cloud.uid || !Cloud.fs) { QZ_LB = "login"; return; }
   const F = Cloud.fs;
-  try { const snap = await F.getDocs(F.collection(Cloud.db, "quiz")); QZ_LB = snap.docs.map(d => d.data()).filter(x => x && x.best >= 0).sort((a, b) => b.best - a.best); }
+  try { const snap = await F.getDocs(F.collection(Cloud.db, "quiz")); QZ_LB = snap.docs.map(d => d.data()).filter(x => x && x.uid); }
   catch (e) { QZ_LB = e && e.code === "permission-denied" ? "denied" : "err"; }
 }
+const qzVal = (x, m) => (x.b && x.b[m]) || (m === "mix" ? x.best || 0 : 0);
 async function qzLbDraw() {
   const el = $("qzLb"); if (!el) return;
-  if (QZ_LB == null || Array.isArray(QZ_LB) && !QZ_LB.some(x => x.uid === Cloud.uid) && qzBest()) { if (QZ_LB == null) el.innerHTML = `<p class="hint">Lädt …</p>`; await qzLbLoad(); }
+  if (QZ_LB == null) { el.innerHTML = `<p class="hint">Lädt …</p>`; await qzLbLoad(); }
   let L = QZ_LB; const me = Array.isArray(L) && L.find(x => x.uid === Cloud.uid);
-  if (me && me.name !== qzName().slice(0, 24)) { await qzUpload(); await qzLbLoad(); L = QZ_LB; }   // Benutzername geändert: Eintrag nachziehen
-  el.innerHTML = L === "login" ? `<p class="hint">Melde dich an, dann kommst du mit deinem Rekord in die Bestenliste deiner Freunde.</p>`
+  const B = qzBests();
+  if (Array.isArray(L) && Object.keys(B).length && (!me || me.name !== qzName().slice(0, 24) || Object.keys(B).some(k => B[k] > qzVal(me, k)))) { await qzUpload(); await qzLbLoad(); L = QZ_LB; }
+  const m = QZ_LBM, M = qzMode(m), K = qzKey(m, QZ_P), R = Array.isArray(L) ? L.filter(x => qzVal(x, K) > 0).sort((a, b) => qzVal(b, K) - qzVal(a, K)) : [];
+  $("qzLbTabs") && ($("qzLbTabs").innerHTML = QZ_MODES.map(x => `<button class="${x.k === m ? "on" : ""}" data-qzlb="${x.k}">${x.t}</button>`).join(""));
+  el.innerHTML = L === "login" ? `<p class="hint">Melde dich an, dann kommst du mit deinen Rekorden in die Bestenliste deiner Freunde.</p>`
     : L === "denied" ? `<p class="hint">Die Bestenliste ist noch nicht freigeschaltet.</p>`
     : L === "err" ? `<p class="hint">Bestenliste gerade nicht erreichbar.</p>`
-    : !L.length ? `<p class="hint">Noch keine Einträge. Spiel eine Runde, dann stehst du ganz oben.</p>`
-    : `<ol class="qz-lb">${L.slice(0, 20).map((x, k) => `<li class="${x.uid === Cloud.uid ? "me" : ""}"><i>${k + 1}</i><b>${esc(x.name || "Spieler")}</b><span>${fmtN(x.games || 0)} ${x.games === 1 ? "Runde" : "Runden"}</span><em>${fmtN(x.best)}</em></li>`).join("")}</ol>`;
+    : !R.length ? `<p class="hint">Noch keine Einträge bei „${M.t}“ mit „${qzSrcT(QZ_P)}“. Spiel eine Runde, dann stehst du ganz oben.</p>`
+    : `<p class="hint qz-lbsrc">Fragen aus: ${qzSrcT(QZ_P)}</p><ol class="qz-lb">${R.slice(0, 20).map((x, k) => `<li class="${x.uid === Cloud.uid ? "me" : ""}"><i>${k + 1}</i><b>${esc(x.name || "Spieler")}</b><em>${fmtN(qzVal(x, K))}</em><span>${M.u}</span></li>`).join("")}</ol>`;
+}
+function qzModesHTML() {
+  return `<div class="qz-src"><span>Fragen aus</span>${QZ_SRC.map(([k, t]) => `<button class="${k === QZ_P ? "on" : ""}" data-qzsrc="${k}">${t}</button>`).join("")}<small>${QZ_P === "top" ? "Die bekanntesten Animes und deine Liste" : QZ_P === "mine" ? "Nur Animes aus deiner Liste" : "Der ganze aniworld-Katalog, am schwersten"}</small></div>
+  <div class="qz-modes">${QZ_MODES.map(m => { const b = qzBest(qzKey(m.k, QZ_P)); return `<button class="qz-mode" data-qzstart="${m.k}"><span class="qz-mi">${ic(m.ic, 20)}</span><b>${m.t}</b><p>${m.d}</p><span class="qz-mb">${b ? `Rekord: <b>${fmtN(b)}</b> ${m.u}` : "Noch nicht gespielt"}</span></button>`; }).join("")}</div>`;
 }
 function renderQuiz() {
   if ((QZ || $("qzStage") && $("qzStage").querySelector(".qz-end")) && $("qzStage")) return qzLbDraw();   // laufende Runde/Ergebnis nicht durch Hintergrund-Neuzeichnen zurücksetzen
   clearInterval(QZ_TICK); QZ = null;
   $("main").innerHTML = `<div class="wrap qzwrap">
-    <div class="ahead"><h2>Anime-Quiz</h2><span class="hint">${QZ_N} Fragen, ${QZ_T} Sekunden pro Frage</span></div>
+    <div class="ahead"><h2>Anime-Quiz</h2><span class="hint">${fmtN(qzGames())} ${qzGames() === 1 ? "Runde" : "Runden"} gespielt</span></div>
     <div class="qz-grid">
-      <div class="panel qz-stage" id="qzStage"><div class="qz-intro">
-        <p>Errate Animes am verpixelten Cover, schätze, welcher mehr Folgen hat, und in welchem Jahr er startete. Je schneller du antwortest, desto mehr Punkte gibt es.</p>
-        <div class="qz-me"><div><span>Dein Rekord</span><b>${fmtN(qzBest())}</b></div><div><span>Gespielte Runden</span><b>${fmtN(+localStorage.getItem("at-quiz-games") || 0)}</b></div></div>
-        <button class="btn primary" data-qzstart>Runde starten</button></div></div>
-      <aside class="panel qz-side"><b class="awct">${ic("trophy")} Bestenliste</b>
-        <div id="qzLb"></div></aside>
+      <div class="qz-stage" id="qzStage">${qzModesHTML()}</div>
+      <aside class="panel qz-side"><b class="awct">${ic("trophy")} Bestenliste</b><div class="qz-lbtabs" id="qzLbTabs"></div><div id="qzLb"></div></aside>
     </div></div>`;
   qzLbDraw();
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-qz],[data-qznext],[data-qzstart]"); if (!b || !$("qzStage")) return;
-  if (b.hasAttribute("data-qzstart")) return qzStart();
-  if (b.hasAttribute("data-qznext")) { if (QZ) { QZ.i++; qzShow(); } return; }
+  const b = e.target.closest("[data-qz],[data-qznext],[data-qzstart],[data-qzmodes],[data-qzlb],[data-qzsrc]"); if (!b || !$("qzStage")) return;
+  if (b.hasAttribute("data-qzsrc")) { QZ_P = b.dataset.qzsrc; localStorage.setItem("at-quiz-src", QZ_P); $("qzStage").innerHTML = qzModesHTML(); return qzLbDraw(); }
+  if (b.hasAttribute("data-qzlb")) { QZ_LBM = b.dataset.qzlb; return qzLbDraw(); }
+  if (b.hasAttribute("data-qzmodes")) { QZ = null; $("qzStage").classList.remove("panel"); $("qzStage").innerHTML = qzModesHTML(); return; }
+  if (b.hasAttribute("data-qzstart")) { $("qzStage").classList.add("panel"); return qzStart(b.dataset.qzstart || "mix"); }
+  if (b.hasAttribute("data-qznext")) { if (QZ) { if (QZ.m === "hl" && QZ.over) return qzEnd(); QZ.i++; qzShow(); } return; }
   qzAnswer(+b.dataset.qz);
 });
 
