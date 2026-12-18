@@ -3088,6 +3088,7 @@ async function loadMalScores(fresh) {
     const i = Object.assign({}, v.i || {}); let ch = false;
     if (!i.sc && x.i.sc) { i.sc = x.i.sc; i.scs = x.i.scs; ch = true; }
     for (const f of ["st", "stu", "du", "ep"]) if (x.i[f] && (!i[f] || (Array.isArray(i[f]) && !i[f].length))) { i[f] = x.i[f]; ch = true; }
+    if (x.u && !v.u && !v.kb && v.tb !== x.u) { v.tb = x.u; ch = true; }   // Ersatz-Banner (TVmaze), wenn TMDB keins hat
     if (ch) { ALB[k] = Object.assign({}, v, { i, v5: 1, v6: 1 }); n++; } }
   if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
