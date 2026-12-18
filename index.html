@@ -227,7 +227,7 @@ html, body { overflow-x: clip; }
 .wr-t-green { background: #17a878; --wb: #0f1824; }
 .wr-t-pink { background: #e24a8d; --wb: #ffd166; }
 /* Deko: große Formen, Cover-Collage, Banner */
-.wr-bg { position: absolute; inset: -20px; background-size: cover; background-position: center; filter: blur(2px); opacity: .32; }
+.wr-bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(36px) saturate(1.4); opacity: .6; }
 .wr-shape { position: absolute; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
 .wr-t-yellow .wr-shape { background: rgba(23,26,36,.08); }
 .wr-sq { position: absolute; background: rgba(0,0,0,.14); pointer-events: none; transform: rotate(18deg); border-radius: 24px; }
@@ -851,6 +851,10 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .eprow.flash { background: rgba(61,180,242,.16) !important; transition: background .3s; }
 .umenu-wrap[hidden], .hauth[hidden] { display: none; }
 .hright { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.wrtop { display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; color: #fff; font: inherit; font-size: 15px; font-weight: 700; padding: 9px 16px; border-radius: 999px; cursor: pointer; transition: background .15s; white-space: nowrap; }
+.wrtop:hover { background: rgba(255,255,255,.08); }
+.wrtop .ico { color: var(--accent); }
+@media (max-width: 1100px) { .wrtop span { display: none; } .wrtop { width: 38px; height: 38px; padding: 0; justify-content: center; background: var(--panel2); } }
 /* Glocke: neue Folgen von Animes aus deiner Liste (wie die Benachrichtigungen bei aniworld) */
 .bellwrap { position: relative; }
 .bellnum { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e5484d; color: #fff; font: 700 11px/18px inherit; font-style: normal; text-align: center; border: 2px solid var(--header); box-sizing: content-box; }
@@ -1421,13 +1425,12 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
     <div class="schips"><button data-sf="alle" class="on">Alle</button><button data-sf="mine">Meine Liste</button><button data-sf="kat">Katalog</button><button data-sf="genre">Genres &amp; Listen</button></div>
     <div id="sPop" class="spop" hidden></div>
   </div>
-  <div class="hright"><div class="bellwrap" id="bellWrap" hidden><button class="uavatar bellbtn" id="bellBtn" title="Neue Folgen" aria-label="Neue Folgen" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bellnum" id="bellNum" hidden></i></button><div class="umenu bellmenu" id="bellMenu" hidden></div></div><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
+  <div class="hright"><button class="wrtop" id="btnWrap" data-wrapped title="Dein Anime-Jahr in Zahlen" aria-label="Jahresrückblick"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span>Jahresrückblick</span></button><div class="bellwrap" id="bellWrap" hidden><button class="uavatar bellbtn" id="bellBtn" title="Neue Folgen" aria-label="Neue Folgen" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><i class="bellnum" id="bellNum" hidden></i></button><div class="umenu bellmenu" id="bellMenu" hidden></div></div><div class="hauth" id="hAuth" hidden><button class="hlogin" id="hLogin">Anmelden</button><button class="hreg" id="hReg">Registrierung</button></div>
   <div class="umenu-wrap" id="uWrap"><button class="uavatar" id="uBtn" title="Menü" aria-label="Menü" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><i class="udot" id="uDot" hidden></i></button>
   <div class="umenu" id="uMenu" hidden>
     <div class="umhead"><div id="umAcc" hidden><span class="umacc">Dein Konto</span><span class="umname" id="umName"></span></div><b id="umTitle">Anime Tracker</b><div class="storage" id="storage"></div></div>
     <button class="umi" id="btnCloud" hidden title="Anmelden: deine Liste wird in deinem Konto gespeichert und ist auf jedem Gerät da"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg><span><b id="btnCloudT">Anmelden</b></span></button>
     <button class="umi" id="btnAw" title="Daten, Watchlist oder Verlauf von aniworld übernehmen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span><b id="btnAwT">aniworld-Abgleich</b></span></button>
-    <button class="umi" id="btnWrap" data-wrapped title="Dein Anime-Jahr in Zahlen"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span><b>Jahresrückblick</b></span></button>
     <button class="umi" id="btnNach" title="Folgen nachtragen (ohne heutiges Datum abhaken)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg><span><b>Folgen nachtragen</b></span></button>
     <button class="umi" id="btnImgs" title="Banner &amp; Cover neu laden (AniList, Kitsu)"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>Banner &amp; Cover</b></span></button>
     <button class="umi" id="btnAdmin" hidden title="Admin-Modus dieses Browsers"><svg class="ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><span><b>Admin-Modus</b></span></button>
@@ -3112,7 +3115,7 @@ function recItems(n) {
   const mine = animes.filter(a => a.status !== "keiner");
   if (!mine.length) return [];
   const key = mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0);
-  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs3") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
+  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs4") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
   if (REC_CACHE && REC_CACHE.k === key) return REC_CACHE.l;
   /* Wunsch Luftstern: Animes, die deinen geschauten ähnlich sind, ohne feste Ausschlüsse.
      Ähnlichkeit = gemeinsame Genres (Jaccard) + gleiches Studio + ähnliche Zeit; gewichtet danach, wie gut dir der Anime gefiel. */
@@ -3137,18 +3140,22 @@ function recItems(n) {
       const sc = sim * s2.w; if (sc > best) { best = sc; by = s2.a; }
     }
     if (!by) continue;
-    out.push({ slug: x.slug, title: x.title, cover: x.cover, score: best + (ms ? (ms - 7) * 0.08 : -0.05), why: "Ähnlich wie " + by.title });
+    out.push({ slug: x.slug, title: x.title, cover: x.cover, score: best + (ms ? (ms - 7) * 0.08 : -0.05), by: by.file, why: "Ähnlich wie " + by.title });
   }
   out.sort((p, q) => q.score - p.score);
   { const seen = new Set(), base = t => t.toLowerCase().replace(/^the\s+/, "").split(/\s*[:\-–(]|\s+(season|staffel|movie|film|the movie|director|hallow|brotherhood)\b/)[0].trim().slice(0, 14);   // pro Reihe nur einer
     const keep = []; for (const r of out) { const b = base(r.title); if (seen.has(b)) continue; seen.add(b); keep.push(r); } out.length = 0; out.push(...keep); }
-  // jeden Tag etwas anders: aus den ähnlichsten 60 gemischt, die stärksten zuerst
-  const top = out.slice(0, 60), day = +today().replace(/-/g, ""); let seed = day;
-  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-  const l = top.map((r, k) => ({ r, k: k + rnd() * 20 })).sort((p, q) => p.k - q.k).map(z => z.r).slice(0, n || 24)
-    .map(r => ({ slug: r.slug, title: r.title, cover: r.cover, why: r.why }));
+  /* Wunsch Luftstern: nicht alles von denselben paar Animes ableiten. Pro Anime aus deiner Liste höchstens 2 Empfehlungen, reihum verteilt; welche Animes drankommen, wechselt jeden Tag. */
+  let seed = +today().replace(/-/g, ""); const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const groups = new Map(); for (const r of out) { if (!groups.has(r.by)) groups.set(r.by, []); const g = groups.get(r.by); if (g.length < 6) g.push(r); }
+  const order = [...groups.values()].map(g => ({ g, k: rnd() * 2 - g[0].score })).sort((p, q) => p.k - q.k).map(z => z.g);
+  const picked = [], used = new Set();
+  for (let round = 0; round < 2 && picked.length < (n || 24); round++) for (const g of order) {
+    if (picked.length >= (n || 24)) break; const c = g.filter(r => !used.has(r.slug)); if (!c.length) continue;
+    const r = c[Math.min(c.length - 1, Math.floor(rnd() * Math.min(3, c.length)))]; used.add(r.slug); picked.push(r); }
+  const l = picked.map(r => ({ slug: r.slug, title: r.title, cover: r.cover, why: r.why }));
   REC_CACHE = { k: key, l };
-  try { localStorage.setItem("at-recs3", JSON.stringify({ u: mine.length, l })); } catch (e) {}
+  try { localStorage.setItem("at-recs4", JSON.stringify({ u: mine.length, l })); } catch (e) {}
   return l;
 }
 function recHTML() {
@@ -3188,7 +3195,6 @@ function wrapData(Y) {
     genres: Object.entries(genre).sort((p, q) => q[1] - p[1]).slice(0, 5), studio: Object.entries(studio).sort((p, q) => q[1] - p[1])[0],
     neu: per.filter(p => p.neu).length, done: per.filter(p => p.done).length, rated, first: per.slice().sort((p, q) => (p.first || "").localeCompare(q.first || ""))[0] };
 }
-function wrapBan(a) { if (!a) return ""; return alBanner(a.awSlug, a.title) || xBan(ALB[alKey(a.awSlug, a.title)]) || ""; }
 function wrapCov(a) { return a ? coverImg(a.cover, a.awSlug, "") : ""; }
 function wrImg(a, cls) { const u = wrapCov(a); return u ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<span${cls ? ` class="${cls}"` : ""}></span>`; }
 function wrMosaic(list) { const L = list.filter(a => wrapCov(a)); if (!L.length) return ""; const out = []; for (let k = 0; k < 40; k++) out.push(wrImg(L[k % L.length])); return `<div class="wr-mos">${out.join("")}</div><div class="wr-shade"></div>`; }
@@ -3206,7 +3212,7 @@ function wrapSlides(D) {
     ${st.length ? `<div class="wr-stack">${st.map((a, k) => wrImg(a).replace(/^<(img|span)/, `<$1 style="left:${k * 17}%;transform:rotate(${(k - 2) * 6}deg);z-index:${5 - Math.abs(k - 2)}"`)).join("")}</div>` : ""}
     <div class="wr-row"><div><b>${wrCnt(D.neu)}</b><span>neu angefangen</span></div><div><b>${wrCnt(D.done)}</b><span>fertig geschaut</span></div></div>
     ${D.first ? `<p class="wr-p wr-dim">Dein erster Anime ${D.Y}: <b>${esc(D.first.a.title)}</b> am ${dd(D.first.first)}.</p>` : ""}` }); }
-  if (top) S.push({ t: "dark", bg: wrapBan(top) || wrapCov(top), h: `<div class="wr-k">Dein Anime des Jahres</div>
+  if (top) S.push({ t: "dark", bg: wrapCov(top), h: `<div class="wr-k">Dein Anime des Jahres</div>
     <div class="wr-top1"><span class="wr-rank">#1</span>${wrImg(top)}<div><b>${esc(top.title)}</b><span>${wrCnt(D.per[0].n)} Folgen</span></div></div>
     <ol class="wr-list">${D.per.slice(1, 5).map((p, k) => `<li><i>${k + 2}</i>${wrapCov(p.a) ? wrImg(p.a) : "<span class='wr-noimg'></span>"}<b>${esc(p.a.title)}</b><em>${f(p.n)}</em></li>`).join("")}</ol>` });
   if (D.genres.length) { const mx = D.genres[0][1]; S.push({ t: "yellow", deco: sh(55, -12, 300) + sq(-12, 80, 140), h: `<div class="wr-k">Deine Genres</div><div class="wr-mid">${esc(D.genres[0][0])}</div><div class="wr-l">war dein Ding.</div>
