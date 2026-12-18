@@ -1,0 +1,85 @@
+const fs = require("fs");
+const SRC = process.argv[2], OUT = process.argv[3];
+const lines = fs.readFileSync(SRC, "utf8").split("\n");
+const bi = lines.findIndex(l => l.startsWith("const AW_BOOKMARKLET = "));
+const L = lines[bi];
+const a = L.indexOf("encodeURIComponent(") + 19, b = L.lastIndexOf('.replace("__TRACKER_URL__"');
+let lit = L.slice(a, b); if (lit.endsWith(")")) lit = lit.slice(0, -1);
+let src = eval(lit);
+let miss = [];
+const R = (s, from, to, all) => { if (!s.includes(from)) { miss.push(from.slice(0, 60)); return s; } return all === false ? s.replace(from, to) : s.split(from).join(to); };
+const RX = (s, re, to) => { if (!re.test(s)) { miss.push(String(re).slice(0, 60)); return s; } return s.replace(re, to); };
+
+// ---- Lesezeichen: aniworld -> S.to ----
+src = R(src, "\\/anime\\/(?:stream\\/)?", "\\/serie\\/");
+src = R(src, 'a[href*="/anime/"]', 'a[href*="/serie/"]');
+src = R(src, "/\\/anime\\//", "/\\/serie\\//");
+src = R(src, "'/anime/'+", "'/serie/'+");
+src = R(src, "if(location.hostname.indexOf('aniworld')<0){alert('Bitte zuerst aniworld öffnen.');return}", "if(!document.querySelector('a[href^=\"/serie/\"],a[href^=\"/serien\"]')){alert('Bitte zuerst S.to öffnen.');return}");
+src = R(src, "animekalender", "serienkalender");
+src = R(src, "kl=findLink(docs,/^\\/(animes|katalog)\\/?$|alle animes|katalog/i)||'/animes'", "kl='/serien'");
+src = R(src, "katalog:/^\\/(animes|katalog)/.test(U.pathname)", "katalog:/^\\/(serien|katalog)\\/?$/.test(U.pathname)");
+src = R(src, "#season-nav [data-season-pill]", "[data-season-pill]");
+src = R(src, "h1.series-hero__title", ".show-header-wrapper h1");
+src = R(src, "const ds=q('.series-desc',d0)", "const ds=q('.series-description .description-text',d0)");
+src = R(src, ".series-genre-tag", ".show-header-wrapper a[href^=\"/genre/\"]");
+src = R(src, "'.series-hero__meta'", "'.show-header-wrapper h1 + p'");
+src = R(src, "D.querySelector('.series-hero')", "D.querySelector('.show-header-wrapper')");
+src = R(src, "d0.querySelector('.series-hero')", "d0.querySelector('.show-header-wrapper')");
+src = R(src, "window.open(TRACKER,'animetracker')", "window.open(TRACKER,'serientracker')");
+// Bilder: Links immer auf https://serienstream.to, geladen wird aber von der offenen S.to-Seite
+src = R(src, "const absu=u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.origin).href:''}catch(e){return''}};", "const absu=u=>{try{if(!u||/^data:/.test(u))return'';const x=new URL(u,location.origin);return x.origin===location.origin?'https://serienstream.to'+x.pathname+x.search:x.href}catch(e){return''}};const here=u=>{try{const x=new URL(u,location.origin);return /serienstream\\.to$/.test(x.hostname)?location.origin+x.pathname+x.search:x.href}catch(e){return u}};");
+src = R(src, "const r=await fetch(u,{credentials:'include'});if(!r.ok)return'';const bm=", "const r=await fetch(here(u),{credentials:'include'});if(!r.ok)return'';const bm=");
+// Kalender-API: Cover-Links und Serien-Pfade
+src = R(src, "if(x.cover_url)cv=new URL(x.cover_url,location.origin).href", "if(x.cover_url)cv=absu(x.cover_url+(/\\?/.test(x.cover_url)?'':'?format=jpg'))");
+src = R(src, "cover=new URL(img.getAttribute('src'),location.origin).href", "cover=absu(img.getAttribute('src'))");
+// Texte
+src = src.replace(/Diesen Anime/g, "Diese Serie").replace(/Anime-Kalender/g, "Serienkalender").replace(/Anime-Seite/g, "Serien-Seite")
+  .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
+  .replace(/(?<![A-Za-z_$.\/])aniworld(?![A-Za-z.\\])/g, "S.to");
+lines[bi] = 'const AW_BOOKMARKLET = "javascript:" + encodeURIComponent(' + JSON.stringify(src) + L.slice(b);
+
+// ---- Rest der Seite ----
+let s = lines.join("\n");
+const rest = [
+  ['"anime-tracker-notes"', '"serien-tracker-notes"'],
+  ['indexedDB.open("anime-tracker", 1)', 'indexedDB.open("serientracker", 1)'],
+  ['indexedDB.open("anime-tracker-img", 1)', 'indexedDB.open("serientracker-img", 1)'],
+  ['indexedDB.open("anime-tracker-aw", 1)', 'indexedDB.open("serientracker-aw", 1)'],
+  ['"users", uid, "notes"', '"users", uid, "serien"'],
+  ['"users", Cloud.uid, "notes"', '"users", Cloud.uid, "serien"'],
+  ['"meta", "einstellungen"', '"meta", "serien-einstellungen"'],
+  ['F.doc(Cloud.db, "quiz", Cloud.uid)', 'F.doc(Cloud.db, "serienquiz", Cloud.uid)'],
+  ['F.collection(Cloud.db, "quiz")', 'F.collection(Cloud.db, "serienquiz")'],
+  ['"/contents/paket-lite.json"', '"/contents/serien/paket-lite.json"'],
+  ['"/contents/webpaket.json"', '"/contents/serien/webpaket.json"'],
+  ['fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json"', 'fetch("mal.json"'],
+  ['if (!/^https:\\/\\/([a-z0-9-]+\\.)*aniworld\\.[a-z]+$/i.test(e.origin)) return;', 'if (!/^https?:\\/\\/(\\d+\\.\\d+\\.\\d+\\.\\d+|([a-z0-9-]+\\.)*(s|serienstream|serien|sto)\\.[a-z]+)(:\\d+)?$/i.test(e.origin)) return;'],
+  ['l.href = "firebase-sdk.js"', 'l.href = "../firebase-sdk.js"'],
+  ['import("./firebase-sdk.js")', 'import("../firebase-sdk.js")'],
+  ['href="datenschutz.html"', 'href="../datenschutz.html"'],
+  ['async function anilist(query, variables) {', 'async function anilist(query, variables) {\n  throw new Error("AniList ist im Serien Tracker aus");'],
+  ['https://aniworld.to/anime/', 'https://serienstream.to/serie/'],
+  ['https://aniworld.to/animes', 'https://serienstream.to/serien'],
+  ['// @match        https://aniworld.to/*', '// @match        https://serienstream.to/*\n// @match        http://186.2.175.5/*'],
+  ['// @match        https://*.aniworld.to/*', '// @match        https://*.serienstream.to/*'],
+];
+const head = s.slice(0, s.indexOf(lines[bi])), tail = s.slice(s.indexOf(lines[bi]) + lines[bi].length);
+let h2 = head + "\u0000BM\u0000" + tail;
+for (const [f, t] of rest) h2 = R(h2, f, t);
+h2 = h2.split("aniworld\\.to").join("serienstream\\.to").split("aniworld.to").join("serienstream.to");
+// Speicher-Schlüssel trennen (GitHub-Admin bleibt gemeinsam)
+h2 = h2.replace(/(["'`])at-(?!gh-token|gh-repo|gh-admin-uid)/g, "$1st-");
+// Fremd-APIs (AniList, MAL, Kitsu) aus
+h2 = R(h2, "<script>if (/github", "<script>\nconst _fetch0 = window.fetch.bind(window);\nwindow.fetch = (u, o) => /anilist\\.co|jikan\\.moe|kitsu\\.(io|app)|myanimelist\\.net/.test(String((u && u.url) || u)) ? Promise.reject(new Error(\"Für Serien aus\")) : _fetch0(u, o);\nif (/github", false);
+// Sichtbare Texte
+h2 = h2.replace(/Anime Tracker/g, "Serien Tracker").replace(/Anime-Tracker-/g, "Serien-Tracker-")
+  .replace(/\b([Dd])iesen Anime\b/g, "$1iese Serie").replace(/\b([Dd])en Anime\b/g, "die Serie").replace(/\b([Dd])er Anime\b/g, "die Serie").replace(/\b([Dd])em Anime\b/g, "der Serie")
+  .replace(/\b([Ee])inen Anime\b/g, "$1ine Serie").replace(/\b([Ee])in Anime\b/g, "$1ine Serie").replace(/\b([Kk])ein Anime\b/g, "$1eine Serie").replace(/\b([Jj])eden Anime\b/g, "$1ede Serie").replace(/\b([Jj])eder Anime\b/g, "$1ede Serie")
+  .replace(/\bAnime-Kalender\b/g, "Serienkalender").replace(/\bAnime-Jahr\b/g, "Serien-Jahr")
+  .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
+  .replace(/auf aniworld/g, "auf S.to").replace(/"aniworld-Scan"/g, '"S.to-Scan"').replace(/\["aw", "aniworld"\]/g, '["aw", "S.to"]').replace(/"Banner: aniworld"/g, '"Banner: S.to"')
+  .replace(/(?<![A-Za-z_$.\/"'])aniworlds(?![A-Za-z])/g, "S.tos").replace(/(?<![A-Za-z_$.\/"'])aniworld(?=[-\s,.)“:<]|$)/gm, "S.to");
+s = h2.replace("\u0000BM\u0000", lines[bi]);
+fs.writeFileSync(OUT, s);
+console.log("fehlend:", miss);
