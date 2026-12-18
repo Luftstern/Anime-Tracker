@@ -2730,6 +2730,16 @@ if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
 { const sbw = () => document.documentElement.style.setProperty("--sbw", (window.innerWidth - document.documentElement.clientWidth) + "px"); sbw(); addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); }   // Breite der Bildlaufleiste, damit 100vw nicht übersteht
 if (IS_WEB) { document.documentElement.classList.add("isweb"); try { if (FB_CONFIG && !localStorage.getItem("at-cloud-uid")) { $("uWrap").hidden = true; $("hAuth").hidden = false; } } catch (e) {} }   // Freunde-Version: keine Lade-Anzeige unten links
 let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}"); } catch (e) {}
+/* Banner/Infos-Speicher: passt er nicht mehr in localStorage (Serien: über 9.000 Einträge), liegt er in IndexedDB und ist nach dem Neuladen sofort wieder da */
+function albDB() { return new Promise((res, rej) => { const r = indexedDB.open("anime-tracker-alb", 1); r.onupgradeneeded = () => r.result.createObjectStore("alb"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+let albT = 0, albInIdb = false;
+function albSave() { clearTimeout(albT); albT = setTimeout(async () => { const j = JSON.stringify(ALB);
+  if (!albInIdb) { try { localStorage.setItem("at-al-banner", j); return; } catch (e) { albInIdb = true; try { localStorage.removeItem("at-al-banner"); } catch (x) {} } }
+  try { const db = await albDB(); db.transaction("alb", "readwrite").objectStore("alb").put(j, "alb"); } catch (e) {} }, 300); }
+var albIdbDone = !!Object.keys(ALB).length;
+if (!albIdbDone) (async () => { try { const db = await albDB(); const j = await new Promise(r => { const q = db.transaction("alb").objectStore("alb").get("alb"); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
+    if (j) { albInIdb = true; const o = JSON.parse(j); for (const k in o) if (!ALB[k] || (o[k].t || 0) > (ALB[k].t || 0)) ALB[k] = o[k]; } } catch (e) {}
+  albIdbDone = true; if (malWaited) setTimeout(alRefresh, 0); })();
 const alKey = (slug, title) => slug || "t:" + normTitle(title || "");
 function xBan(v) { return (v && !v.off && (v.kb || v.tb)) || ""; }   // Kitsu-, sonst TMDB-Banner
 function alBanner(slug, title) { const v = ALB[alKey(slug, title)]; return (v && v.v5 && v.u) || ""; }
@@ -2877,11 +2887,11 @@ function alInfo(a) { const v = ALB[alKey(a.awSlug, a.title)], i = (v && v.i) || 
 function airingText(a, short) {
   const i = alInfo(a); if (!i || !i.nx) return "";
   const ms = i.nx.at * 1000 - Date.now(); if (ms < -36e5) return "";
-  if (ms <= 0) return "Folge " + i.nx.e + " läuft gerade an";
+  if (ms <= 0) return "Folge " + (i.nx.e || i.nx.ep) + " läuft gerade an";
   const h = ms / 36e5, d = Math.floor(h / 24);
   const t = d >= 2 ? d + " Tagen" : d === 1 ? "1 Tag " + Math.floor(h - 24) + " Std." : h >= 1 ? Math.floor(h) + " Std." : Math.max(1, Math.round(ms / 6e4)) + " Min.";
   const when = new Date(i.nx.at * 1000).toLocaleString("de-DE", { weekday: "short", hour: "2-digit", minute: "2-digit" });
-  return short ? "Folge " + i.nx.e + " in " + t : "Folge " + i.nx.e + " in " + t + " (" + when + " Uhr)";
+  return short ? "Folge " + (i.nx.e || i.nx.ep) + " in " + t : "Folge " + (i.nx.e || i.nx.ep) + " in " + t + " (" + when + " Uhr)";
 }
 function alCover(slug) { const v = ALB[slug]; if (!v || !v.v5) return ""; if (v.c) return v.c; const m = /media\.kitsu\.(?:app|io)\/anime\/(?:cover_images\/(\d+)|(\d+)\/cover_image)\//.exec(v.kb || ""); return m ? "https://media.kitsu.app/anime/poster_images/" + (m[1] || m[2]) + "/large.jpg" : ""; }   // ohne AniList-Cover: Kitsu-Poster
 let lastAlErr = "", alBatch = +localStorage.getItem("at-al-batch") || 15, alBusy = false, alNext = 0, alErr = "", alStatus = "noch nicht abgefragt";
@@ -2928,7 +2938,7 @@ async function fetchAlBanners(list) {
       if (!j || !j.data) { alErr = "HTTP " + r.status + (j && j.errors && j.errors[0] ? ": " + j.errors[0].message : ""); break; } // nichts als „kein Banner“ speichern
       const d = j.data; let gotHere = 0;
       part.forEach((x, k) => { let m = d["a" + k]; if (m && m.media) m = alPick(m.media.filter(Boolean), x.title); const cv = (m && m.coverImage && (m.coverImage.extraLarge || m.coverImage.large)) || ""; const _o = ALB[x.k] || {}; ALB[x.k] = { fixId: _o.fixId, mal: (m && m.idMal) || _o.mal || 0, mt: _o.mt, u: (m && m.bannerImage) || "", c: cv, t: Date.now(), v5: 1, v6: 1, id: x.id || (m && m.id) || "", i: m ? { ms: (_o.i || {}).ms || 0, sc: m.averageScore || 0, yr: m.seasonYear || 0, du: m.duration || 0, ep: m.episodes || 0, st: m.status || "", stu: ((m.studios && m.studios.nodes) || []).map(z => z.name).slice(0, 2), nx: m.nextAiringEpisode ? { e: m.nextAiringEpisode.episode, at: m.nextAiringEpisode.airingAt } : null } : null }; if ((m && m.bannerImage) || cv) gotHere++; });
-      try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
+      albSave();
       got += gotHere; done += part.length; i += part.length;
       label("lädt " + done + "/" + todo.length + " …"); if (gotHere) alRefresh();
       if (i < todo.length) await wsleep(pause);
@@ -2958,7 +2968,7 @@ async function malSweep(list, run) {   // run = aus „Banner & Cover“ gestart
   if (run) for (let i = 0; malBusy && i < 600; i++) await wsleep(1000);
   if (malBusy || (!run && Date.now() < malNext) || bgStop) return;
   malBusy = true; let n = 0, done = 0; const t0 = Date.now();
-  const save = () => { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} };
+  const save = () => albSave();
   try {
     const first = new Set((list || []).map(x => x.k)), keys = run || !(!IS_WEB || WEB_ADMIN) ? [...first] : Object.keys(ALB);
     const noId = keys.filter(k => { const v = ALB[k]; return v && v.id && v.mal === undefined && !v.off; });
@@ -2991,7 +3001,7 @@ async function ksSweep(list) {
       if (v0.mal > 0) {   // zuerst genau über die MyAnimeList-Nummer
         let mj = null; try { const r = await fetch("https://kitsu.app/api/edge/mappings?filter[externalSite]=myanimelist/anime&filter[externalId]=" + v0.mal + "&include=item&fields[anime]=coverImage", { headers: { Accept: "application/vnd.api+json" } }); if (r.ok) mj = await r.json(); } catch (e) {}
         const it = mj && (mj.included || []).find(y => y.type === "anime"), c = it && it.attributes && it.attributes.coverImage, u = c && (c.original || c.large);
-        if (u && !/default/i.test(u)) { v0.kb = u; v0.kt = Date.now(); ALB[x.k] = v0; got++; try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); await wsleep(700); continue; }
+        if (u && !/default/i.test(u)) { v0.kb = u; v0.kt = Date.now(); ALB[x.k] = v0; got++; albSave(); alRefresh(); await wsleep(700); continue; }
       }
       let j = null;
       for (const host of ["https://kitsu.app", "https://kitsu.io"]) {
@@ -3003,7 +3013,7 @@ async function ksSweep(list) {
       const L = (j.data || []).map(d => { const at = d.attributes || {}; return { title: { romaji: at.canonicalTitle, english: (at.titles || {}).en || (at.titles || {}).en_jp }, synonyms: Object.values(at.titles || {}).concat(at.abbreviatedTitles || []), img: at.coverImage && (at.coverImage.original || at.coverImage.large) }; });
       const m = L.find(y => alSim(x.title, y) >= 0.6 && y.img && /\/anime\/(\d+\/)?cover_images?\//.test(y.img) && !/default/i.test(y.img));   // Kitsu-Standardbanner (Wald) ausschließen
       const v = ALB[x.k] || {}; v.kb = (m && m.img) || ""; v.kt = Date.now(); ALB[x.k] = v; if (v.kb) got++;
-      try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
+      albSave();
       if (v.kb) alRefresh();
       await wsleep(700);
     }
@@ -3060,7 +3070,10 @@ setTimeout(() => awProbe(0), 0);
 /* MAL-Wertungen fertig vom Server (GitHub holt sie täglich über Jikan, mal.json), weil api.jikan.moe in manchen Netzen gesperrt ist */
 var malP = null, malDone = !IS_WEB, malWaited = false;
 /* Banner-Daten (mal.json) kommen gleich: bis dahin dunkler Hintergrund statt kurz das Cover als Banner */
-function banWait(slug) { if (malDone || !slug) return false; malWaited = true; return true; }
+/* Neuladen auf einer Serien-/Animeseite: kurz warten, bis Banner, Infos und Folgen-Daten da sind, statt die Seite erst halb und dann fertig zu zeigen */
+var bootWait = IS_WEB && !!(PAGE0 && /^(detail|preview)$/.test(PAGE0.v));
+if (bootWait) { const t0 = Date.now(); const iv = setInterval(() => { if ((albIdbDone && AWC_OK && (malDone || Object.keys(ALB).length > 0)) || Date.now() - t0 > 2500) { clearInterval(iv); bootWait = false; render(); } }, 40); }
+function banWait(slug) { if (!slug || (malDone && albIdbDone !== false)) return false; malWaited = true; return true; }
 async function loadMalScores(fresh) {
   if (fresh || !malP) malP = fetch(IS_WEB ? "mal.json" : "https://luftstern.github.io/Anime-Tracker/mal.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await malP;
@@ -3071,7 +3084,7 @@ async function loadMalScores(fresh) {
   if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
   for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1] && (x[2] == null || v.i.mm === x[2]))) continue; v.i.ms = x[0] || 0; if (x[2] != null) v.i.mm = x[2]; v.mt = x[1]; n++; }
-  if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
+  if (n) { albSave(); alRefresh(); }
   return n;
 }
 setTimeout(loadMalScores, 0);
@@ -3788,6 +3801,7 @@ function render() {
   try { alSweep(); } catch (e) {}
   renderNav();
   if (!Store.mode) return renderWelcome();
+  if (bootWait && (view === "detail" || view === "preview" || pendingPv)) { $("main").innerHTML = ""; return; }
   savePage();
   if (view === "detail") return renderDetail();
   if (view === "list") return renderList();
@@ -4864,7 +4878,7 @@ document.addEventListener("click", e => {
   if (id) { ALB[k] = { fixId: id }; toast("AniList-Eintrag " + id + " gesetzt, lade Banner …"); }
   else if (!v.trim()) { ALB[k] = { u: "", c: "", t: Date.now(), v5: 1, off: 1 }; toast("Kein AniList-Banner mehr für diesen Anime"); }
   else { toast("Das ist kein AniList-Link"); return; }
-  try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (x) {}
+  albSave();
   alNext = 0; const y = scrollY; render(); scrollTo(0, y);
 });
 function renderPreview() {
@@ -5234,7 +5248,7 @@ function bindDetail(a, r) {
     if (id) { a.anilistId = id; delete ALB[k]; scheduleSave(a); toast("AniList-Eintrag " + id + " gesetzt, lade Banner …"); }
     else if (!v.trim()) { ALB[k] = { u: "", c: "", t: Date.now(), v5: 1, off: 1 }; toast("Kein AniList-Banner mehr für diesen Anime"); }
     else { toast("Das ist kein AniList-Link"); return; }
-    try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
+    albSave();
     alNext = 0; const y = scrollY; render(); scrollTo(0, y);
   };
   if ($("dNewOk")) $("dNewOk").onclick = () => { a.newEps = 0; scheduleSave(a); render(); };
@@ -5914,7 +5928,7 @@ function liteWebPack(d) {
 async function applyWebPack(d, full) {
   await AWC_READY;
   if (Array.isArray(d.katalog)) { const cat = awCatalog(), have = new Map(cat.map((c, i) => [c[0], i])); d.katalog.forEach(c => { const i = have.get(c[0]); if (i == null) cat.push(c); else if (!cat[i][2] && c[2]) cat[i][2] = c[2]; }); localStorage.setItem("at-aw-catalog", JSON.stringify(cat)); }
-  if (d.alb) { for (const k in d.alb) { const o = ALB[k], n = d.alb[k]; if (!o || (!o.u && !o.kb && (n.u || n.kb)) || (!o.i && n.i) || (!o.v5 && n.v5) || ((n.t || 0) > (o.t || 0) && !o.fixId)) ALB[k] = n; /* neuere Daten aus dem Paket übernehmen, spart AniList-Anfragen */ } try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}  if (typeof loadMalScores === "function") setTimeout(loadMalScores, 0); }
+  if (d.alb) { for (const k in d.alb) { const o = ALB[k], n = d.alb[k]; if (!o || (!o.u && !o.kb && (n.u || n.kb)) || (!o.i && n.i) || (!o.v5 && n.v5) || ((n.t || 0) > (o.t || 0) && !o.fixId)) ALB[k] = n; /* neuere Daten aus dem Paket übernehmen, spart AniList-Anfragen */ } albSave();  if (typeof loadMalScores === "function") setTimeout(loadMalScores, 0); }
   if (d.home) { const h = awHome(); if (!h || new Date(h.zeit) < new Date(d.home.zeit)) localStorage.setItem("at-aw-home", JSON.stringify(d.home)); }
   if (d.aw) { try { const db = await awDB(), tx = db.transaction("aw", "readwrite"), st = tx.objectStore("aw");
       for (const k in d.aw) { const x = full ? d.aw[k] : liteToAw(d.aw[k]), o = AWC[k]; awmPut(k, x.d);
@@ -6660,7 +6674,7 @@ async function runImgLoad2(o, keep) {
   if (!list.length) return toast("Nichts ausgewählt");
   if (o.all) list.forEach(x => { const v = ALB[x.k]; if (v && !v.off) { if (v.fixId) ALB[x.k] = { fixId: v.fixId }; else delete ALB[x.k]; } });
   else list.forEach(x => { const v = ALB[x.k]; if (v && !v.u && !v.off) { delete v.v6; if (v.kb === "") delete v.kb; } });
-  try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {}
+  albSave();
   toast("Lade Banner für " + fmtN(list.length) + " Animes …");
   imgSteps = [{ k: "AniList", l: "Banner & Infos von AniList", st: "wait", i: fmtN(list.length) + " Animes" }, { k: "Kitsu", l: "Fehlende Banner von Kitsu", st: "wait" }].concat(o.mal !== false ? [{ k: "MyAnimeList", l: "Wertungen von MyAnimeList", st: "wait" }] : []);
   alWidget(0, 0, Date.now(), alBusy || ksBusy ? "Wartet, bis das laufende Laden fertig ist …" : "Startet …", false, "AniList");

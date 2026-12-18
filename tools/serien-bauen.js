@@ -60,6 +60,7 @@ const rest = [
   ['indexedDB.open("anime-tracker", 1)', 'indexedDB.open("serientracker", 1)'],
   ['indexedDB.open("anime-tracker-img", 1)', 'indexedDB.open("serientracker-img", 1)'],
   ['indexedDB.open("anime-tracker-aw", 1)', 'indexedDB.open("serientracker-aw", 1)'],
+  ['indexedDB.open("anime-tracker-alb", 1)', 'indexedDB.open("serientracker-alb", 1)'],
   ['"users", uid, "notes"', '"users", uid, "serien"'],
   ['"users", Cloud.uid, "notes"', '"users", Cloud.uid, "serien"'],
   ['"meta", "einstellungen"', '"meta", "serien-einstellungen"'],
