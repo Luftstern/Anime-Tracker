@@ -2044,7 +2044,8 @@ async function cloudInit() {
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
-      renderNav(); try { bellUpdate(); } catch (e) {} if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
+      renderNav(); try { bellUpdate(); } catch (e) {} if (document.querySelector("#main .intro")) render();   // Einstieg zeigt den Konto-Schritt passend zur Anmeldung
+      if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
       if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) location.reload();   // Konto gewechselt: Admin-Modus an/aus
     });
   } catch (e) { console.warn("Konto nicht verfügbar", e); $("btnCloud").hidden = true; Cloud.off = true; $("uWrap").hidden = false; $("hAuth").hidden = true; }

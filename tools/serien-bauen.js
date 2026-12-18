@@ -87,6 +87,16 @@ h2 = h2.replace('[55, "Otaku"]', '[55, "Binge-Watcher"]').replace(/(?<![A-Za-z_$
   .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
   .replace(/auf aniworld/g, "auf S.to").replace(/"aniworld-/g, '"S.to-').replace(/\["aw", "aniworld"\]/g, '["aw", "S.to"]').replace(/"Banner: aniworld"/g, '"Banner: S.to"')
   .replace(/(?<![A-Za-z_$.\/"'])aniworlds(?![A-Za-z])/g, "S.tos").replace(/(?<![A-Za-z_$.\/"'])aniworld(?=[-\s,.)“:<]|$)/gm, "S.to");
+// Serien: keine AniList/Kitsu/MAL-Läufe (sonst hängt die Anzeige bei 0/1)
+h2 = R(h2, "async function fetchAlBanners(list) {\n", "async function fetchAlBanners(list) {\n  return;\n", false);
+h2 = R(h2, "async function ksSweep(list) {\n", "async function ksSweep(list) {\n  return;\n", false);
+h2 = R(h2, "async function malSweep(list, run) {", "async function malSweep(list, run) {\n  return;", false);
+h2 = R(h2, "async function runImgLoad2(o, keep) {\n", "async function runImgLoad2(o, keep) {\n  return toast(\"Banner & Infos für Serien kommen später über TMDB\");\n", false);
+// S.to-Cover: es gibt keinen Ersatz, also nie abschalten und langsame Bilder weiterladen lassen
+h2 = RX(h2, /function awImgOff\(\) \{ return IS_WEB && [^}]*\}/, "function awImgOff() { return false; }");
+h2 = R(h2, 'if (Date.now() - im.dataset.wt > 7000) { im.removeAttribute("data-ws"); imgFail(im, true); }', 'if (Date.now() - im.dataset.wt > 7000 && im.src.includes("/channel/2x-desktop/") && !im.dataset.lo) { im.dataset.lo = 1; im.removeAttribute("data-ws"); im.src = im.src.replace("/channel/2x-desktop/", "/channel/desktop/"); }');
+h2 = R(h2, 'esc(x.info || "aniworld")', 'esc(x.info || "S.to")');
+h2 = R(h2, '/url\\(/.test(art.css) ? "aniworld" : "keins"', '/url\\(/.test(art.css) ? "S.to" : "keins"');
 h2 = R(h2, '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Serien-Tracker/" title="Zum Serien Tracker" aria-label="Zum Serien Tracker">', '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Anime-Tracker/" title="Zum Anime Tracker" aria-label="Zum Anime Tracker">');
 h2 = R(h2, '<span>Serien</span></a>', '<span>Animes</span></a>');
 s = h2.replace("\u0000BM\u0000", lines[bi]);
