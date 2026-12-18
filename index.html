@@ -3854,12 +3854,12 @@ function awParts() {
   while (k < B.length && B[k].items.length === 1 && !/episod|folge|weiter/i.test(B[k].titel)) { const it = B[k].items[0]; out.hero.push({ ...it, title: it.titel && it.titel !== it.slug ? it.title : B[k].titel }); k++; }
   if (!out.hero.length && B[0] && B[0].titel === "Startseite") { out.hero = B[0].items.filter(x => x.s == null).slice(0, 8); k = 1; }
   for (const b of B.slice(k)) {
-    if (/kommentar|community|forum|fragen|news|neuigkeit|user des monats|rangliste|diskussion|bewertungen/i.test(b.titel)) continue;
+    if (/kommentar|community|forum|fragen|news|neuigkeit|user des monats|rangliste|diskussion|bewertungen|^top \d+$/i.test(b.titel)) continue;
     if (h.plan && b.titel === h.plan.titel) continue;   // Wochenplan hat ein eigenes Feld
     const withEp = b.items.filter(x => x.s != null && x.e != null).length;
     if (/weiter\s*(an)?schauen|weiterschauen|zuletzt/i.test(b.titel)) out.cont = out.cont || b;
     else if (!out.eps && (/neu(e|este)?\s*(episoden|folgen)/i.test(b.titel) || withEp >= b.items.length * 0.6 && b.items.length >= 4)) out.eps = b;
-    else if (b.items.length <= 12) out.lists.push(b);
+    else if (b.items.length <= 12 && !/angesagt|^neu auf/i.test(b.titel)) out.lists.push(b);   // „Angesagt“ und „Neu auf …“ immer als Reihe, auch mit wenigen Einträgen
     else out.rows.push(b);
   }
   // Neueste Episoden direkt aus aniworlds Liste (mit Sprachen und Tagen), nicht aus der allgemeinen Erkennung
