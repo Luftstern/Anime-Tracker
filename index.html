@@ -985,54 +985,76 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .dh-top small { color: var(--accent); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; font-size: 11px; }
 .dh-top h1 { margin: 4px 0 4px; color: var(--strong); font-size: 28px; font-weight: 800; }
 .dh-top p { margin: 0; color: var(--muted); }
-/* ---------- Anime-Quiz ---------- */
-.qz-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; margin-top: 14px; }
-.qz-stage.panel { padding: 22px; min-height: 420px; }
-.qz-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
-.qz-mode { text-align: left; background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 18px; color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, transform .15s; }
-.qz-mode:hover { border-color: var(--accent); transform: translateY(-2px); }
-.qz-mi { width: 40px; height: 40px; border-radius: 10px; background: rgba(61,180,242,.12); color: var(--accent); display: grid; place-items: center; margin-bottom: 6px; }
-.qz-mode > b { font-size: 17px; color: var(--strong); } .qz-mode p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; flex: 1; }
-.qz-mb { margin-top: 8px; font-size: 12.5px; color: var(--muted); } .qz-mb b { color: var(--strong); }
-.qz-hl .qz-card { cursor: default; } .qz-hlb { max-width: 420px; margin: 16px auto 0; } .qz-hlb .qz-o { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; text-align: center; }
-.qz-down { display: inline-grid; transform: scaleY(-1); }
-.qz-btns { display: flex; gap: 10px; justify-content: center; }
-.qz-src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; } .qz-src > span { color: var(--muted); font-size: 13px; font-weight: 700; margin-right: 4px; }
-.qz-src button { background: var(--panel2); border: 0; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 99px; cursor: pointer; } .qz-src button.on { background: #fff; color: #0c1520; }
-.qz-src small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
-.qz-lbtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; } .qz-lbtabs button { background: var(--panel2); border: 0; color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 99px; cursor: pointer; } .qz-lbtabs button.on { background: #fff; color: #0c1520; }
-.qz-intro p { margin: 0 0 18px; line-height: 1.55; color: var(--text); max-width: 560px; }
-.qz-me { display: flex; gap: 14px; margin-bottom: 20px; }
-.qz-me > div { background: var(--panel2); border-radius: 12px; padding: 12px 16px; min-width: 150px; }
-.qz-me span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; } .qz-me b { font-size: 26px; color: var(--strong); font-variant-numeric: tabular-nums; }
-.qz-top { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-weight: 700; } .qz-top b { color: var(--strong); font-variant-numeric: tabular-nums; }
-.qz-time { height: 6px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 10px 0 16px; overflow: hidden; } .qz-time i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transition: width .1s linear; }
-.qz-q { margin: 0 0 16px; font-size: 20px; color: var(--strong); }
-.qz-cov { display: flex; justify-content: center; margin-bottom: 16px; } .qz-cov canvas { width: 200px; height: 283px; border-radius: 10px; background: var(--panel2); }
-.qz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.qz-o { background: var(--panel2); border: 1px solid rgba(255,255,255,.06); color: var(--strong); border-radius: 10px; padding: 13px 14px; font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
-.qz-4 .qz-o { text-align: center; font-size: 18px; }
-.qz-o:hover:not(:disabled) { border-color: var(--accent); }
+/* ---------- Anime-Quiz (Unslop 18.12.: ruhige Flächen, Cover-Wand als Moment, Pixel-Leiste als Signatur) ---------- */
+.qz-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; margin-top: 16px; }
+.qzh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: 28px; overflow: hidden; }
+.qzh-t h3 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; color: var(--strong); font-weight: 700; }
+.qzh-t p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: 14px; max-width: 420px; }
+.qzh-a { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .qzh-a span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.qzh-wall { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; transform: rotate(-4deg) translateX(12px); margin: -12px -40px -12px 0; }
+.qzh-wall canvas { width: 100%; aspect-ratio: 120/170; height: auto; border-radius: 6px; background: var(--panel2); opacity: .0; transition: opacity .3s; }
+.qzh-wall canvas.on { opacity: 1; } .qzh-wall canvas:nth-child(n+7) { transform: translateX(-28px); }
+.qz-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 28px 0 4px; } .qz-bar h4 { margin: 0; font-size: 16px; color: var(--strong); font-weight: 700; }
+.qz-seg { display: inline-flex; background: var(--panel2); border-radius: 10px; padding: 4px; gap: 4px; }
+.qz-seg button { background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 7px; cursor: pointer; transition: color .15s, background-color .15s; }
+.qz-seg button:hover { color: var(--strong); } .qz-seg button.on { background: var(--panel); color: var(--strong); box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+.qz-srch { margin: 0 0 12px; color: var(--muted); font-size: 12px; text-align: right; }
+.qz-ml { display: flex; flex-direction: column; background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; overflow: hidden; }
+.qz-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto 16px; align-items: center; gap: 12px; padding: 14px 16px; background: none; border: 0; border-top: 1px solid rgba(255,255,255,.06); color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background-color .15s; }
+.qz-row:first-child { border-top: 0; } .qz-row:hover { background: var(--panel2); } .qz-row:hover .qz-rc { color: var(--accent); }
+.qz-ri { width: 36px; height: 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.08); display: grid; place-items: center; color: var(--muted); }
+.qz-rt b { display: block; color: var(--strong); font-size: 15px; font-weight: 600; } .qz-rt small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.qz-rr { text-align: right; } .qz-rr b { display: block; color: var(--strong); font-size: 16px; font-variant-numeric: tabular-nums; } .qz-rr small { color: var(--muted); font-size: 12px; }
+.qz-rc { color: var(--muted); display: grid; transition: color .15s; }
+.qz-stage.panel { padding: 24px; min-height: 440px; border-radius: 16px; }
+.qz-top { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); font-size: 13px; font-weight: 600; }
+.qz-top b { color: var(--strong); font-size: 18px; font-variant-numeric: tabular-nums; } .qz-top small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.qz-px { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 12px 0 0; }
+.qz-px i { height: 8px; border-radius: 2px; background: rgba(255,255,255,.08); } .qz-px i.cur { background: rgba(255,255,255,.32); }
+.qz-px i.ok { background: #4cbe6e; } .qz-px i.bad { background: #e8555f; }
+.qz-px.big { max-width: 320px; margin: 20px auto 0; } .qz-px.big i { height: 16px; border-radius: 3px; }
+.qz-time { height: 4px; border-radius: 99px; background: rgba(255,255,255,.06); margin: 8px 0 24px; overflow: hidden; }
+.qz-time i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 99px; transition: width .1s linear, background-color .3s; } .qz-time i.low { background: #e8555f; }
+.qz-split { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 28px; align-items: start; }
+.qz-cov canvas, .qz-cov .qz-ci { width: 240px; height: 341px; border-radius: 12px; background: var(--panel2); display: block; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.qz-q { margin: 4px 0 16px; font-size: 22px; line-height: 1.25; color: var(--strong); font-weight: 700; } .qz-q.c { text-align: center; }
+.qz-sub { margin: -8px 0 16px; color: var(--muted); }
+.qz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .qz-col { grid-template-columns: 1fr; }
+.qz-o { display: flex; align-items: center; gap: 12px; background: var(--panel2); border: 1px solid rgba(255,255,255,.06); color: var(--strong); border-radius: 10px; padding: 12px 14px; font: inherit; font-weight: 600; font-size: 15px; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s, transform .1s; }
+.qz-o:hover:not(:disabled) { border-color: rgba(61,180,242,.6); } .qz-o:active:not(:disabled) { transform: scale(.99); }
+.qz-4 .qz-o { font-size: 20px; font-variant-numeric: tabular-nums; }
+.qz-stage kbd { flex: none; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); border-bottom-width: 2px; color: var(--muted); font: 600 11px/20px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; background: rgba(0,0,0,.15); }
+.btn kbd { margin-left: 6px; color: inherit !important; border-color: rgba(0,0,0,.2) !important; background: rgba(0,0,0,.08) !important; height: 18px !important; line-height: 16px !important; }
 .qz-ot { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.qz-o.ok, .qz-card.ok { background: rgba(76,190,110,.18); border-color: #4cbe6e; } .qz-o.bad, .qz-card.bad { background: rgba(232,85,95,.16); border-color: #e8555f; }
+.qz-o.ok, .qz-card.ok { background: rgba(76,190,110,.16); border-color: #4cbe6e; } .qz-o.bad, .qz-card.bad { background: rgba(232,85,95,.14); border-color: #e8555f; }
 .qz-o:disabled, .qz-card:disabled { cursor: default; }
-.qz-vs { display: flex; align-items: center; justify-content: center; gap: 16px; }
-.qz-or { color: var(--muted); font-weight: 800; font-size: 13px; }
-.qz-card { width: 190px; background: var(--panel2); border: 1px solid rgba(255,255,255,.06); border-radius: 12px; padding: 10px; color: var(--strong); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 8px; text-align: left; transition: border-color .15s; }
-.qz-card:hover:not(:disabled) { border-color: var(--accent); }
+.qz-vs { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.qz-or { color: var(--muted); font-weight: 600; font-size: 13px; }
+.qz-card { width: 200px; background: var(--panel2); border: 1px solid rgba(255,255,255,.06); border-radius: 14px; padding: 10px 10px 12px; color: var(--strong); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 10px; text-align: left; transition: border-color .15s, background-color .15s; }
+.qz-card:hover:not(:disabled) { border-color: rgba(61,180,242,.6); } .qz-hl .qz-card { cursor: default; }
 .qz-ci { display: block; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; background: var(--panel); } .qz-ci img, .qz-ci .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
-.qz-card b { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .qz-n { font-style: normal; color: var(--accent); font-weight: 800; font-size: 14px; }
-.qz-yr { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 16px; } .qz-yr .qz-ci { width: 150px; } .qz-yr b { color: var(--strong); text-align: center; }
-.qz-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; min-height: 36px; }
-.qz-res { font-weight: 700; } .qz-res.ok { color: #4cbe6e; } .qz-res.bad { color: #e8555f; }
-.qz-end { text-align: center; padding: 40px 0; } .qz-k { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-.qz-big { font-size: 64px; font-weight: 800; color: var(--strong); line-height: 1.1; font-variant-numeric: tabular-nums; } .qz-end p { color: var(--muted); margin: 6px 0 22px; }
-.qz-side { padding: 18px; } .qz-side #qzLb { margin-top: 8px; } .qz-name { display: block; margin: 12px 0 14px; } .qz-name span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-.qz-name input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--strong); padding: 9px 11px; font: inherit; }
-.qz-lb { list-style: none; margin: 10px 0 0; padding: 0; } .qz-lb li { display: grid; grid-template-columns: 24px 1fr auto 58px; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; font-size: 14px; }
-.qz-lb li.me { background: rgba(61,180,242,.12); } .qz-lb i { font-style: normal; color: var(--muted); font-weight: 800; } .qz-lb b { color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.qz-lb span { color: var(--muted); font-size: 12px; text-align: left; } .qz-lb em { font-style: normal; text-align: right; font-weight: 800; color: var(--strong); font-variant-numeric: tabular-nums; }
-@media (max-width: 900px) { .qz-grid { grid-template-columns: 1fr; } .qz-stage.panel { padding: 16px; } .qz-modes { grid-template-columns: 1fr 1fr; gap: 10px; } .qz-mode { padding: 14px; } .qz-mode p { font-size: 12px; } .qz-opts { grid-template-columns: 1fr; } .qz-4 { grid-template-columns: 1fr 1fr; } .qz-card { width: 46%; } .qz-vs { gap: 8px; } .qz-cov canvas { width: 170px; height: 240px; } }
+.qz-cb { display: flex; gap: 8px; align-items: flex-start; } .qz-card b { font-size: 14px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qz-n { font-style: normal; color: var(--strong); font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; } .qz-n.q { color: var(--muted); }
+.qz-hlb { max-width: 440px; margin: 20px auto 0; } .qz-hlb .qz-o { justify-content: center; font-size: 16px; } .qz-hlb .qz-o .ico, .qz-hlb .qz-down { margin-left: -4px; }
+.qz-down { display: inline-grid; transform: scaleY(-1); }
+.qz-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; min-height: 36px; } .qz-foot.c { max-width: 640px; margin-left: auto; margin-right: auto; }
+.qz-res { font-weight: 600; } .qz-res.ok { color: #4cbe6e; } .qz-res.bad { color: #e8555f; }
+.qz-end { text-align: center; padding: 32px 0 16px; } .qz-k { font-size: 13px; font-weight: 600; color: var(--muted); }
+.qz-big { font-size: 72px; font-weight: 700; color: var(--strong); line-height: 1; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.qz-u { color: var(--muted); margin: 8px 0 0; } .qz-rec { color: var(--muted); margin: 20px 0 24px; font-size: 14px; } .qz-rec b { color: var(--accent); font-weight: 600; }
+.qz-btns { display: flex; gap: 8px; justify-content: center; }
+.qz-side { background: var(--panel); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: 16px; position: sticky; top: 84px; }
+.qz-sh { display: flex; align-items: center; gap: 8px; color: var(--muted); } .qz-sh b { color: var(--strong); font-size: 15px; font-weight: 600; flex: 1; }
+.qz-sh select { background: var(--panel2); color: var(--text); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; font: inherit; font-size: 12px; padding: 4px 8px; cursor: pointer; }
+.qz-side #qzLb { margin-top: 12px; } .qz-side #qzLb .hint { margin: 4px 0; font-size: 13px; }
+.qz-lb { list-style: none; margin: 0; padding: 0; } .qz-lb li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px; border-radius: 8px; font-size: 14px; }
+.qz-lb li.me { background: rgba(61,180,242,.1); } .qz-lb i { font-style: normal; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; }
+.qz-lb li.p1 i { color: #f4c542; } .qz-lb li.p2 i { color: #c9d1d9; } .qz-lb li.p3 i { color: #d4915a; }
+.qz-lb b { color: var(--strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .qz-lb b small { color: var(--accent); font-size: 11px; font-weight: 600; margin-left: 4px; }
+.qz-lb em { font-style: normal; text-align: right; font-weight: 600; color: var(--strong); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .qz-grid { grid-template-columns: 1fr; } .qz-side { position: static; } .qzh { grid-template-columns: 1fr; padding: 20px; } .qzh-wall { grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 -40px -4px 0; } .qzh-wall canvas:nth-child(n+7) { transform: translateX(-16px); } .qzh-t h3 { font-size: 22px; }
+  .qz-bar { flex-direction: column; align-items: flex-start; } .qz-srch { text-align: left; } .qz-stage.panel { padding: 16px; } .qz-split { grid-template-columns: 1fr; gap: 16px; } .qz-cov { display: flex; justify-content: center; }
+  .qz-cov canvas, .qz-cov .qz-ci { width: 170px; height: 241px; } .qz-q { font-size: 18px; } .qz-card { width: 46%; } .qz-vs { gap: 8px; } .qz-row small { font-size: 12px; } .qz-stage kbd { display: none; } }
 .lvl { display: flex; align-items: center; gap: 18px; margin: 22px 0 24px; background: var(--panel2); border: 1px solid rgba(255,255,255,.05); border-radius: 14px; padding: 14px 18px; }
 .lvl-badge { flex: none; width: 66px; height: 66px; border-radius: 12px; border: 2px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .lvl-badge small { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
@@ -3325,7 +3347,8 @@ function qzStart(m) {
   const P = QZ_P, mine = P === "mine", pool = qzPool(P);
   if (pool.length < (mine ? 6 : 8)) { toast(mine ? "Dafür brauchst du mindestens 6 Animes mit Cover in deiner Liste" : "Für das Quiz fehlen noch Katalog-Daten"); $("qzStage").classList.remove("panel"); return; }
   const types = m === "cover" ? Array(10).fill("cover") : m === "year" ? Array(10).fill("year") : qzShuffle(["cover", "cover", "cover", "cover", "eps", "eps", "eps", "year", "year", "year"]);
-  QZ = { pre: null, m, p: P, pool, pop: P === "all" ? qzPop(pool) : null, recent: pool.length > 80 ? qzRecent() : new Set(), all: pool, used: new Set(), types, i: 0, n: 0, score: 0, right: 0, ans: null, t0: 0, end: m === "blitz" ? Date.now() + QZ_BLITZ * 1000 : 0, cur: null };
+  QZ_LBM = m; setTimeout(qzLbDraw, 0);
+  QZ = { pre: null, res: [], m, p: P, pool, pop: P === "all" ? qzPop(pool) : null, recent: pool.length > 80 ? qzRecent() : new Set(), all: pool, used: new Set(), types, i: 0, n: 0, score: 0, right: 0, ans: null, t0: 0, end: m === "blitz" ? Date.now() + QZ_BLITZ * 1000 : 0, cur: null };
   const z = QZ; z.pre = qzPre(qzNextQ(z));
   $("qzStage").innerHTML = `<p class="hint qz-load">Lädt …</p>`;
   const t0 = Date.now(), go = () => { if (QZ !== z) return; const q = z.pre; if (!q || q.t !== "cover" || q.img || Date.now() - t0 > 2500) return qzShow(); setTimeout(go, 60); }; go();
@@ -3340,30 +3363,35 @@ function qzPixel(cv, img, step) {
   ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, W, H); ctx.drawImage(t, 0, 0, w, h, 0, 0, W, H);
 }
 function qzTopTxt(z) {
-  const M = { t: qzMode(z.m).t + " · " + qzSrcT(z.p) };
-  return z.m === "hl" ? `<span>${M.t}</span><b>${fmtN(z.right)} in Folge</b>` : z.m === "blitz" ? `<span>${M.t}</span><b>${fmtN(z.right)} richtig</b>`
-    : `<span>${M.t} · Frage ${z.i + 1} von ${z.types.length}</span><b>${fmtN(z.score)} Punkte</b>`;
+  const t = qzMode(z.m).t + " · " + qzSrcT(z.p);
+  return z.m === "hl" ? `<span>${t}</span><b>${fmtN(z.right)} <small>in Folge</small></b>` : z.m === "blitz" ? `<span>${t}</span><b>${fmtN(z.right)} <small>richtig</small></b>`
+    : `<span>${t} · Frage ${z.i + 1} von ${z.types.length}</span><b>${fmtN(z.score)} <small>Punkte</small></b>`;
 }
+// Pixel-Leiste: ein Kästchen pro Frage, grün/rot nach der Antwort (Signatur des Quiz)
+function qzPx(z, end) { if (!z.types || z.m === "hl" || z.m === "blitz") return ""; return `<div class="qz-px${end ? " big" : ""}">${z.types.map((_, k) => `<i class="${z.res[k] === true ? "ok" : z.res[k] === false ? "bad" : !end && k === z.i ? "cur" : ""}"></i>`).join("")}</div>`; }
+const qzKey1 = k => `<kbd>${k + 1}</kbd>`;
 function qzShow() {
   clearInterval(QZ_TICK); const z = QZ; if (!z) return;
   if (z.m === "blitz" && Date.now() >= z.end) return qzEnd();
   const q = z.pre || qzPre(qzNextQ(z)); z.pre = null; if (!q) return qzEnd();
   z.q = q; z.ans = null; z.t0 = Date.now(); z.n++;
-  const head = `<div class="qz-top">${qzTopTxt(z)}</div><div class="qz-time"><i id="qzBar"></i></div><h3 class="qz-q">${q.q}</h3>`;
+  const head = `<div class="qz-top">${qzTopTxt(z)}</div>${qzPx(z)}<div class="qz-time"><i id="qzBar"></i></div>`;
   let body = "";
-  if (q.t === "cover") body = `<div class="qz-cov"><canvas id="qzCv" width="240" height="340"></canvas></div><div class="qz-opts">${q.opts.map((x, k) => `<button class="qz-o" data-qz="${k}"><span class="qz-ot">${esc(x.title)}</span></button>`).join("")}</div>`;
-  else if (q.t === "eps") body = `<div class="qz-vs">${q.opts.map((x, k) => `<button class="qz-card" data-qz="${k}"><span class="qz-ci">${awImg(x)}</span><b>${esc(x.title)}</b><em class="qz-n" hidden>${fmtN(x.eps)} Folgen</em></button>`).join('<span class="qz-or">oder</span>')}</div>`;
-  else if (q.t === "hl") body = `<div class="qz-vs qz-hl"><div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b><em class="qz-n">${fmtN(q.a.eps)} Folgen</em></div><span class="qz-or">vs</span>
-      <div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.b)}</span><b>${esc(q.b.title)}</b><em class="qz-n" id="qzHlN">? Folgen</em></div></div>
-      <div class="qz-opts qz-hlb"><button class="qz-o" data-qz="0">${ic("trend", 16)} Mehr</button><button class="qz-o" data-qz="1"><span class="qz-down">${ic("trend", 16)}</span> Weniger</button></div>`;
-  else body = `<div class="qz-yr"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b></div><div class="qz-opts qz-4">${q.opts.map((y, k) => `<button class="qz-o" data-qz="${k}"><span class="qz-ot">${y}</span></button>`).join("")}</div>`;
-  $("qzStage").innerHTML = head + body + `<div class="qz-foot" id="qzFoot"></div>`;
+  if (q.t === "cover") body = `<div class="qz-split"><div class="qz-cov"><canvas id="qzCv" width="300" height="426"></canvas></div><div class="qz-side2"><h3 class="qz-q">${q.q}</h3>
+      <div class="qz-opts qz-col">${q.opts.map((x, k) => `<button class="qz-o" data-qz="${k}">${qzKey1(k)}<span class="qz-ot">${esc(x.title)}</span></button>`).join("")}</div><div class="qz-foot" id="qzFoot"></div></div></div>`;
+  else if (q.t === "year") body = `<div class="qz-split"><div class="qz-cov"><span class="qz-ci">${awImg(q.a)}</span></div><div class="qz-side2"><h3 class="qz-q">${q.q}</h3><p class="qz-sub">${esc(q.a.title)}</p>
+      <div class="qz-opts qz-4">${q.opts.map((y, k) => `<button class="qz-o" data-qz="${k}">${qzKey1(k)}<span class="qz-ot">${y}</span></button>`).join("")}</div><div class="qz-foot" id="qzFoot"></div></div></div>`;
+  else if (q.t === "eps") body = `<h3 class="qz-q c">${q.q}</h3><div class="qz-vs">${q.opts.map((x, k) => `<button class="qz-card" data-qz="${k}"><span class="qz-ci">${awImg(x)}</span><span class="qz-cb">${qzKey1(k)}<b>${esc(x.title)}</b></span><em class="qz-n" hidden>${fmtN(x.eps)} Folgen</em></button>`).join('<span class="qz-or">oder</span>')}</div><div class="qz-foot c" id="qzFoot"></div>`;
+  else body = `<h3 class="qz-q c">Hat der rechte Anime mehr oder weniger Folgen?</h3><div class="qz-vs qz-hl"><div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b><em class="qz-n">${fmtN(q.a.eps)} Folgen</em></div><span class="qz-or">vs</span>
+      <div class="qz-card qz-ref"><span class="qz-ci">${awImg(q.b)}</span><b>${esc(q.b.title)}</b><em class="qz-n q" id="qzHlN">? Folgen</em></div></div>
+      <div class="qz-opts qz-hlb"><button class="qz-o" data-qz="0">${qzKey1(0)}${ic("trend", 16)} Mehr</button><button class="qz-o" data-qz="1">${qzKey1(1)}<span class="qz-down">${ic("trend", 16)}</span> Weniger</button></div><div class="qz-foot c" id="qzFoot"></div>`;
+  $("qzStage").innerHTML = head + body;
   if (q.t === "cover" && q.img) qzPixel($("qzCv"), q.img, z.m === "blitz" ? 12 : 34);   // sonst zeichnet qzPre beim Laden und startet die Zeit dann
   if (z.m !== "hl") { z.preI = z.i + 1; z.pre = qzPre(qzNextQ(z)); z.preI = null; }   // nächste Frage schon vorbereiten
   QZ_TICK = setInterval(() => {
     if (!$("qzBar") || QZ !== z) return clearInterval(QZ_TICK);
     if (z.m === "blitz") { const left = Math.max(0, (z.end - Date.now()) / 1000); $("qzBar").style.width = left / QZ_BLITZ * 100 + "%"; if (left <= 0) { clearInterval(QZ_TICK); qzEnd(); } return; }
-    const el = (Date.now() - z.t0) / 1000, left = Math.max(0, 1 - el / QZ_T); $("qzBar").style.width = left * 100 + "%";
+    const el = (Date.now() - z.t0) / 1000, left = Math.max(0, 1 - el / QZ_T); $("qzBar").style.width = left * 100 + "%"; $("qzBar").classList.toggle("low", left < 0.25);
     if (q.t === "cover" && q.img && $("qzCv")) { const st = [34, 24, 17, 12, 8, 6][Math.min(5, Math.floor(el / 2.5))]; if (st !== q.st) { q.st = st; qzPixel($("qzCv"), q.img, st); } }
     if (left <= 0) qzAnswer(-1);
   }, 100);
@@ -3373,23 +3401,26 @@ function qzAnswer(k) {
   if (z.m !== "blitz") clearInterval(QZ_TICK);
   const el = (Date.now() - z.t0) / 1000, ok = k === q.ok, pts = ok ? 50 + Math.round(150 * Math.max(0, 1 - el / QZ_T)) : 0;
   if (ok) { z.right++; z.score += pts; }
+  if (z.res) z.res[z.i] = ok;
   document.querySelectorAll("#qzStage [data-qz]").forEach(b => { const i = +b.dataset.qz; b.disabled = true; if (i === q.ok) b.classList.add("ok"); else if (i === k) b.classList.add("bad"); });
   document.querySelectorAll("#qzStage .qz-n").forEach(e => e.hidden = false);
-  if (q.t === "hl" && $("qzHlN")) $("qzHlN").textContent = fmtN(q.b.eps) + " Folgen";
+  if (q.t === "hl" && $("qzHlN")) { $("qzHlN").textContent = fmtN(q.b.eps) + " Folgen"; $("qzHlN").classList.remove("q"); }
   if (q.t === "cover" && q.img && $("qzCv")) qzPixel($("qzCv"), q.img, 0);
   const top = $("qzStage").querySelector(".qz-top"); if (top) top.innerHTML = qzTopTxt(z);
+  const px = $("qzStage").querySelector(".qz-px"); if (px) px.outerHTML = qzPx(z);
   if (z.m === "blitz") { setTimeout(() => { if (QZ === z) qzShow(); }, ok ? 450 : 1100); return; }
   if (z.m === "hl") { if (ok) { z.cur = q.b; z.pre = qzPre(qzNextQ(z)); } else z.over = true; }
   const sol = q.t === "cover" ? esc(q.a.title) : q.t === "year" ? q.opts[q.ok] : q.t === "hl" ? (q.ok === 0 ? "Mehr" : "Weniger") : esc(q.opts[q.ok].title);
   const last = z.m === "hl" ? z.over : z.i + 1 >= z.types.length;
-  $("qzFoot").innerHTML = `<span class="qz-res ${ok ? "ok" : "bad"}">${ok ? (z.m === "hl" ? "Richtig" : `Richtig, +${pts} Punkte`) : k < 0 ? `Zeit um. Richtig war: ${sol}` : `Falsch. Richtig war: ${sol}`}</span><button class="btn primary sm" data-qznext>${last ? "Ergebnis" : "Weiter"}</button>`;
+  $("qzFoot").innerHTML = `<span class="qz-res ${ok ? "ok" : "bad"}">${ok ? (z.m === "hl" ? "Richtig" : `Richtig, +${pts} Punkte`) : k < 0 ? `Zeit um. Richtig war: ${sol}` : `Falsch. Richtig war: ${sol}`}</span><button class="btn primary sm" data-qznext>${last ? "Ergebnis" : "Weiter"} <kbd>Enter</kbd></button>`;
 }
 async function qzEnd() {
   clearInterval(QZ_TICK); const z = QZ; if (!z) return; const M = qzMode(z.m), K = qzKey(z.m, z.p), val = z.m === "hl" || z.m === "blitz" ? z.right : z.score, best = qzBest(K), nb = val > best;
   if (nb) localStorage.setItem("at-quiz-best-" + K, val);
   localStorage.setItem("at-quiz-games", qzGames() + 1);
-  const sub = z.m === "hl" ? `${fmtN(z.right)} richtig in Folge` : z.m === "blitz" ? `${fmtN(z.right)} von ${fmtN(Math.max(0, z.n))} richtig in ${QZ_BLITZ} Sekunden` : `${z.right} von ${z.types.length} richtig`;
-  $("qzStage").innerHTML = `<div class="qz-end"><span class="qz-k">${M.t} · ${qzSrcT(z.p)}</span><div class="qz-big">${fmtN(val)}</div><p>${sub}${nb ? " · neuer Rekord" : ` · dein Rekord: ${fmtN(Math.max(best, val))}`}</p>
+  const sub = z.m === "hl" ? `richtig in Folge` : z.m === "blitz" ? `richtig in ${QZ_BLITZ} Sekunden, ${fmtN(Math.max(0, z.n))} Fragen` : `Punkte, ${z.right} von ${z.types.length} richtig`;
+  $("qzStage").innerHTML = `<div class="qz-end"><span class="qz-k">${M.t} · ${qzSrcT(z.p)}</span><div class="qz-big">${fmtN(val)}</div><p class="qz-u">${sub}</p>${qzPx(z, true)}
+    <p class="qz-rec">${nb ? `<b>Neuer Rekord.</b> Vorher ${fmtN(best)}` : `Dein Rekord: ${fmtN(Math.max(best, val))}`}</p>
     <div class="qz-btns"><button class="btn primary" data-qzstart="${z.m}">Nochmal spielen</button><button class="btn" data-qzmodes>Anderer Modus</button></div></div>`;
   QZ = null; QZ_LBM = z.m; await qzUpload(); QZ_LB = null; qzLbDraw();
 }
@@ -3413,16 +3444,29 @@ async function qzLbDraw() {
   const B = qzBests();
   if (Array.isArray(L) && Object.keys(B).length && (!me || me.name !== qzName().slice(0, 24) || Object.keys(B).some(k => B[k] > qzVal(me, k)))) { await qzUpload(); await qzLbLoad(); L = QZ_LB; }
   const m = QZ_LBM, M = qzMode(m), K = qzKey(m, QZ_P), R = Array.isArray(L) ? L.filter(x => qzVal(x, K) > 0).sort((a, b) => qzVal(b, K) - qzVal(a, K)) : [];
-  $("qzLbTabs") && ($("qzLbTabs").innerHTML = QZ_MODES.map(x => `<button class="${x.k === m ? "on" : ""}" data-qzlb="${x.k}">${x.t}</button>`).join(""));
+  if ($("qzLbSel")) $("qzLbSel").value = m;
   el.innerHTML = L === "login" ? `<p class="hint">Melde dich an, dann kommst du mit deinen Rekorden in die Bestenliste deiner Freunde.</p>`
     : L === "denied" ? `<p class="hint">Die Bestenliste ist noch nicht freigeschaltet.</p>`
     : L === "err" ? `<p class="hint">Bestenliste gerade nicht erreichbar.</p>`
     : !R.length ? `<p class="hint">Noch keine Einträge bei „${M.t}“ mit „${qzSrcT(QZ_P)}“. Spiel eine Runde, dann stehst du ganz oben.</p>`
-    : `<p class="hint qz-lbsrc">Fragen aus: ${qzSrcT(QZ_P)}</p><ol class="qz-lb">${R.slice(0, 20).map((x, k) => `<li class="${x.uid === Cloud.uid ? "me" : ""}"><i>${k + 1}</i><b>${esc(x.name || "Spieler")}</b><em>${fmtN(qzVal(x, K))}</em><span>${M.u}</span></li>`).join("")}</ol>`;
+    : `<ol class="qz-lb">${R.slice(0, 20).map((x, k) => `<li class="${x.uid === Cloud.uid ? "me" : ""}${k < 3 ? " p" + (k + 1) : ""}"><i>${k + 1}</i><b>${esc(x.name || "Spieler")}${x.uid === Cloud.uid ? " <small>du</small>" : ""}</b><em>${fmtN(qzVal(x, K))}</em></li>`).join("")}</ol>`;
 }
 function qzModesHTML() {
-  return `<div class="qz-src"><span>Fragen aus</span>${QZ_SRC.map(([k, t]) => `<button class="${k === QZ_P ? "on" : ""}" data-qzsrc="${k}">${t}</button>`).join("")}<small>${QZ_P === "top" ? "Die bekanntesten Animes und deine Liste" : QZ_P === "mine" ? "Nur Animes aus deiner Liste" : "Der ganze aniworld-Katalog, am schwersten"}</small></div>
-  <div class="qz-modes">${QZ_MODES.map(m => { const b = qzBest(qzKey(m.k, QZ_P)); return `<button class="qz-mode" data-qzstart="${m.k}"><span class="qz-mi">${ic(m.ic, 20)}</span><b>${m.t}</b><p>${m.d}</p><span class="qz-mb">${b ? `Rekord: <b>${fmtN(b)}</b> ${m.u}` : "Noch nicht gespielt"}</span></button>`; }).join("")}</div>`;
+  const fm = QZ_MODES[0], rest = QZ_MODES.slice(1), row = m => { const b = qzBest(qzKey(m.k, QZ_P)); return `<button class="qz-row" data-qzstart="${m.k}"><span class="qz-ri">${ic(m.ic, 18)}</span><span class="qz-rt"><b>${m.t}</b><small>${m.d}</small></span>
+    <span class="qz-rr">${b ? `<b>${fmtN(b)}</b><small>${m.u === "Punkte" ? "Rekord" : "Rekord " + m.u}</small>` : `<small>Noch nicht gespielt</small>`}</span><span class="qz-rc">${ic("chev", 16)}</span></button>`; };
+  const fb = qzBest(qzKey(fm.k, QZ_P));
+  return `<section class="qzh"><div class="qzh-t"><h3>Wie gut kennst du Anime?</h3><p>Cover am Pixelbild erkennen, Folgen vergleichen, Startjahre schätzen. Deine Rekorde landen in der Bestenliste deiner Freunde.</p>
+      <div class="qzh-a"><button class="btn primary" data-qzstart="mix">Gemischte Runde starten</button><span>10 Fragen${fb ? ` · Rekord ${fmtN(fb)}` : ""}</span></div></div>
+      <div class="qzh-wall" id="qzWall">${Array.from({ length: 12 }, (_, k) => `<canvas width="120" height="170" data-w="${k}"></canvas>`).join("")}</div></section>
+    <div class="qz-bar"><h4>Modus wählen</h4><div class="qz-seg" role="tablist" aria-label="Fragen aus">${QZ_SRC.map(([k, t]) => `<button role="tab" aria-selected="${k === QZ_P}" class="${k === QZ_P ? "on" : ""}" data-qzsrc="${k}">${t}</button>`).join("")}</div></div>
+    <p class="qz-srch">${QZ_P === "top" ? "Fragen aus den 400 bekanntesten Animes und deiner Liste" : QZ_P === "mine" ? "Fragen nur aus Animes in deiner Liste" : "Fragen aus dem ganzen aniworld-Katalog, am schwersten"}</p>
+    <div class="qz-ml">${rest.map(row).join("")}</div>`;
+}
+// Cover-Wand oben: echte Cover, verpixelt; beim Drüberfahren werden sie scharf (wie im Spiel)
+function qzWall() {
+  const w = $("qzWall"); if (!w) return; const L = qzShuffle(qzPool("top")).slice(0, 12);
+  w.querySelectorAll("canvas").forEach((cv, k) => { const x = L[k]; if (!x) return; cv.title = x.title; const img = new Image(); img.referrerPolicy = "no-referrer";
+    img.onload = () => { cv.classList.add("on"); qzPixel(cv, img, 9); cv.onmouseenter = () => qzPixel(cv, img, 0); cv.onmouseleave = () => qzPixel(cv, img, 9); }; img.src = coverImg(x.cover, x.slug, ""); });
 }
 function renderQuiz() {
   if ((QZ || $("qzStage") && $("qzStage").querySelector(".qz-end")) && $("qzStage")) return qzLbDraw();   // laufende Runde/Ergebnis nicht durch Hintergrund-Neuzeichnen zurücksetzen
@@ -3431,15 +3475,22 @@ function renderQuiz() {
     <div class="ahead"><h2>Anime-Quiz</h2><span class="hint">${fmtN(qzGames())} ${qzGames() === 1 ? "Runde" : "Runden"} gespielt</span></div>
     <div class="qz-grid">
       <div class="qz-stage" id="qzStage">${qzModesHTML()}</div>
-      <aside class="panel qz-side"><b class="awct">${ic("trophy")} Bestenliste</b><div class="qz-lbtabs" id="qzLbTabs"></div><div id="qzLb"></div></aside>
+      <aside class="qz-side"><div class="qz-sh">${ic("trophy")}<b>Bestenliste</b><select id="qzLbSel" aria-label="Modus">${QZ_MODES.map(x => `<option value="${x.k}">${x.t}</option>`).join("")}</select></div>
+        <div id="qzLb"></div></aside>
     </div></div>`;
-  qzLbDraw();
+  $("qzLbSel").onchange = e => { QZ_LBM = e.target.value; qzLbDraw(); };
+  qzWall(); qzLbDraw();
 }
+document.addEventListener("keydown", e => {
+  if (!$("qzStage") || view !== "quiz" || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
+  if (QZ && QZ.ans == null && /^[1-4]$/.test(e.key)) { const b = $("qzStage").querySelector(`[data-qz="${+e.key - 1}"]`); if (b) { e.preventDefault(); b.click(); } return; }
+  if (e.key === "Enter") { const b = $("qzStage").querySelector("[data-qznext]"); if (b) { e.preventDefault(); b.click(); } }
+});
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-qz],[data-qznext],[data-qzstart],[data-qzmodes],[data-qzlb],[data-qzsrc]"); if (!b || !$("qzStage")) return;
-  if (b.hasAttribute("data-qzsrc")) { QZ_P = b.dataset.qzsrc; localStorage.setItem("at-quiz-src", QZ_P); $("qzStage").innerHTML = qzModesHTML(); return qzLbDraw(); }
+  if (b.hasAttribute("data-qzsrc")) { QZ_P = b.dataset.qzsrc; localStorage.setItem("at-quiz-src", QZ_P); const w = $("qzWall"); $("qzStage").innerHTML = qzModesHTML(); if (w) $("qzWall").replaceWith(w); return qzLbDraw(); }
   if (b.hasAttribute("data-qzlb")) { QZ_LBM = b.dataset.qzlb; return qzLbDraw(); }
-  if (b.hasAttribute("data-qzmodes")) { QZ = null; $("qzStage").classList.remove("panel"); $("qzStage").innerHTML = qzModesHTML(); return; }
+  if (b.hasAttribute("data-qzmodes")) { QZ = null; $("qzStage").classList.remove("panel"); $("qzStage").innerHTML = qzModesHTML(); qzWall(); return; }
   if (b.hasAttribute("data-qzstart")) { $("qzStage").classList.add("panel"); return qzStart(b.dataset.qzstart || "mix"); }
   if (b.hasAttribute("data-qznext")) { if (QZ) { if (QZ.m === "hl" && QZ.over) return qzEnd(); QZ.i++; qzShow(); } return; }
   qzAnswer(+b.dataset.qz);
