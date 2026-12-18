@@ -82,7 +82,7 @@ h2 = h2.replace('[55, "Otaku"]', '[55, "Binge-Watcher"]').replace(/(?<![A-Za-z_$
   .replace(/\b([Ee])inen Anime\b/g, "$1ine Serie").replace(/\b([Ee])in Anime\b/g, "$1ine Serie").replace(/\b([Kk])ein Anime\b/g, "$1eine Serie").replace(/\b([Jj])eden Anime\b/g, "$1ede Serie").replace(/\b([Jj])eder Anime\b/g, "$1ede Serie")
   .replace(/\bAnime-Kalender\b/g, "Serienkalender").replace(/\bAnime-Jahr\b/g, "Serien-Jahr")
   .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
-  .replace(/auf aniworld/g, "auf S.to").replace(/"aniworld-Scan"/g, '"S.to-Scan"').replace(/\["aw", "aniworld"\]/g, '["aw", "S.to"]').replace(/"Banner: aniworld"/g, '"Banner: S.to"')
+  .replace(/auf aniworld/g, "auf S.to").replace(/"aniworld-/g, '"S.to-').replace(/\["aw", "aniworld"\]/g, '["aw", "S.to"]').replace(/"Banner: aniworld"/g, '"Banner: S.to"')
   .replace(/(?<![A-Za-z_$.\/"'])aniworlds(?![A-Za-z])/g, "S.tos").replace(/(?<![A-Za-z_$.\/"'])aniworld(?=[-\s,.)“:<]|$)/gm, "S.to");
 h2 = R(h2, '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Serien-Tracker/" title="Zum Serien Tracker" aria-label="Zum Serien Tracker">', '<a class="wrtop" id="siteSwitch" href="https://luftstern.github.io/Anime-Tracker/" title="Zum Anime Tracker" aria-label="Zum Anime Tracker">');
 h2 = R(h2, '<span>Serien</span></a>', '<span>Animes</span></a>');
