@@ -985,6 +985,19 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .dh-top small { color: var(--accent); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; font-size: 11px; }
 .dh-top h1 { margin: 4px 0 4px; color: var(--strong); font-size: 28px; font-weight: 800; }
 .dh-top p { margin: 0; color: var(--muted); }
+.lvl { display: flex; align-items: center; gap: 18px; margin: 22px 0 24px; background: var(--panel2); border: 1px solid rgba(255,255,255,.05); border-radius: 14px; padding: 14px 18px; }
+.lvl-badge { flex: none; width: 66px; height: 66px; border-radius: 12px; border: 2px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.lvl-badge small { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lvl-badge b { font-size: 28px; font-weight: 800; color: var(--strong); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.lvl-main { flex: 1; min-width: 0; }
+.lvl-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lvl-top b { color: var(--strong); font-size: 19px; font-weight: 800; }
+.lvl-top span { color: var(--muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lvl-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 8px 0 6px; overflow: hidden; }
+.lvl-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.lvl-sub { color: var(--muted); font-size: 12.5px; }
+.lvl-how { flex: none; display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); padding-left: 16px; }
+@media (max-width: 700px) { .lvl { flex-wrap: wrap; gap: 14px; padding: 14px; } .lvl-badge { width: 56px; height: 56px; } .lvl-badge b { font-size: 24px; } .lvl-how { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; border-left: 0; padding-left: 0; width: 100%; } }
 .dh-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0 20px; }
 .dh-nums > div { background: var(--panel2); border-radius: 14px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.05); }
 .dh-nums b { display: block; color: var(--strong); font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -3197,6 +3210,20 @@ function wrapData(Y) {
 }
 function wrapCov(a) { return a ? coverImg(a.cover, a.awSlug, "") : ""; }
 function wrImg(a, cls) { const u = wrapCov(a); return u ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<span${cls ? ` class="${cls}"` : ""}></span>`; }
+// Level-System: 1 Folge = 1 XP, 1 Film = 3 XP, fertiger Anime = 10 XP
+const LVL_NEED = L => L <= 1 ? 0 : Math.round(8 * Math.pow(L - 1, 1.7));   // XP gesamt für Level L
+const LVL_RANKS = [[1, "Neuling"], [5, "Zuschauer"], [10, "Gelegenheitsgucker"], [18, "Anime-Fan"], [28, "Kenner"], [40, "Experte"], [55, "Otaku"], [75, "Veteran"], [100, "Anime-Legende"]];
+function lvlOf(xp) { let L = 1; while (L < 100 && xp >= LVL_NEED(L + 1)) L++; return L; }
+function lvlRank(L) { let r = LVL_RANKS[0][1]; for (const [l, t] of LVL_RANKS) if (L >= l) r = t; return r; }
+function lvlHTML(eps, films, done) {
+  const xp = eps + films * 3 + done * 10, L = lvlOf(xp), max = L >= 100, a = LVL_NEED(L), b = LVL_NEED(L + 1);
+  const pct = max ? 100 : Math.max(1, (xp - a) / (b - a) * 100), nx = LVL_RANKS.find(([l]) => l > L);
+  return `<div class="lvl"><div class="lvl-badge"><small>Level</small><b>${L}</b></div><div class="lvl-main">
+    <div class="lvl-top"><b>${lvlRank(L)}</b><span>${fmtN(xp)} XP</span></div>
+    <div class="lvl-bar"><i style="width:${pct}%"></i></div>
+    <div class="lvl-sub">${max ? "Höchstes Level erreicht." : `Noch ${fmtN(b - xp)} XP bis Level ${L + 1}${nx ? ` · ab Level ${nx[0]}: ${nx[1]}` : ""}`}</div></div>
+    <div class="lvl-how"><span>1 Folge = 1 XP</span><span>1 Film = 3 XP</span><span>Anime fertig = 10 XP</span></div></div>`;
+}
 function wrMosaic(list) { const L = list.filter(a => wrapCov(a)); if (!L.length) return ""; const out = []; for (let k = 0; k < 40; k++) out.push(wrImg(L[k % L.length])); return `<div class="wr-mos">${out.join("")}</div><div class="wr-shade"></div>`; }
 const wrCnt = (n, txt) => `<span data-cnt="${n}">${txt != null ? txt : fmtN(n)}</span>`;
 function wrapSlides(D) {
@@ -4400,7 +4427,8 @@ function renderStats() {
   const dayTxt = (minutes / 1440).toLocaleString("de-DE", { maximumFractionDigits: 1 });
   $("main").innerHTML = `<div class="wrap dash dash2">
     ${vis.length ? "" : `<div class="intro"><div class="introhead"><h3>Noch keine Statistik</h3></div><p class="introsub" style="margin-bottom:12px">Sobald du Animes in deiner Liste hast und Folgen abhakst, siehst du hier, wie viel du geschaut hast, deine Lieblings-Genres und deinen Verlauf.</p><button class="btn primary sm" data-introkat>Katalog öffnen</button> <button class="btn sm" data-introsearch>Suchen</button></div>`}
-    <div class="ahead"><h2>Statistik</h2><button class="awpill wrbtn" data-wrapped>${ic("star", 14)} Jahresrückblick ${new Date().getFullYear()}</button><span class="hint">${fmt(vis.length)} ${vis.length === 1 ? "Anime" : "Animes"} in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}${cat.length ? "" : ` · <button class="link" data-awhelp>aniworld-Katalog laden</button>`}</span></div>
+    <div class="ahead"><h2>Statistik</h2><span class="hint">${fmt(vis.length)} ${vis.length === 1 ? "Anime" : "Animes"} in deinen Listen${cat.length ? " · " + fmt(Math.max(cat.length, knownAnimes)) + " auf aniworld" : ""}${cat.length ? "" : ` · <button class="link" data-awhelp>aniworld-Katalog laden</button>`}</span></div>
+    ${lvlHTML(eps, films, finished)}
     <div class="dh-nums">
       <div><b>${fmt(eps)}</b><span>Folgen gesehen</span><small>von ${fmt(epsTot)} in deinen Animes</small></div>
       <div><b>${fmt(hours)}<em> Std.</em></b><span>Watchtime</span><small>≈ ${dayTxt} ${dayTxt === "1" ? "Tag" : "Tage"} am Stück</small></div>
