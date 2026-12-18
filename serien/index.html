@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Serien Tracker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233db4f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='13' rx='2'/%3E%3Cpath d='m8 2 4 4 4-4'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0c1520; --header: #111b28; --panel: #152232; --panel2: #1c2b3e; --line: #213348;
+  --text: #d3dbe5; --strong: #eef3f8; --muted: #8796a8; --dim: #5c6c7e;
+  --accent: #3db4f2; --accent-d: #2e9bd6; --on-accent: #06131d;
+  --watch: #3db4f2; --plan: #c063ff; --done: #4cca51; --pause: #f79a63; --drop: #e85d75;
+  --radius: 8px; --w: 1240px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #22344a; border-radius: 99px; border: 2px solid var(--bg); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ico { flex: none; }
+.wrap { max-width: var(--w); margin: 0 auto; padding: 0 32px; }
+.hint { color: var(--muted); font-size: 13px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; background: var(--panel2); border: 0; border-radius: var(--radius); padding: 8px 16px; font-weight: 600; font-size: 13px; color: var(--strong); text-decoration: none; transition: background-color .15s; }
+.btn:hover { background: #26374d; }
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-d); }
+.btn.small { padding: 4px 10px; font-size: 12px; }
+.btn.ghost { background: none; color: var(--muted); }
+.btn.ghost:hover { color: var(--strong); background: var(--panel2); }
+.field { background: var(--panel); border: 1px solid transparent; border-radius: var(--radius); padding: 8px 12px; outline: none; color: var(--strong); }
+.field:focus { border-color: var(--accent); }
+select.field { padding: 7px 10px; }
+
+/* Kopfzeile */
+.topnav { position: sticky; top: 0; z-index: 30; background: var(--header); border-bottom: 1px solid rgba(255,255,255,.06); }
+.topnav .wrap { display: flex; align-items: center; gap: 28px; height: 62px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--strong); font-weight: 600; font-size: 16px; text-decoration: none; white-space: nowrap; }
+.brand .ico { color: var(--accent); }
+#navlinks { display: flex; gap: 4px; }
+#navlinks button { background: none; border: 0; color: var(--muted); font-weight: 500; font-size: 14px; padding: 8px 12px; }
+#navlinks button:hover, #navlinks button.on { color: var(--strong); }
+#navlinks button.on { font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.hright { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.hlink { color: var(--muted); font-size: 13px; text-decoration: none; padding: 6px 8px; border-radius: 4px; }
+.hlink:hover { color: var(--strong); }
+.uname { color: var(--muted); font-size: 13px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+main { padding-bottom: 72px; }
+.phead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 32px 0 20px; flex-wrap: wrap; }
+.phead h1 { margin: 0; color: var(--strong); font-size: 28px; font-weight: 600; }
+.phead p { margin: 6px 0 0; }
+h2.sec { color: var(--strong); font-size: 20px; font-weight: 600; margin: 36px 0 16px; }
+.empty { color: var(--muted); padding: 48px 24px; background: var(--panel); border-radius: var(--radius); text-align: center; line-height: 1.6; }
+.empty b { color: var(--strong); font-weight: 600; }
+.empty .btn { margin-top: 16px; }
+
+/* Reiter */
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.tabs button { background: none; border: 0; color: var(--muted); padding: 10px 12px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.tabs button:hover { color: var(--strong); }
+.tabs button.on { color: var(--strong); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+.tabs small { color: var(--dim); font-weight: 500; }
+.sdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+
+/* Karten */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 24px; }
+.mcard { cursor: pointer; text-decoration: none; color: inherit; display: block; }
+.cover { position: relative; aspect-ratio: 2/3; border-radius: var(--radius); overflow: hidden; background: var(--panel2); outline: 1px solid transparent; outline-offset: -1px; transition: outline-color .15s; }
+.mcard:hover .cover { outline-color: rgba(255,255,255,.28); }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; text-align: center; color: var(--dim); font-size: 13px; line-height: 1.35; }
+.row .cover .ph, .crow .cover .ph, .citem .cover .ph { font-size: 0; }
+.cover .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.45); }
+.cover .bar i { display: block; height: 100%; background: var(--accent); }
+.mtitle { margin-top: 8px; color: var(--strong); font-weight: 500; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.msub { margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+/* Weiterschauen */
+.cont { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.citem { display: flex; gap: 14px; background: var(--panel); border-radius: var(--radius); padding: 12px; align-items: center; }
+.citem .cover { width: 64px; flex: none; border-radius: 4px; cursor: pointer; }
+.citem .cinfo { flex: 1; min-width: 0; }
+.citem .ct { color: var(--strong); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.citem .ce { color: var(--muted); font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.citem .cact { display: flex; gap: 8px; margin-top: 10px; }
+
+/* Serienseite */
+.hero { position: relative; height: 320px; background: var(--panel); overflow: hidden; }
+.hero img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: .55; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,21,32,0) 40%, var(--bg)); }
+.dhead { display: flex; gap: 28px; margin-top: -150px; position: relative; z-index: 1; }
+.dhead .cover { width: 200px; flex: none; }
+.dmeta { flex: 1; min-width: 0; padding-top: 70px; }
+.dmeta h1 { margin: 0; color: var(--strong); font-size: 30px; font-weight: 600; line-height: 1.2; }
+.dfacts { color: var(--muted); margin-top: 8px; display: flex; gap: 6px 14px; flex-wrap: wrap; }
+.dgen { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.dgen span { background: var(--panel2); color: var(--text); border-radius: 4px; padding: 2px 8px; font-size: 12px; }
+.ddesc { margin-top: 14px; line-height: 1.6; max-width: 760px; color: var(--text); }
+.dact { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+.prog { margin-top: 20px; max-width: 420px; }
+.prog .pl { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+.prog .pt { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; }
+.prog .pt i { display: block; height: 100%; background: var(--accent); }
+.season-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin: 36px 0 12px; }
+.season-bar h2 { margin: 0; color: var(--strong); font-size: 20px; font-weight: 600; }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pills button { background: var(--panel); border: 0; border-radius: 4px; padding: 6px 12px; color: var(--muted); font-weight: 500; }
+.pills button:hover { color: var(--strong); }
+.pills button.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.pills button.full:not(.on) { color: var(--done); }
+.eps { background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+.ep { display: grid; grid-template-columns: 44px 48px 1fr auto; align-items: center; gap: 8px; padding: 10px 14px 10px 6px; border-top: 1px solid var(--line); }
+.ep:first-child { border-top: 0; }
+.ep.seen .en { color: var(--muted); }
+.ep .num { color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.ep .en { color: var(--strong); min-width: 0; }
+.ep .en small { display: block; color: var(--dim); font-size: 12px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ep .eact { display: flex; gap: 4px; }
+.chk { width: 36px; height: 36px; border: 0; background: none; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: var(--dim); }
+.chk:hover { background: var(--panel2); color: var(--strong); }
+.chk .box { width: 20px; height: 20px; border: 2px solid currentColor; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.ep.seen .chk { color: var(--accent); }
+.ep.seen .chk .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ep .when { color: var(--dim); font-size: 12px; }
+.iconbtn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; background: none; border: 0; border-radius: 4px; color: var(--muted); text-decoration: none; }
+.iconbtn:hover { background: var(--panel2); color: var(--strong); }
+
+/* Entdecken */
+.srch { display: flex; gap: 8px; margin-bottom: 20px; }
+.srch input { flex: 1; font-size: 15px; padding: 12px 14px; }
+.rows { background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .cover { width: 40px; border-radius: 4px; flex: none; }
+.row .rt { flex: 1; min-width: 0; color: var(--strong); cursor: pointer; }
+.row .rt small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.row .rt:hover { color: #fff; }
+.badge { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+/* Kalender */
+.calday { margin-top: 28px; }
+.calday h3 { margin: 0 0 10px; color: var(--strong); font-size: 17px; font-weight: 600; padding-bottom: 8px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
+.calday h3 em { font-style: normal; color: var(--accent); font-size: 12px; font-weight: 600; }
+.calday h3 small { color: var(--dim); font-weight: 500; font-size: 13px; }
+.crow { display: flex; align-items: center; gap: 12px; padding: 8px 4px; border-radius: 4px; cursor: pointer; }
+.crow:hover { background: var(--panel); }
+.crow .time { width: 52px; color: var(--muted); font-variant-numeric: tabular-nums; flex: none; }
+.crow .cover { width: 36px; border-radius: 4px; flex: none; }
+.crow .rt { flex: 1; min-width: 0; color: var(--strong); }
+.crow .rt small { color: var(--muted); font-size: 12px; margin-left: 8px; }
+.crow.mine .rt { font-weight: 600; }
+.crow .lang { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.crow .out { color: var(--done); font-size: 12px; white-space: nowrap; }
+.switch { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; user-select: none; }
+.switch input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* Abgleich */
+.steps { background: var(--panel); border-radius: var(--radius); padding: 20px 24px; line-height: 1.65; max-width: 820px; }
+.steps ol { margin: 0; padding-left: 20px; }
+.steps li { margin: 6px 0; }
+.bm { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; border-radius: var(--radius); padding: 8px 16px; text-decoration: none; cursor: grab; }
+.kv { display: grid; grid-template-columns: 200px 1fr; gap: 10px 16px; align-items: center; max-width: 820px; margin-top: 16px; }
+.kv .hint { font-size: 12px; }
+
+/* Dialog */
+dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 24px; width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(5,10,16,.7); }
+dialog h3 { margin: 0 0 16px; color: var(--strong); font-size: 19px; font-weight: 600; }
+.dlgcol { display: flex; flex-direction: column; gap: 10px; }
+.dlgfoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.err { color: var(--drop); font-size: 13px; min-height: 18px; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--panel2); color: var(--strong); border: 1px solid rgba(255,255,255,.08); border-radius: var(--radius); padding: 10px 16px; font-weight: 500; z-index: 200; max-width: calc(100vw - 32px); }
+.sitefoot { text-align: center; padding: 24px; color: var(--dim); font-size: 12px; }
+.sitefoot a { color: var(--muted); }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px; }
+  .topnav .wrap { gap: 12px; height: 56px; }
+  .brand span { display: none; }
+  #navlinks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 140; background: var(--header); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  #navlinks button { flex: 1; padding: 10px 2px; font-size: 12px; }
+  #navlinks button.on { box-shadow: inset 0 2px 0 var(--accent); }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .hlink.anime, .uname { display: none; }
+  .cards { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; }
+  .cont { grid-template-columns: 1fr; }
+  .hero { height: 200px; }
+  .dhead { margin-top: -90px; gap: 16px; }
+  .dhead .cover { width: 110px; }
+  .dmeta { padding-top: 40px; }
+  .dmeta h1 { font-size: 22px; }
+  .ep { grid-template-columns: 40px 32px 1fr auto; padding-right: 8px; }
+  .ep .when { display: none; }
+  .kv { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="topnav"><div class="wrap">
+  <a class="brand" href="#"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="m8 2 4 4 4-4"/></svg><span>Serien Tracker</span></a>
+  <nav id="navlinks">
+    <button data-view="liste">Meine Serien</button>
+    <button data-view="entdecken">Entdecken</button>
+    <button data-view="kalender">Kalender</button>
+    <button data-view="abgleich">S.to-Abgleich</button>
+  </nav>
+  <div class="hright">
+    <a class="hlink anime" href="../">Anime Tracker</a>
+    <span class="uname" id="uName"></span>
+    <button class="btn small" id="btnAuth" hidden>Anmelden</button>
+  </div>
+</div></header>
+<main id="main"></main>
+<footer class="sitefoot"><a href="../datenschutz.html">Datenschutz</a></footer>
+
+<dialog id="dlgLogin">
+  <h3>Anmelden</h3>
+  <div class="dlgcol">
+    <button class="btn primary" id="lgGoogle">Mit Google anmelden</button>
+    <p class="hint" style="margin:6px 0 0">oder mit E-Mail und Passwort</p>
+    <input class="field" id="lgMail" type="email" placeholder="E-Mail" autocomplete="email">
+    <input class="field" id="lgPass" type="password" placeholder="Passwort" autocomplete="current-password">
+    <div class="err" id="lgErr"></div>
+    <p class="hint" style="margin:0">Es ist dasselbe Konto wie im Anime Tracker. Noch keins? <a href="../">Dort registrieren</a>.</p>
+  </div>
+  <div class="dlgfoot"><button class="btn ghost" id="lgCancel">Abbrechen</button><button class="btn" id="lgGo">Anmelden</button></div>
+</dialog>
+<div id="toast" hidden></div>
+
+<script type="module">
+// ===== Grundlagen =====
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmtN = n => Number(n || 0).toLocaleString("de-DE");
+const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const GH_REPO_DEF = "Luftstern/Anime-Tracker";
+const PACK_PATH = "serien/daten.json";
+// Bilder kommen von dieser S.to-Adresse (https, damit der Browser sie auf der https-Seite lädt)
+const IMG_HOST = "https://serienstream.to";
+const DEFAULT_HOST = "http://186.2.175.5";
+const FB_CONFIG = { apiKey: "AIzaSyAJg89UcD8cU9TAMr0IvoRviUTQrLiWFHY", authDomain: "anime-tracker-b7611.firebaseapp.com", projectId: "anime-tracker-b7611", storageBucket: "anime-tracker-b7611.firebasestorage.app", messagingSenderId: "570197159418", appId: "1:570197159418:web:324281f6a66a4cfc404843" };
+
+const ICONS = {
+  play: '<path d="M7 4v16l13-8z"/>',
+  ext: '<path d="M14 4h6v6"/><path d="M10 14 20 4"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  upto: '<path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  trash: '<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/>',
+  upload: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>'
+};
+const ic = (n, s) => `<svg class="ico" viewBox="0 0 24 24" width="${s || 16}" height="${s || 16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ""}</svg>`;
+
+let toastT = 0;
+function toast(t, ms) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 3200); }
+
+// ===== Speicher (IndexedDB für die großen S.to-Daten) =====
+const IDB = (() => {
+  let p = null;
+  const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open("serien-tracker", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("kv", mode); const s = t.objectStore("kv"); const r = fn(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx("readonly", s => s.get(k)), set: (k, v) => tx("readwrite", s => s.put(v, k)) };
+})();
+
+// S.to-Daten: Katalog, Kalender, Serien mit Staffeln und Folgen
+const D = { kat: null, cal: null, ser: {} };
+let KAT_BY = new Map();
+function indexKat() { KAT_BY = new Map(((D.kat && D.kat.list) || []).map(x => [x[0], x])); }
+async function loadLocal() {
+  try { const [k, c, s] = await Promise.all([IDB.get("kat"), IDB.get("cal"), IDB.get("ser")]); if (k) D.kat = k; if (c) D.cal = c; if (s) D.ser = s; } catch (e) { console.warn(e); }
+  indexKat();
+}
+async function saveLocal(parts) { try { for (const k of parts) await IDB.set(k, D[k]); } catch (e) { console.warn(e); toast("Lokales Speichern fehlgeschlagen"); } }
+
+// Freigegebene Daten aus dem Repo (vom Admin hochgeladen)
+async function loadPack() {
+  try {
+    const r = await fetch("daten.json?ts=" + Math.floor(Date.now() / 300000), { cache: "no-store" });
+    if (!r.ok) return false;
+    return mergeData(await r.json(), false);
+  } catch (e) { return false; }
+}
+// Führt fremde Daten mit den eigenen zusammen; neuere Einträge gewinnen
+function mergeData(p, fromScan) {
+  let ch = [];
+  if (p.kat && p.kat.list && p.kat.list.length && (!D.kat || (p.kat.t || 0) > (D.kat.t || 0))) { D.kat = p.kat; ch.push("kat"); }
+  if (p.cal && p.cal.days && (!D.cal || (p.cal.t || 0) > (D.cal.t || 0))) { D.cal = p.cal; ch.push("cal"); }
+  if (p.ser) { let any = false; for (const k in p.ser) { const n = p.ser[k], o = D.ser[k]; if (n && (!o || (n.u || 0) > (o.u || 0))) { D.ser[k] = n; any = true; } } if (any) ch.push("ser"); }
+  if (p.host && fromScan) localStorage.setItem("st-host", p.host);
+  if (ch.includes("kat")) indexKat();
+  if (ch.includes("cal")) CAL_COV = null;
+  if (ch.length) saveLocal(ch);
+  return ch.length > 0;
+}
+const host = () => localStorage.getItem("st-host") || DEFAULT_HOST;
+const stUrl = (slug, s, e) => host() + "/serie/" + slug + (s != null ? "/staffel-" + s + (e != null ? "/episode-" + e : "") : "");
+const img = p => !p ? "" : /^https?:/.test(p) ? p.replace(/^http:\/\/[^/]+/, IMG_HOST) : IMG_HOST + (p[0] === "/" ? "" : "/") + p;
+
+// ===== Eigene Liste =====
+// L[slug] = { st: Status, w: { Staffel: { Folge: Zeit } }, u: zuletzt geändert, a: hinzugefügt, t: Titel }
+const STATUS = [["schaue", "Schaue ich", "--watch"], ["plan", "Geplant", "--plan"], ["fertig", "Fertig", "--done"], ["pause", "Pausiert", "--pause"], ["abbr", "Abgebrochen", "--drop"]];
+const stName = k => (STATUS.find(s => s[0] === k) || [, "Nicht in der Liste"])[1];
+const stColor = k => "var(" + ((STATUS.find(s => s[0] === k) || [, , "--dim"])[2]) + ")";
+let L = {};
+try { L = JSON.parse(localStorage.getItem("st-list") || "{}") || {}; } catch (e) { L = {}; }
+let delSet = {};
+try { delSet = JSON.parse(localStorage.getItem("st-del") || "{}") || {}; } catch (e) { delSet = {}; }
+function saveList() { localStorage.setItem("st-list", JSON.stringify(L)); localStorage.setItem("st-del", JSON.stringify(delSet)); cloudPush(); }
+const titleOf = slug => (D.ser[slug] && D.ser[slug].title) || (KAT_BY.get(slug) || [])[1] || (L[slug] && L[slug].t) || slug;
+function entry(slug, make) { if (!L[slug] && make) { L[slug] = { st: "plan", w: {}, u: Date.now(), a: Date.now(), t: titleOf(slug) }; delete delSet[slug]; } return L[slug]; }
+const seen = (slug, s, e) => !!(L[slug] && L[slug].w[s] && L[slug].w[s][e]);
+function episodes(slug) { const S = D.ser[slug]; return S ? S.seasons.filter(x => x.n > 0 || S.seasons.length === 1) : []; }
+function counts(slug) {
+  let tot = 0, got = 0; const w = (L[slug] && L[slug].w) || {};
+  for (const s of episodes(slug)) for (const e of s.eps) { tot++; if (w[s.n] && w[s.n][e.n]) got++; }
+  return { tot, got };
+}
+function nextEp(slug) {
+  for (const s of episodes(slug)) for (const e of s.eps) if (!seen(slug, s.n, e.n)) return { s: s.n, e: e.n, ep: e };
+  return null;
+}
+const ongoing = slug => { const S = D.ser[slug]; return !!(S && (!S.yearTo || /na|heute/i.test(S.yearTo))); };
+function autoStatus(slug) {
+  const x = L[slug]; if (!x) return;
+  const c = counts(slug);
+  if (c.got && (x.st === "plan" || !x.st)) x.st = "schaue";
+  if (c.tot && c.got === c.tot && !ongoing(slug) && x.st === "schaue") x.st = "fertig";
+  if (c.got < c.tot && x.st === "fertig") x.st = "schaue";
+}
+function setSeen(slug, s, e, on) {
+  const x = entry(slug, true); x.w[s] = x.w[s] || {};
+  if (on) x.w[s][e] = Date.now(); else delete x.w[s][e];
+  if (!Object.keys(x.w[s]).length) delete x.w[s];
+  x.u = Date.now(); autoStatus(slug); saveList();
+}
+function setUpTo(slug, s, e) {
+  const x = entry(slug, true); const now = Date.now();
+  for (const ss of episodes(slug)) for (const ee of ss.eps) {
+    if (ss.n < s || (ss.n === s && ee.n <= e)) { x.w[ss.n] = x.w[ss.n] || {}; if (!x.w[ss.n][ee.n]) x.w[ss.n][ee.n] = now; }
+  }
+  x.u = now; autoStatus(slug); saveList();
+}
+function setSeason(slug, s, on) {
+  const x = entry(slug, true); const S = episodes(slug).find(z => z.n === s); if (!S) return; const now = Date.now();
+  if (on) { x.w[s] = x.w[s] || {}; for (const e of S.eps) if (!x.w[s][e.n]) x.w[s][e.n] = now; } else delete x.w[s];
+  x.u = now; autoStatus(slug); saveList();
+}
+function setStatus(slug, st) {
+  if (!st) { delete L[slug]; delSet[slug] = Date.now(); saveList(); return; }
+  const x = entry(slug, true); x.st = st; x.u = Date.now(); saveList();
+}
+
+// ===== Konto (Firebase, gleiche Konten wie im Anime Tracker) =====
+const Cloud = { uid: null, user: null, A: null, auth: null, db: null, t: 0, ready: false };
+function mergeLists(remote) {
+  let changed = false;
+  const rl = remote.list || {}, rd = remote.del || {};
+  for (const k in rl) { const r = rl[k], l = L[k]; if ((delSet[k] || 0) >= (r.u || 0)) continue; if (!l || (r.u || 0) > (l.u || 0)) { L[k] = r; changed = true; } }
+  for (const k in rd) { if (L[k] && (L[k].u || 0) < rd[k]) { delete L[k]; changed = true; } if ((delSet[k] || 0) < rd[k]) delSet[k] = rd[k]; }
+  return changed;
+}
+async function cloudPull() {
+  if (!Cloud.uid) return;
+  try {
+    const snap = await Cloud.A.getDoc(Cloud.A.doc(Cloud.db, "users", Cloud.uid, "meta", "serien"));
+    if (snap.exists()) { const d = snap.data(); const r = JSON.parse(d.data || "{}"); if (mergeLists(r)) { localStorage.setItem("st-list", JSON.stringify(L)); localStorage.setItem("st-del", JSON.stringify(delSet)); render(); } }
+    Cloud.ready = true; cloudPush(true);
+  } catch (e) { console.warn(e); cloudErr(e); }
+}
+function cloudPush(soon) {
+  if (!Cloud.uid || !Cloud.ready) return;
+  clearTimeout(Cloud.t);
+  Cloud.t = setTimeout(async () => {
+    try { await Cloud.A.setDoc(Cloud.A.doc(Cloud.db, "users", Cloud.uid, "meta", "serien"), { data: JSON.stringify({ list: L, del: delSet }), u: Date.now() }); }
+    catch (e) { console.warn(e); cloudErr(e); }
+  }, soon ? 300 : 1500);
+}
+function cloudErr(e) {
+  const c = (e && e.code) || "";
+  if (/permission/.test(c)) toast("Speichern im Konto wurde abgelehnt. Deine Liste bleibt in diesem Browser.", 6000);
+  else if (!navigator.onLine) toast("Offline. Wird später gespeichert.");
+}
+function authUI() {
+  const u = Cloud.user;
+  $("btnAuth").hidden = false;
+  $("btnAuth").textContent = u ? "Abmelden" : "Anmelden";
+  $("uName").textContent = u ? (u.displayName || u.email || "") : "";
+}
+async function initCloud() {
+  try {
+    const F = await import("../firebase-sdk.js");
+    const app = F.initializeApp(FB_CONFIG);
+    Cloud.A = F; Cloud.auth = F.getAuth(app); Cloud.db = F.getFirestore(app);
+    F.onAuthStateChanged(Cloud.auth, u => {
+      const was = Cloud.uid;
+      Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.ready = false;
+      if (u) {
+        const last = localStorage.getItem("st-uid");
+        if (last && last !== u.uid) { L = {}; delSet = {}; localStorage.removeItem("st-list"); localStorage.removeItem("st-del"); }
+        localStorage.setItem("st-uid", u.uid);
+        cloudPull();
+      }
+      authUI(); if (was !== Cloud.uid) render();
+    });
+  } catch (e) { console.warn("Firebase nicht geladen", e); $("btnAuth").hidden = true; }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Cloud.uid) cloudPull(); });
+}
+$("btnAuth").onclick = async () => {
+  if (Cloud.user) { await Cloud.A.signOut(Cloud.auth); toast("Abgemeldet. Deine Liste bleibt in deinem Konto."); return; }
+  $("lgErr").textContent = ""; $("dlgLogin").showModal();
+};
+$("lgCancel").onclick = () => $("dlgLogin").close();
+const authMsg = e => { const c = (e && e.code) || ""; return /invalid-credential|wrong-password|user-not-found/.test(c) ? "E-Mail oder Passwort stimmt nicht." : /too-many/.test(c) ? "Zu viele Versuche. Bitte kurz warten." : /popup-closed|cancelled/.test(c) ? "" : "Anmelden ging nicht (" + (c || "Fehler") + ")."; };
+$("lgGoogle").onclick = async () => { try { await Cloud.A.signInWithPopup(Cloud.auth, new Cloud.A.GoogleAuthProvider()); $("dlgLogin").close(); } catch (e) { $("lgErr").textContent = authMsg(e); } };
+$("lgGo").onclick = async () => { try { await Cloud.A.signInWithEmailAndPassword(Cloud.auth, $("lgMail").value.trim(), $("lgPass").value); $("dlgLogin").close(); } catch (e) { $("lgErr").textContent = authMsg(e); } };
+$("lgPass").onkeydown = e => { if (e.key === "Enter") $("lgGo").click(); };
+
+// Admin = GitHub-Schlüssel aus dem Admin-Modus des Anime Trackers, gebunden an dasselbe Konto
+const isAdmin = () => { try { return !!localStorage.getItem("at-gh-token") && !!Cloud.uid && localStorage.getItem("at-gh-admin-uid") === Cloud.uid; } catch (e) { return false; } };
+async function ghUpload() {
+  const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
+  const H = { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  const url = "https://api.github.com/repos/" + repo + "/contents/" + PACK_PATH;
+  const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" });
+  if (g.status === 401) throw new Error("GitHub-Schlüssel ungültig");
+  const meta = g.ok ? await g.json() : null;
+  if (meta && meta.download_url) {
+    let old = null; try { const r = await fetch(meta.download_url + "?ts=" + Date.now(), { cache: "no-store" }); if (r.ok) old = await r.json(); } catch (e) {}
+    if (!old) throw new Error("Vorhandene Daten auf GitHub nicht lesbar, zur Sicherheit nichts überschrieben");
+    mergeData(old, false);
+  }
+  const pack = { v: 1, zeit: new Date().toISOString(), kat: D.kat, cal: D.cal, ser: D.ser };
+  const blob = new Blob([JSON.stringify(pack)], { type: "application/json" });
+  const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Daten nicht lesbar")); r.readAsDataURL(blob); });
+  const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Serien-Daten " + new Date().toLocaleString("de-DE"), content: b64, sha: meta ? meta.sha : undefined }) });
+  if (!p.ok) throw new Error("GitHub hat abgelehnt (" + p.status + ")");
+  localStorage.setItem("st-gh-last", Date.now());
+  return (blob.size / 1048576).toFixed(1) + " MB";
+}
+async function autoUpload() {
+  if (!isAdmin()) return;
+  try { const mb = await ghUpload(); toast("Für alle hochgeladen (" + mb + ")"); } catch (e) { toast("Hochladen: " + e.message, 6000); }
+}
+
+// ===== Empfang vom Lesezeichen-Knopf auf S.to =====
+window.addEventListener("message", e => {
+  const m = e.data; if (!m || typeof m !== "object") return;
+  if (m.stHello && e.source) { try { e.source.postMessage({ stReady: 1, slugs: Object.keys(L).filter(k => L[k].st !== "abbr") }, "*"); } catch (x) {} return; }
+  if (m.stData && e.source) {
+    const d = m.stData, n = d.ser ? Object.keys(d.ser).length : 0;
+    for (const k in d.ser || {}) d.ser[k].u = Date.now();
+    if (d.kat) d.kat.t = Date.now(); if (d.cal) d.cal.t = Date.now();
+    mergeData(d, true);
+    if (d.add && d.add.length) for (const k of d.add) { if (!L[k]) { entry(k, true); } }
+    if (d.add && d.add.length) saveList();
+    for (const k in d.ser || {}) if (L[k]) autoStatus(k);
+    try { e.source.postMessage({ stOk: 1 }, "*"); } catch (x) {}
+    const parts = []; if (n) parts.push(n === 1 ? "1 Serie" : fmtN(n) + " Serien"); if (d.kat) parts.push("Katalog mit " + fmtN(d.kat.list.length) + " Serien"); if (d.cal) parts.push("Kalender");
+    toast("Übernommen: " + (parts.join(", ") || "nichts Neues"), 5000);
+    if (d.add && d.add.length === 1) go("serie/" + d.add[0]); else render();
+    autoUpload();
+  }
+});
+
+// ===== Ansichten =====
+let view = "liste", arg = "", tab = "schaue", season = null, q = "", onlyMine = false;
+function go(h) { location.hash = h; }
+function parseHash() { const h = decodeURIComponent(location.hash.slice(1)); const [v, ...r] = h.split("/"); view = ["liste", "entdecken", "kalender", "abgleich", "serie"].includes(v) ? v : "liste"; arg = r.join("/"); if (view !== "serie") season = null; }
+window.addEventListener("hashchange", () => { parseHash(); render(); window.scrollTo(0, 0); });
+document.querySelectorAll("#navlinks button").forEach(b => b.onclick = () => go(b.dataset.view));
+
+function coverHTML(slug, extra) {
+  const S = D.ser[slug]; const u = S && S.cover ? img(S.cover) : (calCover(slug) ? img(calCover(slug)) : "");
+  return `<div class="cover"><div class="ph">${esc(titleOf(slug))}</div>${u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}${extra || ""}</div>`;
+}
+let CAL_COV = null;
+function calCover(slug) {
+  if (!CAL_COV) { CAL_COV = new Map(); const days = (D.cal && D.cal.days) || {}; for (const d in days) for (const x of days[d]) if (x.c && !CAL_COV.has(x.s)) CAL_COV.set(x.s, x.c); }
+  return CAL_COV.get(slug) || "";
+}
+function card(slug) {
+  const c = counts(slug), x = L[slug];
+  const pct = c.tot ? Math.round(c.got / c.tot * 100) : 0;
+  const n = nextEp(slug);
+  const sub = !x ? ((D.ser[slug] && D.ser[slug].year) || "") : !D.ser[slug] ? "Folgen noch nicht geholt" : c.tot && c.got === c.tot ? "Alles gesehen" : n ? `Weiter mit S${n.s} E${n.e}` : "";
+  return `<a class="mcard" href="#serie/${esc(slug)}">${coverHTML(slug, x && c.got ? `<div class="bar"><i style="width:${pct}%"></i></div>` : "")}<div class="mtitle">${esc(titleOf(slug))}</div><div class="msub">${c.tot ? `${c.got}/${c.tot} Folgen · ` : ""}${esc(sub)}</div></a>`;
+}
+
+function vListe() {
+  const keys = Object.keys(L);
+  if (!keys.length) return `<div class="wrap"><div class="phead"><div><h1>Meine Serien</h1></div></div><div class="empty"><b>Noch keine Serien in deiner Liste.</b><br>Such eine Serie unter Entdecken oder öffne sie auf S.to und drück dort den Knopf „→ Serien Tracker“.<br><a class="btn primary" href="#entdecken">Serien suchen</a></div></div>`;
+  const by = {}; for (const s of STATUS) by[s[0]] = []; for (const k of keys) (by[L[k].st] || by.plan).push(k);
+  for (const s in by) by[s].sort((a, b) => (L[b].u || 0) - (L[a].u || 0));
+  if (!by[tab]) tab = "schaue";
+  let total = 0; for (const k of keys) for (const s in L[k].w) total += Object.keys(L[k].w[s]).length;
+  const cont = by.schaue.map(k => ({ k, n: nextEp(k) })).filter(z => z.n).slice(0, 6);
+  const contHTML = cont.length ? `<h2 class="sec" style="margin-top:8px">Weiterschauen</h2><div class="cont">${cont.map(({ k, n }) => `<div class="citem" data-slug="${esc(k)}"><div data-open>${coverHTML(k)}</div><div class="cinfo"><div class="ct" data-open>${esc(titleOf(k))}</div><div class="ce">S${n.s} E${n.e}${n.ep.de || n.ep.en ? " · " + esc(n.ep.de || n.ep.en) : ""}</div><div class="cact"><a class="btn small primary" href="${esc(stUrl(k, n.s, n.e))}" target="_blank" rel="noopener noreferrer">${ic("play", 14)}Ansehen</a><button class="btn small" data-seen="${n.s}:${n.e}">${ic("check", 14)}Gesehen</button></div></div></div>`).join("")}</div>` : "";
+  return `<div class="wrap"><div class="phead"><div><h1>Meine Serien</h1><p class="hint">${fmtN(keys.length)} Serien · ${fmtN(total)} Folgen gesehen</p></div></div>
+  ${contHTML}
+  <div class="tabs" style="margin-top:36px">${STATUS.map(s => `<button data-tab="${s[0]}" class="${tab === s[0] ? "on" : ""}"><span class="sdot" style="background:var(${s[2]})"></span>${s[1]} <small>${by[s[0]].length}</small></button>`).join("")}</div>
+  ${by[tab].length ? `<div class="cards">${by[tab].map(card).join("")}</div>` : `<div class="empty">Hier ist gerade nichts.</div>`}</div>`;
+}
+
+function vSerie(slug) {
+  const S = D.ser[slug], x = L[slug], k = KAT_BY.get(slug);
+  if (!S && !k && !x) return `<div class="wrap"><div class="empty" style="margin-top:32px"><b>Diese Serie kenne ich noch nicht.</b><br><a class="btn" href="${esc(stUrl(slug))}" target="_blank" rel="noopener noreferrer">${ic("ext", 14)}Auf S.to öffnen</a></div></div>`;
+  const c = counts(slug), seasons = S ? S.seasons : [];
+  if (season == null || !seasons.some(z => z.n === season)) { const n = nextEp(slug); season = n ? n.s : (seasons.find(z => z.n > 0) || seasons[0] || {}).n; }
+  const cur = seasons.find(z => z.n === season);
+  const facts = S ? [S.year ? (S.year + (S.yearTo ? " – " + (/na/i.test(S.yearTo) ? "heute" : S.yearTo) : "")) : "", S.fsk ? "FSK " + S.fsk : "", seasons.filter(z => z.n > 0).length ? seasons.filter(z => z.n > 0).length + " Staffeln" : "", c.tot ? c.tot + " Folgen" : ""].filter(Boolean) : [];
+  const sel = `<select class="field" id="stSel"><option value="">${x ? "Aus der Liste entfernen" : "Nicht in der Liste"}</option>${STATUS.map(s => `<option value="${s[0]}" ${x && x.st === s[0] ? "selected" : ""}>${s[1]}</option>`).join("")}</select>`;
+  const n = nextEp(slug);
+  const pills = seasons.map(z => { const full = z.eps.length && z.eps.every(e => seen(slug, z.n, e.n)); return `<button data-season="${z.n}" class="${z.n === season ? "on" : ""}${full ? " full" : ""}">${z.n === 0 ? "Filme" : "Staffel " + z.n}</button>`; }).join("");
+  const fullCur = cur && cur.eps.length && cur.eps.every(e => seen(slug, cur.n, e.n));
+  const eps = cur ? cur.eps.map(e => { const on = seen(slug, cur.n, e.n); const ts = on ? L[slug].w[cur.n][e.n] : 0; return `<div class="ep${on ? " seen" : ""}"><button class="chk" data-ep="${cur.n}:${e.n}" title="${on ? "Als nicht gesehen markieren" : "Als gesehen markieren"}" aria-pressed="${on}"><span class="box">${on ? ic("check", 14) : ""}</span></button><span class="num">${e.n}</span><span class="en">${esc(e.de || e.en || "Folge " + e.n)}${e.de && e.en && e.en !== e.de ? `<small>${esc(e.en)}</small>` : ""}</span><span class="eact">${ts ? `<span class="when" title="Gesehen">${new Date(ts).toLocaleDateString("de-DE")}</span>` : ""}<button class="iconbtn" data-upto="${cur.n}:${e.n}" title="Bis hier alles gesehen">${ic("upto")}</button><a class="iconbtn" href="${esc(stUrl(slug, cur.n, e.n))}" target="_blank" rel="noopener noreferrer" title="Auf S.to ansehen">${ic("play")}</a></span></div>`; }).join("") : "";
+  return `${S && S.backdrop ? `<div class="hero"><img src="${esc(img(S.backdrop))}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div>` : `<div style="height:170px"></div>`}
+  <div class="wrap"><div class="dhead">${coverHTML(slug)}<div class="dmeta"><h1>${esc(titleOf(slug))}</h1>
+  ${facts.length ? `<div class="dfacts">${facts.map(f => `<span>${esc(f)}</span>`).join("")}</div>` : ""}
+  ${S && S.genres && S.genres.length ? `<div class="dgen">${S.genres.map(g => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
+  <div class="dact">${sel}${n ? `<a class="btn primary" href="${esc(stUrl(slug, n.s, n.e))}" target="_blank" rel="noopener noreferrer">${ic("play", 14)}${c.got ? "Weiter" : "Start"}: S${n.s} E${n.e}</a>` : ""}<a class="btn" href="${esc(stUrl(slug))}" target="_blank" rel="noopener noreferrer">${ic("ext", 14)}Auf S.to</a></div>
+  ${c.tot ? `<div class="prog"><div class="pl"><span>${c.got} von ${c.tot} Folgen gesehen</span><span>${Math.round(c.got / c.tot * 100)} %</span></div><div class="pt"><i style="width:${c.got / c.tot * 100}%"></i></div></div>` : ""}
+  </div></div>
+  ${S && S.desc ? `<div class="ddesc">${esc(S.desc)}</div>` : ""}
+  ${S ? `<div class="season-bar"><h2>Folgen</h2>${cur && cur.eps.length ? `<button class="btn small" id="seasonAll">${fullCur ? "Staffel nicht gesehen" : "Ganze Staffel gesehen"}</button>` : ""}</div><div class="pills" style="margin-bottom:12px">${pills}</div><div class="eps">${eps || `<div class="ep"><span></span><span></span><span class="hint">Keine Folgen gefunden.</span><span></span></div>`}</div>
+  <p class="hint" style="margin-top:12px">Stand der Folgen: ${new Date(S.u || 0).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" })}. Neue Folgen holst du auf S.to mit dem Knopf „→ Serien Tracker“.</p>`
+  : `<div class="empty" style="margin-top:32px"><b>Die Folgen dieser Serie sind noch nicht geholt.</b><br>Öffne die Serie auf S.to und drück dort den Knopf „→ Serien Tracker“.<br><a class="btn" href="${esc(stUrl(slug))}" target="_blank" rel="noopener noreferrer">${ic("ext", 14)}Auf S.to öffnen</a></div>`}
+  </div>`;
+}
+
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, " ").trim();
+function vEntdecken() {
+  const list = (D.kat && D.kat.list) || [];
+  if (!list.length) return `<div class="wrap"><div class="phead"><div><h1>Entdecken</h1></div></div><div class="empty"><b>Der Serien-Katalog ist noch leer.</b><br>Öffne S.to, drück den Knopf „→ Serien Tracker“ und wähle „Katalog und Kalender holen“.<br><a class="btn primary" href="#abgleich">So richtest du den Knopf ein</a></div></div>`;
+  return `<div class="wrap"><div class="phead"><div><h1>Entdecken</h1><p class="hint">${fmtN(list.length)} Serien von S.to</p></div></div>
+  <div class="srch"><input class="field" id="q" placeholder="Serie suchen, z. B. The Rookie" value="${esc(q)}" autocomplete="off"></div><div id="res"></div></div>`;
+}
+function searchRes() {
+  const el = $("res"); if (!el) return;
+  const list = (D.kat && D.kat.list) || [];
+  const nq = norm(q);
+  let hits;
+  if (!nq) {
+    const out = new Set(); const days = (D.cal && D.cal.days) || {};
+    for (const d of Object.keys(days).sort().reverse()) for (const x of days[d]) out.add(x.s);
+    hits = [...out].slice(0, 40).map(s => KAT_BY.get(s) || [s, titleOf(s), ""]);
+    el.innerHTML = hits.length ? `<h2 class="sec" style="margin-top:0">Gerade neue Folgen</h2><div class="cards">${hits.map(h => card(h[0])).join("")}</div>` : "";
+    return;
+  }
+  const words = nq.split(" ");
+  hits = [];
+  for (const x of list) { const hay = norm(x[1]) + " " + (x[2] || ""); if (words.every(w => hay.includes(w))) { const t = norm(x[1]); hits.push([t === nq ? 0 : t.startsWith(nq) ? 1 : 2, x]); if (hits.length > 400) break; } }
+  hits.sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1], "de"));
+  hits = hits.slice(0, 60).map(h => h[1]);
+  el.innerHTML = hits.length ? `<div class="rows">${hits.map(([s, t]) => { const x = L[s]; return `<div class="row" data-slug="${esc(s)}">${coverHTML(s)}<div class="rt" data-open>${esc(t)}${D.ser[s] && D.ser[s].year ? `<small>${esc(D.ser[s].year)}</small>` : ""}</div>${x ? `<span class="badge"><span class="sdot" style="background:${stColor(x.st)}"></span>${esc(stName(x.st))}</span>` : `<button class="btn small" data-add>${ic("plus", 14)}Merken</button>`}<a class="iconbtn" href="${esc(stUrl(s))}" target="_blank" rel="noopener noreferrer" title="Auf S.to öffnen">${ic("ext")}</a></div>`; }).join("")}</div>` : `<div class="empty">Nichts gefunden.</div>`;
+}
+
+// Kalenderzeiten sind deutsche Zeit; angezeigt wird die Zeit des Geräts
+function berlinToDate(day, time) {
+  const [y, m, d] = day.split("-").map(Number), [hh, mm] = (time || "00:00").split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, hh || 0, mm || 0);
+  const off = dt => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(dt)).reduce((a, x) => (a[x.type] = x.value, a), {}); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - dt; };
+  return new Date(guess - off(guess - off(guess)));
+}
+const dayKey = dt => dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+function vKalender() {
+  const days = (D.cal && D.cal.days) || {};
+  if (!Object.keys(days).length) return `<div class="wrap"><div class="phead"><div><h1>Kalender</h1></div></div><div class="empty"><b>Noch kein Kalender da.</b><br>Öffne S.to, drück den Knopf „→ Serien Tracker“ und wähle „Katalog und Kalender holen“.</div></div>`;
+  const byDay = {};
+  for (const d in days) for (const x of days[d]) { const dt = berlinToDate(d, x.z); const k = dayKey(dt); (byDay[k] = byDay[k] || []).push(Object.assign({ dt }, x)); }
+  const today = dayKey(new Date());
+  const keys = Object.keys(byDay).sort().filter(k => k >= dayKey(new Date(Date.now() - 2 * 864e5)));
+  const out = keys.map(k => {
+    let items = byDay[k].sort((a, b) => a.dt - b.dt);
+    const seenKey = new Set(); items = items.filter(x => { const kk = x.s + "|" + x.se + "|" + x.e; if (seenKey.has(kk)) { const o = items.find(z => z.s + "|" + z.se + "|" + z.e === kk); if (o && x.l && !o.l.includes(x.l)) o.l += ", " + x.l; return false; } seenKey.add(kk); return true; });
+    if (onlyMine) items = items.filter(x => L[x.s]);
+    if (!items.length) return "";
+    const dt = new Date(k + "T12:00:00");
+    return `<section class="calday"><h3>${dt.toLocaleDateString("de-DE", { weekday: "long" })} <small>${dt.toLocaleDateString("de-DE", { day: "numeric", month: "long" })}</small>${k === today ? "<em>Heute</em>" : ""}</h3>${items.map(x => `<div class="crow${L[x.s] ? " mine" : ""}" data-slug="${esc(x.s)}"><span class="time">${x.dt.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}</span>${coverHTML(x.s)}<span class="rt">${esc(x.t || titleOf(x.s))}<small>S${x.se} E${x.e}</small></span>${L[x.s] ? `<span class="badge"><span class="sdot" style="background:${stColor(L[x.s].st)}"></span></span>` : ""}<span class="lang">${esc(x.l || "")}</span>${x.r ? `<span class="out">da</span>` : ""}</div>`).join("")}</section>`;
+  }).join("");
+  return `<div class="wrap"><div class="phead"><div><h1>Kalender</h1><p class="hint">Zeiten in deiner Zeitzone · Stand ${new Date(D.cal.t || 0).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}</p></div><label class="switch"><input type="checkbox" id="onlyMine" ${onlyMine ? "checked" : ""}>Nur meine Serien</label></div>${out || `<div class="empty">Keine Folgen ${onlyMine ? "von deinen Serien " : ""}in diesen Tagen.</div>`}</div>`;
+}
+
+// Lesezeichen-Knopf (läuft auf S.to)
+function bookmarklet() {
+  const T = location.origin + location.pathname;
+  const src = `(async()=>{
+const T=${JSON.stringify(T)};
+const okPage=!!document.querySelector('a[href^="/serie/"],a[href^="/serien"]');
+if(!okPage){alert('Bitte zuerst S.to öffnen.');return}
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+const tx=e=>e?e.textContent.replace(/\\s+/g,' ').trim():'';
+const get=async p=>{const r=await fetch(p,{credentials:'include'});if(!r.ok)throw new Error(p+' ('+r.status+')');return new DOMParser().parseFromString(await r.text(),'text/html')};
+const path=u=>{try{return new URL(u,location.origin).pathname}catch(e){return''}};
+const big=i=>{if(!i)return'';const s=i.getAttribute('data-srcset')||i.getAttribute('srcset')||'';let b='',bw=0;s.split(',').forEach(p=>{const t=p.trim().split(/\\s+/);const w=parseFloat(t[1]||'1')||1;if(t[0]&&w>=bw){bw=w;b=t[0]}});const v=b||i.getAttribute('data-src')||i.getAttribute('src')||'';return /^data:/.test(v)?'':path(v)+(v.includes('?')?'?'+v.split('?')[1]:'')};
+const m=location.pathname.match(/^\\/serie\\/([^\\/?#]+)/);
+const old=document.getElementById('stx-box');if(old)old.remove();
+const box=document.createElement('div');box.id='stx-box';
+box.style.cssText='position:fixed;z-index:2147483647;right:20px;bottom:20px;width:340px;background:#152232;color:#eef3f8;font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:16px;border-radius:12px;border:1px solid #213348';
+box.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:600">Serien Tracker</b><button id="stx-x" style="background:none;border:0;color:#8796a8;font-size:18px;cursor:pointer">×</button></div><div id="stx-msg" style="margin:8px 0 12px;color:#d3dbe5"></div><div id="stx-btns" style="display:flex;flex-direction:column;gap:8px"></div>';
+document.body.appendChild(box);box.querySelector('#stx-x').onclick=()=>box.remove();
+const msg=t=>{box.querySelector('#stx-msg').textContent=t};
+const btn=(t,main,fn)=>{const x=document.createElement('button');x.textContent=t;x.style.cssText='background:'+(main?'#3db4f2':'#1c2b3e')+';color:'+(main?'#06131d':'#eef3f8')+';border:0;border-radius:8px;padding:9px 12px;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer;text-align:left';x.onclick=fn;box.querySelector('#stx-btns').appendChild(x);return x};
+let W=null;
+const openT=()=>{W=window.open('','serientracker');try{if(!W||W.location.href==='about:blank'){W=window.open(T+'#liste','serientracker')}}catch(e){}};
+const hello=()=>new Promise((res,rej)=>{let done=false;const on=e=>{if(e.source===W&&e.data&&e.data.stReady){done=true;removeEventListener('message',on);res(e.data)}};addEventListener('message',on);let k=0;const t=setInterval(()=>{if(done){clearInterval(t);return}if(++k>60){clearInterval(t);removeEventListener('message',on);rej(new Error('Serien Tracker antwortet nicht. Pop-ups für diese Seite erlauben und nochmal drücken.'))}try{W&&W.postMessage({stHello:1},'*')}catch(e){}},500)});
+const send=d=>new Promise((res,rej)=>{const on=e=>{if(e.source===W&&e.data&&e.data.stOk){removeEventListener('message',on);res()}};addEventListener('message',on);d.host=location.origin;try{W.postMessage({stData:d},'*')}catch(e){rej(e)}setTimeout(()=>{removeEventListener('message',on);rej(new Error('Keine Bestätigung vom Serien Tracker'))},20000)});
+const readSerie=async(slug,lab)=>{lab=lab||'';msg(lab+'Lade Serie …');
+const d0=await get('/serie/'+slug);
+const head=d0.querySelector('.show-header-wrapper')||d0;
+const h1=head.querySelector('h1');
+const meta=h1?h1.nextElementSibling:null;
+const yrs=meta?[...meta.querySelectorAll('a[href^="/jahr/"],span')].map(tx):[];
+const fsk=meta?((tx(meta).match(/FSK\\s*(\\d+)/)||[])[1]||''):'';
+const cov=[...head.querySelectorAll('img')].find(i=>/\\/channel\\//.test(i.getAttribute('data-src')||i.getAttribute('data-srcset')||''));
+const bd=head.querySelector('.backdrop-picture img');
+const nums=[...new Set([...d0.querySelectorAll('[data-season-pill]')].map(a=>+a.dataset.seasonPill))].filter(n=>!isNaN(n)).sort((a,b)=>a-b);
+const parse=d=>[...d.querySelectorAll('tr.episode-row')].map(r=>{const n=((r.getAttribute('onclick')||'').match(/episode-(\\d+)/)||[])[1]||tx(r.querySelector('.episode-number-cell'));const g=r.querySelector('.episode-title-ger'),e=r.querySelector('.episode-title-eng');return{n:+n,de:g?(g.getAttribute('title')||tx(g)):'',en:e?(e.getAttribute('title')||tx(e)).replace(/\\s*\\[Episode\\s*\\d+\\]\\s*$/i,''):''}}).filter(x=>x.n);
+const seasons=[];let i=0;
+for(const n of (nums.length?nums:[1])){i++;msg(lab+'Staffel '+(n===0?'Filme':n)+' ('+i+'/'+(nums.length||1)+') …');let eps=[];try{eps=parse(await get('/serie/'+slug+'/staffel-'+n))}catch(e){}seasons.push({n:n,eps:eps});await zz(200)}
+return{title:h1?tx(h1):slug,year:yrs[0]&&/^\\d{4}$/.test(yrs[0])?yrs[0]:'',yearTo:yrs[1]||'',fsk:fsk,genres:[...new Set([...head.querySelectorAll('a[href^="/genre/"]')].map(tx).filter(Boolean))],desc:tx(head.querySelector('.description-text')),cover:big(cov),backdrop:big(bd),seasons:seasons}};
+const readKat=async()=>{msg('Lade Katalog …');const d=await get('/serien');return{list:[...d.querySelectorAll('li.series-item a[href^="/serie/"]')].map(a=>{const s=(a.getAttribute('href').match(/^\\/serie\\/([^\\/?#]+)/)||[])[1];const li=a.closest('li');return s?[s,tx(a),(li&&li.getAttribute('data-search')||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()]:null}).filter(Boolean)}};
+const readCal=async()=>{msg('Lade Kalender …');let v='';try{v=((await(await fetch('/serienkalender',{credentials:'include'})).text()).match(/\\/api\\/calendar\\?v=(\\d+)/)||[])[1]||''}catch(e){}const r=await fetch('/api/calendar'+(v?'?v='+v:''),{credentials:'include',headers:{Accept:'application/json'}});const J=await r.json();const days={};for(const d of Object.keys(J).filter(d=>/^\\d{4}-\\d\\d-\\d\\d$/.test(d)))days[d]=(Array.isArray(J[d])?J[d]:[]).map(x=>{const s=(String(x.url||'').match(/\\/serie\\/([^\\/?#]+)/)||[])[1];return s?{s:s,t:x.title||'',z:x.time||'',l:x.language||'',se:x.season,e:x.episode,r:!!x.released,c:x.cover_url?path(x.cover_url)+'?format=jpg':''}:null}).filter(Boolean);return{days:days}};
+const run=async(fn)=>{box.querySelector('#stx-btns').innerHTML='';openT();try{if(!W)throw new Error('Pop-up wurde blockiert. Pop-ups für diese Seite erlauben und nochmal drücken.');const info=await hello();const d=await fn(info);msg('Übertrage …');await send(d);msg('Fertig. Die Daten sind im Serien Tracker.');btn('Serien Tracker öffnen',true,()=>{openT();try{W.focus()}catch(e){}})}catch(e){msg('Fehler: '+(e.message||e));btn('Schließen',false,()=>box.remove())}};
+if(m){msg('Diese Serie in den Serien Tracker übernehmen?');btn('Serie übernehmen',true,()=>run(async()=>{const S=await readSerie(m[1]);let cal=null;try{cal=await readCal()}catch(e){}const o={ser:{},add:[m[1]]};o.ser[m[1]]=S;if(cal)o.cal=cal;return o}))}
+else msg('Was soll übernommen werden?');
+btn('Meine Serien aktualisieren',!m,()=>run(async info=>{const L=info.slugs||[];const o={ser:{}};let i=0;for(const s of L){i++;try{o.ser[s]=await readSerie(s,i+'/'+L.length+': ')}catch(e){}await zz(300)}try{o.cal=await readCal()}catch(e){}return o}));
+btn('Katalog und Kalender holen',false,()=>run(async()=>{const o={kat:await readKat()};try{o.cal=await readCal()}catch(e){}return o}));
+})()`;
+  return "javascript:" + encodeURIComponent(src.replace(/\n/g, ""));
+}
+function vAbgleich() {
+  const kn = D.kat ? D.kat.list.length : 0, sn = Object.keys(D.ser).length;
+  return `<div class="wrap"><div class="phead"><div><h1>S.to-Abgleich</h1><p class="hint">Serien, Folgen, Katalog und Kalender kommen von S.to.</p></div></div>
+  <div class="steps"><ol>
+  <li>Zieh diesen Knopf in deine Lesezeichenleiste: <a class="bm" id="bmLink" href="#" onclick="return false" draggable="true">${ic("bookmark", 14)}→ Serien Tracker</a></li>
+  <li>Öffne S.to (bei dir <a href="${esc(host())}" target="_blank" rel="noopener noreferrer">${esc(host().replace(/^https?:\/\//, ""))}</a>) und klick auf das Lesezeichen.</li>
+  <li><b>Auf einer Serie:</b> „Serie übernehmen“ holt alle Staffeln und Folgen und setzt die Serie auf deine Liste.</li>
+  <li><b>Überall:</b> „Meine Serien aktualisieren“ holt neue Folgen deiner Serien, „Katalog und Kalender holen“ alle ${kn ? fmtN(kn) : "rund 11.000"} Serien zum Suchen und die Termine der nächsten Tage.</li>
+  <li>Fragt der Browser nach Pop-ups, erlaube sie für S.to. Der Serien Tracker öffnet sich dafür in einem eigenen Tab.</li>
+  </ol></div>
+  <h2 class="sec">Stand</h2>
+  <div class="kv">
+  <span>Katalog</span><span>${kn ? fmtN(kn) + " Serien · " + new Date(D.kat.t || 0).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "noch nicht geholt"}</span>
+  <span>Serien mit Folgen</span><span>${fmtN(sn)}</span>
+  <span>Kalender</span><span>${D.cal ? new Date(D.cal.t || 0).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "noch nicht geholt"}</span>
+  <span>S.to-Adresse für Links</span><span><input class="field" id="hostIn" value="${esc(host())}" style="width:min(320px,100%)"> <span class="hint">wird beim Abgleich automatisch gesetzt</span></span>
+  ${isAdmin() ? `<span>Für alle freigeben</span><span><button class="btn small" id="btnUp">${ic("upload", 14)}Jetzt hochladen</button> <span class="hint">passiert nach jedem Abgleich von selbst${localStorage.getItem("st-gh-last") ? ", zuletzt " + new Date(+localStorage.getItem("st-gh-last")).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : ""}</span></span>` : ""}
+  </div></div>`;
+}
+
+function render() {
+  document.querySelectorAll("#navlinks button").forEach(b => b.classList.toggle("on", b.dataset.view === view || (view === "serie" && b.dataset.view === "liste")));
+  const M = $("main");
+  M.innerHTML = view === "serie" ? vSerie(arg) : view === "entdecken" ? vEntdecken() : view === "kalender" ? vKalender() : view === "abgleich" ? vAbgleich() : vListe();
+  document.title = (view === "serie" ? titleOf(arg) + " · " : "") + "Serien Tracker";
+  if (view === "entdecken") { searchRes(); const qi = $("q"); if (qi) { qi.oninput = () => { q = qi.value; searchRes(); }; if (!matchMedia("(max-width: 760px)").matches) qi.focus(); qi.setSelectionRange(q.length, q.length); } }
+  if (view === "abgleich") {
+    const b = $("bmLink"); if (b) b.href = bookmarklet();
+    const h = $("hostIn"); if (h) h.onchange = () => { const v = h.value.trim().replace(/\/+$/, ""); if (/^https?:\/\/\S+$/.test(v)) { localStorage.setItem("st-host", v); toast("Gespeichert"); } };
+    const u = $("btnUp"); if (u) u.onclick = async () => { u.disabled = true; try { toast("Lade hoch …"); toast("Hochgeladen (" + await ghUpload() + ")"); } catch (e) { toast("Hochladen: " + e.message, 6000); } u.disabled = false; render(); };
+  }
+  if (view === "kalender") { const o = $("onlyMine"); if (o) o.onchange = () => { onlyMine = o.checked; localStorage.setItem("st-onlymine", onlyMine ? "1" : ""); render(); }; }
+  if (view === "serie") {
+    const s = $("stSel"); if (s) s.onchange = () => { setStatus(arg, s.value); toast(s.value ? "Status: " + stName(s.value) : "Aus der Liste entfernt"); render(); };
+    const a = $("seasonAll"); if (a) a.onclick = () => { const cur = (D.ser[arg].seasons.find(z => z.n === season) || { eps: [] }); const full = cur.eps.every(e => seen(arg, season, e.n)); setSeason(arg, season, !full); render(); };
+  }
+}
+$("main").addEventListener("click", e => {
+  const t = e.target;
+  const tb = t.closest("[data-tab]"); if (tb) { tab = tb.dataset.tab; localStorage.setItem("st-tab", tab); render(); return; }
+  const sp = t.closest("[data-season]"); if (sp) { season = +sp.dataset.season; render(); return; }
+  const ep = t.closest("[data-ep]"); if (ep) { const [s, n] = ep.dataset.ep.split(":").map(Number); setSeen(arg, s, n, !seen(arg, s, n)); render(); return; }
+  const up = t.closest("[data-upto]"); if (up) { const [s, n] = up.dataset.upto.split(":").map(Number); setUpTo(arg, s, n); toast("Bis Staffel " + s + ", Folge " + n + " als gesehen markiert"); render(); return; }
+  const holder = t.closest("[data-slug]");
+  if (holder) {
+    const slug = holder.dataset.slug;
+    if (t.closest("[data-seen]")) { const [s, n] = t.closest("[data-seen]").dataset.seen.split(":").map(Number); setSeen(slug, s, n, true); toast(titleOf(slug) + ": S" + s + " E" + n + " gesehen"); render(); return; }
+    if (t.closest("[data-add]")) { entry(slug, true); saveList(); toast(titleOf(slug) + " gemerkt"); searchRes(); return; }
+    if (t.closest("a")) return;
+    if (t.closest("[data-open]") || holder.classList.contains("crow")) { go("serie/" + slug); return; }
+  }
+});
+
+// ===== Start =====
+tab = localStorage.getItem("st-tab") || "schaue";
+onlyMine = localStorage.getItem("st-onlymine") === "1";
+parseHash();
+await loadLocal();
+render();
+initCloud();
+if (await loadPack()) { CAL_COV = null; render(); }
+</script>
+</body>
+</html>
