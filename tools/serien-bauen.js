@@ -30,6 +30,9 @@ src = R(src, "window.open(TRACKER,'animetracker')", "window.open(TRACKER,'serien
 // Bilder: Links immer auf https://serienstream.to, geladen wird aber von der offenen S.to-Seite
 src = R(src, "const absu=u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.origin).href:''}catch(e){return''}};", "const absu=u=>{try{if(!u||/^data:/.test(u))return'';const x=new URL(u,location.origin);return x.origin===location.origin?'https://serienstream.to'+x.pathname+x.search:x.href}catch(e){return''}};const here=u=>{try{const x=new URL(u,location.origin);return /serienstream\\.to$/.test(x.hostname)?location.origin+x.pathname+x.search:x.href}catch(e){return u}};");
 src = R(src, "const r=await fetch(u,{credentials:'include'});if(!r.ok)return'';const bm=", "const r=await fetch(here(u),{credentials:'include'});if(!r.ok)return'';const bm=");
+// Bilder nicht mitschicken: die Seite lädt Cover direkt von serienstream.to, das Kopieren dauerte Minuten
+src = R(src, "const grabImgs=async L=>{", "const grabImgs=async L=>[];const grabImgs0=async L=>{");
+src = R(src, "Anime Tracker", "Serien Tracker");
 // Kalender-API: Cover-Links und Serien-Pfade
 src = R(src, "if(x.cover_url)cv=new URL(x.cover_url,location.origin).href", "if(x.cover_url)cv=absu(x.cover_url+(/\\?/.test(x.cover_url)?'':'?format=jpg'))");
 src = R(src, "cover=new URL(img.getAttribute('src'),location.origin).href", "cover=absu(img.getAttribute('src'))");
