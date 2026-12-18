@@ -3303,6 +3303,14 @@ function qzQ(t, z) {
   const rest = qzShuffle((z.all || pool).filter(y => y.slug !== a.slug && y.title !== a.title)).slice(0, 3), opts = qzShuffle([a, ...rest]);
   return { t: "cover", q: "Welcher Anime ist das?", a, opts, ok: opts.indexOf(a) };
 }
+// Cover der nächsten Frage vorladen (Luke: „dauert zu lange bis die covers da geladen werden“)
+function qzPre(q) {
+  if (!q || q.pre) return q; q.pre = 1;
+  const list = q.t === "eps" ? q.opts : q.t === "hl" ? [q.a, q.b] : [q.a];
+  for (const x of list) { const img = new Image(); img.referrerPolicy = "no-referrer"; img.decoding = "async"; img.src = coverImg(x.cover, x.slug, "");
+    if (q.t === "cover" && x === q.a) { img.onload = () => { q.img = img; if (QZ && QZ.q === q && $("qzCv")) { QZ.t0 = Date.now(); qzPixel($("qzCv"), img, QZ.m === "blitz" ? 12 : 34); } }; if (img.complete && img.naturalWidth) q.img = img; } }
+  return q;
+}
 function qzNextQ(z) {
   if (z.m === "hl") {
     const l = z.pool.filter(x => x.eps > 0 && !z.used.has(x.slug)); if (!z.cur) { z.cur = l[qzRnd(l.length)]; if (!z.cur) return null; z.used.add(z.cur.slug); }
@@ -3310,15 +3318,17 @@ function qzNextQ(z) {
     return { t: "hl", q: "Hat er mehr oder weniger Folgen?", a: z.cur, b, ok: b.eps > z.cur.eps ? 0 : 1 };
   }
   if (z.m === "blitz") { const t = ["cover", "cover", "year", "eps"][qzRnd(4)]; return qzQ(t, z) || qzQ("cover", z); }
-  if (z.i >= z.types.length) return null;
-  const t = z.types[z.i]; return qzQ(t, z) || qzQ("cover", z);
+  const i = z.preI != null ? z.preI : z.i; if (i >= z.types.length) return null;
+  const t = z.types[i]; return qzQ(t, z) || qzQ("cover", z);
 }
 function qzStart(m) {
   const P = QZ_P, mine = P === "mine", pool = qzPool(P);
   if (pool.length < (mine ? 6 : 8)) { toast(mine ? "Dafür brauchst du mindestens 6 Animes mit Cover in deiner Liste" : "Für das Quiz fehlen noch Katalog-Daten"); $("qzStage").classList.remove("panel"); return; }
   const types = m === "cover" ? Array(10).fill("cover") : m === "year" ? Array(10).fill("year") : qzShuffle(["cover", "cover", "cover", "cover", "eps", "eps", "eps", "year", "year", "year"]);
-  QZ = { m, p: P, pool, pop: P === "all" ? qzPop(pool) : null, recent: pool.length > 80 ? qzRecent() : new Set(), all: pool, used: new Set(), types, i: 0, n: 0, score: 0, right: 0, ans: null, t0: 0, end: m === "blitz" ? Date.now() + QZ_BLITZ * 1000 : 0, cur: null };
-  qzShow();
+  QZ = { pre: null, m, p: P, pool, pop: P === "all" ? qzPop(pool) : null, recent: pool.length > 80 ? qzRecent() : new Set(), all: pool, used: new Set(), types, i: 0, n: 0, score: 0, right: 0, ans: null, t0: 0, end: m === "blitz" ? Date.now() + QZ_BLITZ * 1000 : 0, cur: null };
+  const z = QZ; z.pre = qzPre(qzNextQ(z));
+  $("qzStage").innerHTML = `<p class="hint qz-load">Lädt …</p>`;
+  const t0 = Date.now(), go = () => { if (QZ !== z) return; const q = z.pre; if (!q || q.t !== "cover" || q.img || Date.now() - t0 > 2500) return qzShow(); setTimeout(go, 60); }; go();
 }
 function qzPixel(cv, img, step) {
   const ctx = cv.getContext("2d"), W = cv.width, H = cv.height;
@@ -3337,7 +3347,7 @@ function qzTopTxt(z) {
 function qzShow() {
   clearInterval(QZ_TICK); const z = QZ; if (!z) return;
   if (z.m === "blitz" && Date.now() >= z.end) return qzEnd();
-  const q = qzNextQ(z); if (!q) return qzEnd();
+  const q = z.pre || qzPre(qzNextQ(z)); z.pre = null; if (!q) return qzEnd();
   z.q = q; z.ans = null; z.t0 = Date.now(); z.n++;
   const head = `<div class="qz-top">${qzTopTxt(z)}</div><div class="qz-time"><i id="qzBar"></i></div><h3 class="qz-q">${q.q}</h3>`;
   let body = "";
@@ -3348,7 +3358,8 @@ function qzShow() {
       <div class="qz-opts qz-hlb"><button class="qz-o" data-qz="0">${ic("trend", 16)} Mehr</button><button class="qz-o" data-qz="1"><span class="qz-down">${ic("trend", 16)}</span> Weniger</button></div>`;
   else body = `<div class="qz-yr"><span class="qz-ci">${awImg(q.a)}</span><b>${esc(q.a.title)}</b></div><div class="qz-opts qz-4">${q.opts.map((y, k) => `<button class="qz-o" data-qz="${k}"><span class="qz-ot">${y}</span></button>`).join("")}</div>`;
   $("qzStage").innerHTML = head + body + `<div class="qz-foot" id="qzFoot"></div>`;
-  if (q.t === "cover") { const img = new Image(); img.referrerPolicy = "no-referrer"; img.onload = () => { q.img = img; if ($("qzCv")) qzPixel($("qzCv"), img, z.m === "blitz" ? 12 : 34); }; img.src = coverImg(q.a.cover, q.a.slug, ""); }
+  if (q.t === "cover" && q.img) qzPixel($("qzCv"), q.img, z.m === "blitz" ? 12 : 34);   // sonst zeichnet qzPre beim Laden und startet die Zeit dann
+  if (z.m !== "hl") { z.preI = z.i + 1; z.pre = qzPre(qzNextQ(z)); z.preI = null; }   // nächste Frage schon vorbereiten
   QZ_TICK = setInterval(() => {
     if (!$("qzBar") || QZ !== z) return clearInterval(QZ_TICK);
     if (z.m === "blitz") { const left = Math.max(0, (z.end - Date.now()) / 1000); $("qzBar").style.width = left / QZ_BLITZ * 100 + "%"; if (left <= 0) { clearInterval(QZ_TICK); qzEnd(); } return; }
@@ -3368,7 +3379,7 @@ function qzAnswer(k) {
   if (q.t === "cover" && q.img && $("qzCv")) qzPixel($("qzCv"), q.img, 0);
   const top = $("qzStage").querySelector(".qz-top"); if (top) top.innerHTML = qzTopTxt(z);
   if (z.m === "blitz") { setTimeout(() => { if (QZ === z) qzShow(); }, ok ? 450 : 1100); return; }
-  if (z.m === "hl") { if (ok) { z.cur = q.b; } else z.over = true; }
+  if (z.m === "hl") { if (ok) { z.cur = q.b; z.pre = qzPre(qzNextQ(z)); } else z.over = true; }
   const sol = q.t === "cover" ? esc(q.a.title) : q.t === "year" ? q.opts[q.ok] : q.t === "hl" ? (q.ok === 0 ? "Mehr" : "Weniger") : esc(q.opts[q.ok].title);
   const last = z.m === "hl" ? z.over : z.i + 1 >= z.types.length;
   $("qzFoot").innerHTML = `<span class="qz-res ${ok ? "ok" : "bad"}">${ok ? (z.m === "hl" ? "Richtig" : `Richtig, +${pts} Punkte`) : k < 0 ? `Zeit um. Richtig war: ${sol}` : `Falsch. Richtig war: ${sol}`}</span><button class="btn primary sm" data-qznext>${last ? "Ergebnis" : "Weiter"}</button>`;
