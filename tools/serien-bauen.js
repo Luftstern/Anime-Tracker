@@ -32,6 +32,10 @@ src = R(src, "const absu=u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.
 src = R(src, "const r=await fetch(u,{credentials:'include'});if(!r.ok)return'';const bm=", "const r=await fetch(here(u),{credentials:'include'});if(!r.ok)return'';const bm=");
 // Bilder nicht mitschicken: die Seite lädt Cover direkt von serienstream.to, das Kopieren dauerte Minuten
 src = R(src, "const grabImgs=async L=>{", "const grabImgs=async L=>[];const grabImgs0=async L=>{");
+// Startseite: Überschriften in einer einzelnen Serien-Karte (Angesagt, Neu auf S.to) und in den Banner-Folien sind keine eigenen Bereiche.
+// Banner-Folien kommen zusammen in „Startseite“ (daraus baut der Tracker das Banner), danach folgen „Neueste Episoden“ und die Kacheln „Beliebt auf S.to“.
+src = R(src, "if(t&&t.length<80&&!n.closest('a')){cur={titel:t,animes:[]};secs.push(cur)}continue}", "const inH=!!n.closest('[class*=\"hero\"]');let card=false;if(!inH){let p=n.parentElement,k3=0;while(p&&k3<4){const L=[...p.querySelectorAll('a[href*=\"/serie/\"]')].map(o=>slugOf(o.getAttribute('href')));if(L.length){card=L.every(v=>v===L[0]);break}p=p.parentElement;k3++}}if(inH){if(!cur||!cur.hero){cur={titel:'Startseite',animes:[],hero:1};secs.push(cur)}continue}if(t&&t.length<80&&!n.closest('a')&&!card){cur={titel:t,animes:[]};secs.push(cur)}continue}");
+src = R(src, "const i=linkInfo(n);if(!i)continue;if(!cur){cur={titel:'Startseite',animes:[]};secs.push(cur)}", "const i=linkInfo(n);if(!i)continue;{const inH=!!n.closest('[class*=\"hero\"]'),ep=/\\/episode-\\d+/.test(n.getAttribute('href')||'');if(!cur&&inH){cur={titel:'Startseite',animes:[],hero:1};secs.push(cur)}else if(cur&&cur.hero&&!inH){cur={titel:ep?'Neueste Episoden':'Beliebt auf S.to',animes:[],ep:ep};secs.push(cur)}else if(cur&&cur.ep&&!ep){cur={titel:'Beliebt auf S.to',animes:[]};secs.push(cur)}}if(!cur){cur={titel:'Startseite',animes:[]};secs.push(cur)}");
 src = R(src, "Anime Tracker", "Serien Tracker");
 // Kalender-API: Cover-Links und Serien-Pfade
 src = R(src, "if(x.cover_url)cv=new URL(x.cover_url,location.origin).href", "if(x.cover_url)cv=absu(x.cover_url+(/\\?/.test(x.cover_url)?'':'?format=jpg'))");
