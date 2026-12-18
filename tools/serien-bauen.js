@@ -34,7 +34,7 @@ src = R(src, "const r=await fetch(u,{credentials:'include'});if(!r.ok)return'';c
 src = R(src, "if(x.cover_url)cv=new URL(x.cover_url,location.origin).href", "if(x.cover_url)cv=absu(x.cover_url+(/\\?/.test(x.cover_url)?'':'?format=jpg'))");
 src = R(src, "cover=new URL(img.getAttribute('src'),location.origin).href", "cover=absu(img.getAttribute('src'))");
 // Texte
-src = src.replace(/Diesen Anime/g, "Diese Serie").replace(/Anime-Kalender/g, "Serienkalender").replace(/Anime-Seite/g, "Serien-Seite")
+src = src.replace(/(?<![A-Za-z_$])Anime-(?=[A-ZÄÖÜ])/g, "Serien-").replace(/Diesen Anime/g, "Diese Serie").replace(/Anime-Kalender/g, "Serienkalender").replace(/Anime-Seite/g, "Serien-Seite")
   .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
   .replace(/(?<![A-Za-z_$.\/])aniworld(?![A-Za-z.\\])/g, "S.to");
 lines[bi] = 'const AW_BOOKMARKLET = "javascript:" + encodeURIComponent(' + JSON.stringify(src) + L.slice(b);
@@ -75,7 +75,7 @@ h2 = h2.replace(/(["'`])at-(?!gh-token|gh-repo|gh-admin-uid)/g, "$1st-");
 // Fremd-APIs (AniList, MAL, Kitsu) aus
 h2 = R(h2, "<script>if (/github", "<script>\nconst _fetch0 = window.fetch.bind(window);\nwindow.fetch = (u, o) => /anilist\\.co|jikan\\.moe|kitsu\\.(io|app)|myanimelist\\.net/.test(String((u && u.url) || u)) ? Promise.reject(new Error(\"Für Serien aus\")) : _fetch0(u, o);\nif (/github", false);
 // Sichtbare Texte
-h2 = h2.replace(/Anime Tracker/g, "Serien Tracker").replace(/Anime-Tracker-/g, "Serien-Tracker-")
+h2 = h2.replace('[55, "Otaku"]', '[55, "Binge-Watcher"]').replace(/(?<![A-Za-z_$])Anime-(?=[A-ZÄÖÜ])/g, "Serien-").replace(/Anime Tracker/g, "Serien Tracker").replace(/Anime-Tracker-/g, "Serien-Tracker-")
   .replace(/\b([Dd])iesen Anime\b/g, "$1iese Serie").replace(/\b([Dd])en Anime\b/g, "die Serie").replace(/\b([Dd])er Anime\b/g, "die Serie").replace(/\b([Dd])em Anime\b/g, "der Serie")
   .replace(/\b([Ee])inen Anime\b/g, "$1ine Serie").replace(/\b([Ee])in Anime\b/g, "$1ine Serie").replace(/\b([Kk])ein Anime\b/g, "$1eine Serie").replace(/\b([Jj])eden Anime\b/g, "$1ede Serie").replace(/\b([Jj])eder Anime\b/g, "$1ede Serie")
   .replace(/\bAnime-Kalender\b/g, "Serienkalender").replace(/\bAnime-Jahr\b/g, "Serien-Jahr")
