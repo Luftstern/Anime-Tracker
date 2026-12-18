@@ -1014,7 +1014,7 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .qz-res { font-weight: 700; } .qz-res.ok { color: #4cbe6e; } .qz-res.bad { color: #e8555f; }
 .qz-end { text-align: center; padding: 40px 0; } .qz-k { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .qz-big { font-size: 64px; font-weight: 800; color: var(--strong); line-height: 1.1; font-variant-numeric: tabular-nums; } .qz-end p { color: var(--muted); margin: 6px 0 22px; }
-.qz-side { padding: 18px; } .qz-name { display: block; margin: 12px 0 14px; } .qz-name span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+.qz-side { padding: 18px; } .qz-side #qzLb { margin-top: 8px; } .qz-name { display: block; margin: 12px 0 14px; } .qz-name span { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
 .qz-name input { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; color: var(--strong); padding: 9px 11px; font: inherit; }
 .qz-lb { list-style: none; margin: 10px 0 0; padding: 0; } .qz-lb li { display: grid; grid-template-columns: 24px 1fr auto 60px; gap: 8px; align-items: center; padding: 8px 8px; border-radius: 8px; font-size: 14px; }
 .qz-lb li.me { background: rgba(61,180,242,.12); } .qz-lb i { font-style: normal; color: var(--muted); font-weight: 800; } .qz-lb b { color: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3244,7 +3244,7 @@ let QZ = null, QZ_LB = null, QZ_TICK = null;
 const qzRnd = n => Math.floor(Math.random() * n);
 function qzShuffle(l) { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = qzRnd(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; }
 function qzBest() { return +localStorage.getItem("at-quiz-best") || 0; }
-function qzName() { return localStorage.getItem("at-quiz-name") || (Cloud.user && Cloud.user.displayName) || ""; }
+function qzName() { return (Cloud.user && Cloud.user.displayName) || "Spieler"; }   // Benutzername vom Konto (Lukes Wunsch)
 function qzPool() {
   const all = katItems().filter(x => x.title && coverImg(x.cover, x.slug, ""));
   const pop = x => { const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}; return (x.mine && x.mine.status !== "keiner" ? 1e6 : 0) + (i.mm || 0) + (i.ms || 0) * 2000; };
@@ -3336,7 +3336,8 @@ async function qzLbLoad() {
 async function qzLbDraw() {
   const el = $("qzLb"); if (!el) return;
   if (QZ_LB == null || Array.isArray(QZ_LB) && !QZ_LB.some(x => x.uid === Cloud.uid) && qzBest()) { if (QZ_LB == null) el.innerHTML = `<p class="hint">Lädt …</p>`; await qzLbLoad(); }
-  const L = QZ_LB;
+  let L = QZ_LB; const me = Array.isArray(L) && L.find(x => x.uid === Cloud.uid);
+  if (me && me.name !== qzName().slice(0, 24)) { await qzUpload(); await qzLbLoad(); L = QZ_LB; }   // Benutzername geändert: Eintrag nachziehen
   el.innerHTML = L === "login" ? `<p class="hint">Melde dich an, dann kommst du mit deinem Rekord in die Bestenliste deiner Freunde.</p>`
     : L === "denied" ? `<p class="hint">Die Bestenliste ist noch nicht freigeschaltet.</p>`
     : L === "err" ? `<p class="hint">Bestenliste gerade nicht erreichbar.</p>`
@@ -3354,10 +3355,8 @@ function renderQuiz() {
         <div class="qz-me"><div><span>Dein Rekord</span><b>${fmtN(qzBest())}</b></div><div><span>Gespielte Runden</span><b>${fmtN(+localStorage.getItem("at-quiz-games") || 0)}</b></div></div>
         <button class="btn primary" data-qzstart>Runde starten</button></div></div>
       <aside class="panel qz-side"><b class="awct">${ic("trophy")} Bestenliste</b>
-        ${Cloud.uid ? `<label class="qz-name"><span>Dein Name in der Bestenliste</span><input id="qzName" maxlength="24" value="${esc(qzName())}" placeholder="Name"></label>` : ""}
         <div id="qzLb"></div></aside>
     </div></div>`;
-  const ni = $("qzName"); if (ni) ni.onchange = async () => { localStorage.setItem("at-quiz-name", ni.value.trim()); if (qzBest()) { await qzUpload(); QZ_LB = null; qzLbDraw(); } };
   qzLbDraw();
 }
 document.addEventListener("click", e => {
