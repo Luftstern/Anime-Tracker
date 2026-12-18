@@ -3072,6 +3072,9 @@ var malP = null, malDone = !IS_WEB, malWaited = false;
 /* Banner-Daten (mal.json) kommen gleich: bis dahin dunkler Hintergrund statt kurz das Cover als Banner */
 /* Neuladen auf einer Serien-/Animeseite: kurz warten, bis Banner, Infos und Folgen-Daten da sind, statt die Seite erst halb und dann fertig zu zeigen */
 var bootWait = IS_WEB && !!(PAGE0 && /^(detail|preview)$/.test(PAGE0.v));
+/* Sofort-Ansicht: beim Verlassen wird die fertige Seite gemerkt und beim Neuladen ohne Wartezeit gezeigt, bis alle Daten geladen sind */
+const SNAP0 = (() => { if (!bootWait) return ""; try { const x = JSON.parse(sessionStorage.getItem("at-snap") || "null"); const k = PAGE0.v === "detail" ? PAGE0.file : PAGE0.pv && PAGE0.pv.slug; return x && x.v === PAGE0.v && x.k === k ? x.h : ""; } catch (e) { return ""; } })();
+addEventListener("pagehide", () => { try { const k = view === "detail" ? openFile : view === "preview" && preview ? preview.slug : ""; if (k && !bootWait) sessionStorage.setItem("at-snap", JSON.stringify({ v: view, k, h: $("main").innerHTML })); else sessionStorage.removeItem("at-snap"); } catch (e) {} });
 if (bootWait) { const t0 = Date.now(); const iv = setInterval(() => { if ((albIdbDone && AWC_OK && (malDone || Object.keys(ALB).length > 0)) || Date.now() - t0 > 2500) { clearInterval(iv); bootWait = false; render(); } }, 40); }
 function banWait(slug) { if (!slug || (malDone && albIdbDone !== false)) return false; malWaited = true; return true; }
 async function loadMalScores(fresh) {
@@ -3801,7 +3804,8 @@ function render() {
   try { alSweep(); } catch (e) {}
   renderNav();
   if (!Store.mode) return renderWelcome();
-  if (bootWait && (view === "detail" || view === "preview" || pendingPv)) { $("main").innerHTML = ""; return; }
+  if (bootWait && (view === "detail" || view === "preview" || pendingPv)) { if ($("main").dataset.snap !== "1") { $("main").innerHTML = SNAP0; $("main").dataset.snap = "1"; } return; }
+  delete $("main").dataset.snap;
   savePage();
   if (view === "detail") return renderDetail();
   if (view === "list") return renderList();
