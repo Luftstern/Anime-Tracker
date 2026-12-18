@@ -4572,7 +4572,7 @@ function renderPreview() {
             <div><b>Staffeln</b><span>${d ? tv.length : AWC_OK ? "?" : ""}</span></div>
             <div><b>Filme &amp; Extras</b><span>${d ? (films ? films.folgen.length : 0) : "?"}</span></div>
             ${info && info.st ? `<div><b>Ausstrahlung</b><span>${esc(ST[info.st] || info.st)}</span></div>` : ""}
-            ${info && info.ep ? `<div><b>Folgen (AniList)</b><span>${info.ep}</span></div>` : d ? `<div><b>Folgen</b><span>${eps}</span></div>` : ""}
+            ${d ? `<div><b>Folgen</b><span>${eps}</span></div>` : AWN[P.slug] ? `<div><b>Folgen</b><span>${AWN[P.slug][1]}</span></div>` : ""}
             ${awFsk(P.slug) != null ? `<div><b>FSK</b><span>${awFsk(P.slug)}</span></div>` : ""}
             ${info && (info.stu || []).length ? `<div><b>Studio</b><span>${esc(info.stu.join(", "))}</span></div>` : ""}
             ${rateOf(info) ? `<div><b>${rateOf(info).src}-Wertung</b><span>${rateOf(info).txt}</span></div>` : ""}
@@ -4723,7 +4723,7 @@ function renderDetail() {
           <div><b>Filme &amp; Extras</b><span>${a.seasons.filter(isFilm).length}</span></div>
           ${(() => { const i = alInfo(a); if (!i) return ""; const ST = { RELEASING: "Läuft gerade", FINISHED: "Abgeschlossen", NOT_YET_RELEASED: "Noch nicht gestartet", CANCELLED: "Abgesetzt", HIATUS: "Pausiert" }; let h = "";
             if (i.st) h += `<div><b>Ausstrahlung</b><span>${esc(ST[i.st] || i.st)}</span></div>`;
-            if (i.ep) h += `<div><b>Folgen (AniList)</b><span>${i.ep}</span></div>`;
+            { const n = a.seasons.filter(s => !isFilm(s)).reduce((k, s) => k + s.eps.length, 0); if (n) h += `<div><b>Folgen</b><span>${n}</span></div>`; }   // Folgenzahl von aniworld (Lukes Wunsch), nicht AniList
             if (awFsk(a.awSlug) != null) h += `<div><b>FSK</b><span>${awFsk(a.awSlug)}</span></div>`;
             if ((i.stu || []).length) h += `<div><b>Studio</b><span>${esc(i.stu.join(", "))}</span></div>`;
             if (rateOf(i)) h += `<div><b>${rateOf(i).src}-Wertung</b><span>${rateOf(i).txt}</span></div>`;
