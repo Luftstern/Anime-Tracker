@@ -64,7 +64,7 @@ function alSim(q, y) {
 for (const k in out.a) if (out.a[k].id) pack.alb[k] = Object.assign({}, pack.alb[k] || {}, out.a[k], { i: Object.assign({}, (pack.alb[k] || {}).i || {}, out.a[k].i) });
 const ids = [...new Set(Object.values(pack.alb || {}).map(x => x && x.mal).filter(x => x > 0))];
 const WEEK = 7 * 864e5, now = Date.now(), END = now + (+process.env.MAX_MIN || 300) * 6e4;
-const todo = ids.filter(id => !out.s[id] || now - out.s[id][1] > WEEK).sort((a, b) => (out.s[a] ? 1 : 0) - (out.s[b] ? 1 : 0));
+const todo = ids.filter(id => !out.s[id] || now - out.s[id][1] > WEEK || (CID && out.s[id][0] && out.s[id][2] == null))   // [2] = Mitglieder auf MAL (Beliebtheit, für Empfehlungen).sort((a, b) => (out.s[a] ? 1 : 0) - (out.s[b] ? 1 : 0));
 console.log(ids.length, "MAL-Nummern,", todo.length, "zu holen");
 // Mit MAL_CLIENT_ID (GitHub-Secret) direkt über die offizielle MyAnimeList-Schnittstelle, sonst über Jikan
 const CID = process.env.MAL_CLIENT_ID || "";
@@ -138,9 +138,9 @@ if (TT) {
 let n = 0, fails = 0;
 for (let i = 0; i < todo.length && Date.now() < END; i++) {
   const id = todo[i]; let r;
-  try { r = CID ? await fetch("https://api.myanimelist.net/v2/anime/" + id + "?fields=mean", { headers: { "X-MAL-CLIENT-ID": CID } }) : await fetch("https://api.jikan.moe/v4/anime/" + id, { signal: AbortSignal.timeout(15000) }); } catch (e) { console.log("Fehler", id, e.message, e.cause && e.cause.code); if (++fails > 20) break; await sleep(5000); i--; continue; }
+  try { r = CID ? await fetch("https://api.myanimelist.net/v2/anime/" + id + "?fields=mean,num_list_users", { headers: { "X-MAL-CLIENT-ID": CID } }) : await fetch("https://api.jikan.moe/v4/anime/" + id, { signal: AbortSignal.timeout(15000) }); } catch (e) { console.log("Fehler", id, e.message, e.cause && e.cause.code); if (++fails > 20) break; await sleep(5000); i--; continue; }
   if (r.status === 429) { await sleep(5000); i--; continue; }
-  if (r.ok) { const j = await r.json().catch(() => null); out.s[id] = [(CID ? j && j.mean : j && j.data && j.data.score) || 0, Date.now()]; n++; fails = 0; }
+  if (r.ok) { const j = await r.json().catch(() => null); out.s[id] = [(CID ? j && j.mean : j && j.data && j.data.score) || 0, Date.now(), (CID ? j && j.num_list_users : j && j.data && j.data.members) || 0]; n++; fails = 0; }
   else if (r.status === 404) out.s[id] = [0, Date.now()];
   else { console.log("Status", id, r.status, (await r.text().catch(() => "")).slice(0, 200)); if (++fails > 20) break; await sleep(5000); }
   if (n % 100 === 0) save();

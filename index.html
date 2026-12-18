@@ -2873,7 +2873,7 @@ async function loadMalScores(fresh) {
     ALB[k] = Object.assign({}, v || {}, { id: x.id, mal: x.mal || (v && v.mal) || 0, u: x.u, c: x.c, t: x.t, v5: 1, v6: 1, off: false, i: Object.assign({}, (v && v.i) || {}, x.i) }); n++; }
   if (d.t) for (const k in d.t) { const v = ALB[k] || {}, x = d.t[k]; if (!v.u && !v.kb && x && x[0] && v.tb !== x[0]) { v.tb = x[0]; ALB[k] = v; n++; } }   // TMDB-Banner (GitHub sucht täglich)
   if (d.k) for (const k in ALB) { const v = ALB[k], x = v && v.mal && !v.u && !v.kb && d.k[v.mal]; if (x && x[0]) { v.kb = x[0]; v.kt = x[1]; n++; } }   // Kitsu-Banner, von GitHub über die MAL-Nummer gefunden
-  for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1])) continue; v.i.ms = x[0] || 0; v.mt = x[1]; n++; }
+  for (const k in ALB) { const v = ALB[k], x = v && v.mal && d.s[v.mal]; if (!x || !v.i || (v.mt && v.mt >= x[1] && (x[2] == null || v.i.mm === x[2]))) continue; v.i.ms = x[0] || 0; if (x[2] != null) v.i.mm = x[2]; v.mt = x[1]; n++; }
   if (n) { try { localStorage.setItem("at-al-banner", JSON.stringify(ALB)); } catch (e) {} alRefresh(); }
   return n;
 }
@@ -3081,7 +3081,7 @@ let REC_CACHE = null;
 function recItems(n) {
   const mine = animes.filter(a => a.status !== "keiner");
   if (!mine.length) return [];
-  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
+  if (!AWC_OK) { try { const c = JSON.parse(localStorage.getItem("at-recs2") || "null"); if (c && c.u === mine.length) return c.l; } catch (e) {} return []; }
   if (REC_CACHE && REC_CACHE.k === mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0)) return REC_CACHE.l;
   const gW = {}, sW = {}, src = [];
   const SW = { schaue: 0.8, geschaut: 0.8, watchlist: 0.4, pausiert: 0.2, abgebrochen: -1 };
@@ -3099,22 +3099,26 @@ function recItems(n) {
     if (x.mine && x.mine.status !== "keiner") continue; if (ownSet.has(x.slug) && x.mine && x.mine.status !== "keiner") continue;
     const gs = x.genres || []; if (!gs.length || seq(x.slug)) continue;
     const v = ALB[alKey(x.slug, x.title)], i = (v && v.i) || {}, ms = i.ms || (i.sc ? i.sc / 10 : 0);
-    if (ms && ms < 6.5) continue;
+    if (!ms || ms < 7) continue;   // Wunsch Luftstern: nur echte, bekannte Animes
+    const yr = awYr(x.slug) || i.yr || 0; if (yr && yr < 2000) continue;
+    if (i.mm != null ? i.mm < 40000 : !(i.stu || []).length) continue;   // Beliebtheit (MAL-Mitglieder), ohne die Zahl: Studio muss bekannt sein
     let g = 0; gs.forEach(z => g += gW[z] || 0); g /= Math.sqrt(gs.length);
     const st = ((i.stu || [])[0] && sW[i.stu[0]]) || 0;
-    const score = g + st * 0.6 + (ms ? (ms - 7) * 1.2 : -0.5);
+    const score = g + st * 0.6 + (ms - 7) * 1.5 + (i.mm ? Math.log10(i.mm / 40000) * 1.2 : 0) + (yr >= 2015 ? 0.4 : 0);
     if (score <= 0) continue;
     let best = null, bo = 0; for (const s of src) { let o = 0; gs.forEach(z => { if (s.gs.has(z)) o++; }); o *= s.w; if (o > bo) { bo = o; best = s.a; } }
     out.push({ slug: x.slug, title: x.title, cover: x.cover, score, why: best ? "Weil du " + best.title + " magst" : (gs.slice(0, 2).join(", ")) });
   }
   out.sort((p, q) => q.score - p.score);
+  { const seen = new Set(), base = t => t.toLowerCase().replace(/^the\s+/, "").split(/\s*[:\-–(]|\s+(season|staffel|movie|film|the movie|director|hallow|brotherhood)\b/)[0].trim().slice(0, 14);   // pro Reihe nur einer (z. B. kein Re:Zero + Director's Cut)
+    const keep = []; for (const r of out) { const b = base(r.title); if (seen.has(b)) continue; seen.add(b); keep.push(r); } out.length = 0; out.push(...keep); }
   // jeden Tag etwas anders: aus den besten 60 gemischt, die stärksten zuerst
   const top = out.slice(0, 60), day = +today().replace(/-/g, ""); let seed = day;
   const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const l = top.map((r, k) => ({ r, k: k + rnd() * 25 })).sort((p, q) => p.k - q.k).map(z => z.r).slice(0, n || 24)
     .map(r => ({ slug: r.slug, title: r.title, cover: r.cover, why: r.why }));
   REC_CACHE = { k: mine.length + ":" + animes.reduce((s, a) => s + (+a.rating || 0), 0), l };
-  try { localStorage.setItem("at-recs", JSON.stringify({ u: mine.length, l })); } catch (e) {}
+  try { localStorage.setItem("at-recs2", JSON.stringify({ u: mine.length, l })); } catch (e) {}
   return l;
 }
 function recHTML() {
