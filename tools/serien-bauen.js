@@ -1,5 +1,5 @@
 const fs = require("fs");
-const SRC = process.argv[2], OUT = process.argv[3];
+const SRC = process.argv[2], OUT = process.argv[3], REPO = process.argv[4] === "repo";
 const lines = fs.readFileSync(SRC, "utf8").split("\n");
 const bi = lines.findIndex(l => l.startsWith("const AW_BOOKMARKLET = "));
 const L = lines[bi];
@@ -66,12 +66,14 @@ const rest = [
   ['// @match        https://aniworld.to/*', '// @match        https://serienstream.to/*\n// @match        http://186.2.175.5/*'],
   ['// @match        https://*.aniworld.to/*', '// @match        https://*.serienstream.to/*'],
 ];
+if (REPO) for (let i = rest.length - 1; i >= 0; i--) { const f = rest[i][0]; if (/firebase-sdk|datenschutz|\/contents\//.test(f)) rest.splice(i, 1); }
+if (REPO) rest.push(['GH_REPO_DEF = "Luftstern/Anime-Tracker"', 'GH_REPO_DEF = "Luftstern/Serien-Tracker"']);
 const head = s.slice(0, s.indexOf(lines[bi])), tail = s.slice(s.indexOf(lines[bi]) + lines[bi].length);
 let h2 = head + "\u0000BM\u0000" + tail;
 for (const [f, t] of rest) h2 = R(h2, f, t);
 h2 = h2.split("aniworld\\.to").join("serienstream\\.to").split("aniworld.to").join("serienstream.to");
 // Speicher-Schlüssel trennen (GitHub-Admin bleibt gemeinsam)
-h2 = h2.replace(/(["'`])at-(?!gh-token|gh-repo|gh-admin-uid)/g, "$1st-");
+h2 = h2.replace(REPO ? /(["'`])at-(?!gh-token|gh-admin-uid)/g : /(["'`])at-(?!gh-token|gh-repo|gh-admin-uid)/g, "$1st-");
 // Fremd-APIs (AniList, MAL, Kitsu) aus
 h2 = R(h2, "<script>if (/github", "<script>\nconst _fetch0 = window.fetch.bind(window);\nwindow.fetch = (u, o) => /anilist\\.co|jikan\\.moe|kitsu\\.(io|app)|myanimelist\\.net/.test(String((u && u.url) || u)) ? Promise.reject(new Error(\"Für Serien aus\")) : _fetch0(u, o);\nif (/github", false);
 // Sichtbare Texte
