@@ -996,6 +996,35 @@ dialog::backdrop { background: rgba(6,10,16,.75); }
 .lvl-bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); margin: 8px 0 6px; overflow: hidden; }
 .lvl-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
 .lvl-sub { color: var(--muted); font-size: 12.5px; }
+.lvl { cursor: pointer; transition: border-color .15s, background .15s; }
+.lvl:hover { border-color: rgba(61,180,242,.45); }
+.lvl-go { flex: none; color: var(--muted); display: grid; place-items: center; }
+.lvl:hover .lvl-go { color: var(--accent); }
+dialog.lvldlg { width: min(520px, 94vw); }
+.lvldlg[open] { overflow: auto; }
+.lvd-head { display: flex; align-items: center; gap: 16px; padding: 20px 20px 16px; border-bottom: 1px solid var(--line); }
+.lvl-badge.big { width: 78px; height: 78px; } .lvl-badge.big b { font-size: 34px; }
+.lvd-t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.lvd-k { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.lvd-t b { font-size: 24px; font-weight: 800; color: var(--strong); }
+.lvd-xp { color: var(--muted); font-size: 13px; font-weight: 700; }
+.lvd-x { align-self: flex-start; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 4px; }
+.lvd-x:hover { color: var(--strong); }
+.lvd-body { padding: 16px 20px 20px; }
+.lvd-pl { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; }
+.lvd-p { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text); } .lvd-p b { color: var(--strong); }
+.lvd-body h4 { margin: 22px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .5px; color: var(--strong); }
+.lvd-src > div { display: grid; grid-template-columns: 1fr auto 90px; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.lvd-src > div:first-child { border-top: 0; }
+.lvd-src em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; }
+.lvd-src b { text-align: right; color: var(--strong); font-variant-numeric: tabular-nums; }
+.lvd-src .lvd-sum { font-weight: 800; color: var(--strong); }
+.lvd-ranks > div { display: grid; grid-template-columns: 22px 1fr auto 80px; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; color: var(--muted); }
+.lvd-ranks i { color: var(--accent); display: grid; place-items: center; }
+.lvd-ranks span, .lvd-ranks em { font-style: normal; font-size: 12.5px; font-variant-numeric: tabular-nums; } .lvd-ranks em { text-align: right; }
+.lvd-ranks .got b { color: var(--text); }
+.lvd-ranks .cur { background: rgba(61,180,242,.12); } .lvd-ranks .cur b { color: var(--strong); }
+.lvd-note { margin: 16px 0 0; font-size: 12px; }
 .lvl-how { flex: none; display: flex; flex-direction: column; gap: 3px; color: var(--muted); font-size: 12px; border-left: 1px solid var(--line); padding-left: 16px; }
 @media (max-width: 700px) { .lvl { flex-wrap: wrap; gap: 14px; padding: 14px; } .lvl-badge { width: 56px; height: 56px; } .lvl-badge b { font-size: 24px; } .lvl-how { flex-direction: row; flex-wrap: wrap; gap: 4px 12px; border-left: 0; padding-left: 0; width: 100%; } }
 .dh-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0 20px; }
@@ -3218,11 +3247,31 @@ function lvlRank(L) { let r = LVL_RANKS[0][1]; for (const [l, t] of LVL_RANKS) i
 function lvlHTML(eps, films, done) {
   const xp = eps + films * 3 + done * 10, L = lvlOf(xp), max = L >= 100, a = LVL_NEED(L), b = LVL_NEED(L + 1);
   const pct = max ? 100 : Math.max(1, (xp - a) / (b - a) * 100), nx = LVL_RANKS.find(([l]) => l > L);
-  return `<div class="lvl"><div class="lvl-badge"><small>Level</small><b>${L}</b></div><div class="lvl-main">
+  LVL_LAST = { eps, films, done, xp, L };
+  return `<div class="lvl" data-lvl role="button" tabindex="0" title="Details zu deinem Level"><div class="lvl-badge"><small>Level</small><b>${L}</b></div><div class="lvl-main">
     <div class="lvl-top"><b>${lvlRank(L)}</b><span>${fmtN(xp)} XP</span></div>
     <div class="lvl-bar"><i style="width:${pct}%"></i></div>
     <div class="lvl-sub">${max ? "Höchstes Level erreicht." : `Noch ${fmtN(b - xp)} XP bis Level ${L + 1}${nx ? ` · ab Level ${nx[0]}: ${nx[1]}` : ""}`}</div></div>
-    <div class="lvl-how"><span>1 Folge = 1 XP</span><span>1 Film = 3 XP</span><span>Anime fertig = 10 XP</span></div></div>`;
+    </div><span class="lvl-go">${ic("chev", 18)}</span></div>`;
+}
+let LVL_LAST = null;
+function openLevel() {
+  const d = LVL_LAST; if (!d) return;
+  let dl = $("lvlDialog"); if (!dl) { dl = document.createElement("dialog"); dl.id = "lvlDialog"; dl.className = "lvldlg"; document.body.appendChild(dl); dl.addEventListener("click", e => { if (e.target === dl || e.target.closest("[data-lvlx]")) dl.close(); }); }
+  const { xp, L } = d, max = L >= 100, a = LVL_NEED(L), b = LVL_NEED(L + 1), pct = max ? 100 : Math.max(1, (xp - a) / (b - a) * 100);
+  const nx = LVL_RANKS.find(([l]) => l > L), f = fmtN;
+  const src = [["Folgen geschaut", d.eps, 1], ["Filme geschaut", d.films, 3], ["Animes fertig geschaut", d.done, 10]];
+  dl.innerHTML = `<div class="lvd-head"><div class="lvl-badge big"><small>Level</small><b>${L}</b></div><div class="lvd-t"><span class="lvd-k">Dein Rang</span><b>${lvlRank(L)}</b><span class="lvd-xp">${f(xp)} XP gesamt</span></div><button class="lvd-x" data-lvlx aria-label="Schließen">${ic("x", 18)}</button></div>
+  <div class="lvd-body">
+    <div class="lvd-prog"><div class="lvl-bar"><i style="width:${pct}%"></i></div><div class="lvd-pl"><span>Level ${L}</span><span>${max ? "Maximum erreicht" : f(xp - a) + " / " + f(b - a) + " XP"}</span><span>${max ? "" : "Level " + (L + 1)}</span></div>
+    ${max ? "" : `<p class="lvd-p">Noch <b>${f(b - xp)} XP</b> bis Level ${L + 1}, das sind etwa ${f(b - xp)} ${b - xp === 1 ? "Folge" : "Folgen"}.${nx ? ` Den nächsten Rang <b>${nx[1]}</b> bekommst du ab Level ${nx[0]}, noch ${f(LVL_NEED(nx[0]) - xp)} XP.` : ""}</p>`}</div>
+    <h4>So bekommst du XP</h4>
+    <div class="lvd-src">${src.map(([t, n, w]) => `<div><span>${t}</span><em>${f(n)} × ${w} XP</em><b>${f(n * w)} XP</b></div>`).join("")}<div class="lvd-sum"><span>Gesamt</span><em></em><b>${f(xp)} XP</b></div></div>
+    <h4>Ränge</h4>
+    <div class="lvd-ranks">${LVL_RANKS.map(([l, t], k) => { const got = L >= l, cur = got && (!LVL_RANKS[k + 1] || L < LVL_RANKS[k + 1][0]); return `<div class="${cur ? "cur" : got ? "got" : ""}"><i>${got ? ic("check", 14) : ""}</i><b>${t}</b><span>ab Level ${l}</span><em>${f(LVL_NEED(l))} XP</em></div>`; }).join("")}</div>
+    <p class="hint lvd-note">Gezählt werden alle abgehakten Folgen und Filme in deinen Listen. Ein Anime zählt als fertig, wenn alle Folgen abgehakt sind oder er unter „Geschaut“ steht. Höchstes Level ist 100.</p>
+  </div>`;
+  if (!dl.open) dl.showModal();
 }
 function wrMosaic(list) { const L = list.filter(a => wrapCov(a)); if (!L.length) return ""; const out = []; for (let k = 0; k < 40; k++) out.push(wrImg(L[k % L.length])); return `<div class="wr-mos">${out.join("")}</div><div class="wr-shade"></div>`; }
 const wrCnt = (n, txt) => `<span data-cnt="${n}">${txt != null ? txt : fmtN(n)}</span>`;
@@ -3288,6 +3337,7 @@ function wrGo(i) { const el = $("wrapped"); if (!el || !WR) return; WR.i = Math.
 function closeWrapped() { const el = $("wrapped"); if (el) { el.className = ""; el.innerHTML = ""; } WR = null; document.body.style.overflow = ""; }
 document.addEventListener("click", e => {
   if (!e.target.closest) return;
+  if (e.target.closest("[data-lvl]")) return openLevel();
   if (e.target.closest("[data-wrapped]")) { e.preventDefault(); const m = $("uMenu"); if (m) m.hidden = true; return openWrapped(); }
   const el = $("wrapped"); if (!el || !el.classList.contains("show") || !el.contains(e.target)) return;
   const y = e.target.closest("[data-wry]"); if (y) return openWrapped(+y.dataset.wry);
