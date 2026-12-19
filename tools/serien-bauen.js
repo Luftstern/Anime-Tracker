@@ -128,8 +128,8 @@ h2 = R(h2, 'function coverImg0(u, slug, banner) { return (', `function stCatMap(
     if (h && h.bereiche) for (const b of h.bereiche) for (const x of b.animes || []) for (const u of [x.cover, x.bild]) if (u && /\\/channel\\//.test(u)) { if (!W.__sthc.has(x.slug)) W.__sthc.set(x.slug, []); W.__sthc.get(x.slug).push(u); }
     W.__stcmT = Date.now(); } return W.__stcm; }
 function stOther(u, slug) { const f = (String(u).split("/").pop() || "").split("?")[0].replace(/-[A-Za-z0-9]{6,}$/, ""); return !!f && f !== slug && stCatMap().has(f); }   // Dateiname gehört zu einer anderen Serie
-function stCovFix(u, slug) { if (!u || !slug || !/\\/channel\\//.test(u) || !stOther(u, slug)) return ""; const c = stCatMap().get(slug);
-  const ok = [c && c[2]].concat(window.__sthc.get(slug) || []).find(v => v && v !== u && !stOther(v, slug));
+function stCovFix(u, slug) { if (!u || !slug || !/\\/(channel|backdrop)\\//.test(u) || (!/\\/backdrop\\//.test(u) && !stOther(u, slug))) return "";   /* Hintergrundbild statt Cover oder Cover einer anderen Serie */ const c = stCatMap().get(slug);
+  const ok = [c && c[2]].concat(window.__sthc.get(slug) || []).find(v => v && v !== u && /\\/channel\\//.test(v) && !stOther(v, slug));
   return ok ? ok.replace(/\\/channel\\/(?:thumb|2x-thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/") : ""; }
 function coverImg0(u, slug, banner) { const fx = stCovFix(u, slug); if (fx) return fx; return (`);
 h2 = R(h2, 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; ', 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover, fx = stCovFix(c, slug); if (fx) return fx; ');
