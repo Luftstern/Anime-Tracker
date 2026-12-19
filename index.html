@@ -1488,7 +1488,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .navside { display: none; }
   /* Navigation als Leiste unten, wie in Apps */
   #navlinks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 140; display: flex; gap: 0; background: var(--header); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.35); }
-  #navlinks button { flex: 1; padding: 10px 2px; font-size: 12px; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #navlinks button { flex: 1; padding: 10px 0; font-size: 11px; min-width: 0; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #navlinks .nlong { display: none; }
   #navlinks button.on { background: none; color: #fff; box-shadow: inset 0 2px 0 var(--accent); border-radius: 0; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
@@ -1560,6 +1560,28 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   .calgrid { grid-template-columns: repeat(2, 1fr); }
   .hauth .hlogin { display: none; }
 }
+.tlwrap .ahead { flex-wrap: wrap; gap: 8px 12px; }
+#tlHint.on { color: var(--accent); }
+.tl { border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; background: var(--bg); margin-bottom: 22px; }
+.tlrow { display: flex; min-height: 112px; }
+.tllab { flex: 0 0 96px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px; color: #111; font-weight: 800; font-size: 30px; cursor: pointer; word-break: break-word; line-height: 1.1; }
+.tllab:hover { filter: brightness(1.08); }
+.tlitems { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: var(--panel); align-content: flex-start; min-height: 112px; transition: background .12s; }
+.tlitems.over { background: var(--panel2); }
+.tli { width: 70px; height: 100px; border-radius: 4px; overflow: hidden; cursor: grab; flex: none; background: var(--panel2); position: relative; touch-action: manipulation; user-select: none; }
+.tli img, .tli .ph { width: 100%; height: 100%; object-fit: cover; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; pointer-events: none; }
+.tli.sel { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tli.drag { opacity: .3; }
+.tlghost { position: fixed; left: 0; top: 0; z-index: 400; pointer-events: none; opacity: .9; box-shadow: 0 8px 24px rgba(0,0,0,.5); cursor: grabbing; }
+.tlph { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.tlf { display: flex; gap: 4px; flex-wrap: wrap; }
+.tlf button { background: var(--panel); border: 0; color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+.tlf button.on { background: var(--panel2); color: var(--strong); }
+.tlq { width: 180px; padding: 6px 10px; font-size: 13px; }
+.tlpool { border-radius: 6px; min-height: 120px; }
+.tlempty { padding: 10px; }
+.tlmore { align-self: center; }
+@media (max-width: 700px) { .tllab { flex-basis: 56px; font-size: 22px; } .tlrow, .tlitems { min-height: 88px; } .tli { width: 52px; height: 76px; } .tlitems { gap: 4px; padding: 4px; } .tlq { width: 100%; } }
 </style>
 </head>
 <body>
@@ -1575,6 +1597,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
     <button data-view="kalender">Kalender</button>
     <button data-view="stats">Statistik</button>
     <button data-view="quiz">Quiz</button>
+    <button data-view="tier">Tierlist</button>
   </nav>
   </div>
   <div class="spanel" id="sPanel" hidden>
@@ -2441,7 +2464,7 @@ function cloudPush(name, text) {
 function cloudDel(name) { clearTimeout(Cloud.t[name]); cloudBaseSet(name, 0); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
 function cloudMeta() {
   clearTimeout(Cloud.t["@meta"]);
-  Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", u: Date.now() }).catch(cloudErr); }, 1200);
+  Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", tier: localStorage.getItem("at-tier") || "", u: Date.now() }).catch(cloudErr); }, 1200);
 }
 function cloudRetry() {
   if (!Cloud.uid) return; const local = localData(), pend = cloudPend();
@@ -2463,7 +2486,7 @@ async function cloudPull(quiet) {
     for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
     if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
     const b0 = cloudBase(); for (const n in remote) b0[n] = base[n]; localStorage.setItem("at-cloud-base", JSON.stringify(b0));
-    try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
+    try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().tier) localStorage.setItem("at-tier", m.data().tier); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
     if (down) await loadAll(); else if (!quiet) render(); else { try { bellUpdate(); } catch (e) {} }
     if (!quiet) toast("Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
   } catch (e) { cloudErr(e); }
@@ -3570,6 +3593,128 @@ function renderQuiz() {
   $("qzLbSel").onchange = e => { QZ_LBM = e.target.value; qzLbDraw(); };
   qzWall(); qzLbDraw();
 }
+/* =================== Tierlist =================== */
+const TL_DEF = [["S", "#e5534b"], ["A", "#e8873d"], ["B", "#e5c04a"], ["C", "#7cc35a"], ["D", "#4aa8e0"], ["F", "#9a7be0"]];
+let TL_F = "alle", TL_Q = "", TL_SEL = null, TL_ALL = false;
+function tlGet() { try { const t = JSON.parse(localStorage.getItem("at-tier") || "null"); if (t && Array.isArray(t.r)) return t; } catch (e) {} return { r: TL_DEF.map(([n, c]) => ({ n, c, i: [] })) }; }
+function tlSet(t) { t.u = Date.now(); localStorage.setItem("at-tier", JSON.stringify(t)); if (Cloud.uid) cloudMeta(); }
+function tlMine() { return animes.filter(a => a.status !== "keiner"); }
+function tlItem(a) { return `<div class="tli${TL_SEL === a.file ? " sel" : ""}" data-tf="${esc(a.file)}" title="${esc(a.title)}">${coverHTML(a)}</div>`; }
+function tlPool(t) {
+  const used = new Set(t.r.flatMap(r => r.i)), q = TL_Q.trim().toLowerCase();
+  return tlMine().filter(a => !used.has(a.file) && (TL_F === "alle" || a.status === TL_F) && (!q || a.title.toLowerCase().includes(q)))
+    .sort((x, y) => (parseFloat(y.rating) || 0) - (parseFloat(x.rating) || 0) || x.title.localeCompare(y.title, "de"));
+}
+function tlRowsHTML(t) {
+  const by = new Map(animes.map(a => [a.file, a]));
+  return t.r.map((r, k) => `<div class="tlrow"><div class="tllab" style="background:${esc(r.c)}" data-tlab="${k}" title="Klicken zum Umbenennen">${esc(r.n)}</div>
+    <div class="tlitems" data-drop="${k}">${r.i.map(f => by.get(f)).filter(Boolean).map(tlItem).join("")}</div></div>`).join("");
+}
+function tlPoolHTML(t) {
+  const p = tlPool(t), LIM = 240, all = TL_ALL || p.length <= LIM;
+  return (p.length ? (all ? p : p.slice(0, LIM)).map(tlItem).join("") : `<span class="hint tlempty">${tlMine().length ? "Alles eingeordnet." : "Noch keine Animes in deinen Listen."}</span>`)
+    + (all ? "" : `<button class="btn small tlmore" data-tlall>Alle ${fmtN(p.length)} zeigen</button>`);
+}
+function tlDraw() {
+  const t = tlGet(); if (!$("tlRows")) return;
+  $("tlRows").innerHTML = tlRowsHTML(t); $("tlPool").innerHTML = tlPoolHTML(t);
+  $("tlCount").textContent = fmtN(tlPool(t).length);
+  $("tlHint").textContent = TL_SEL ? "Jetzt auf eine Stufe tippen (oder unten zurück in „Nicht eingeordnet“)." : "Ziehe Cover in eine Stufe – oder tippe ein Cover an und dann die Stufe.";
+  $("tlHint").classList.toggle("on", !!TL_SEL);
+}
+function renderTier() {
+  if ($("tlRows")) return tlDraw();   // Hintergrund-Neuzeichnen: Suche und Auswahl behalten
+  $("main").innerHTML = `<div class="wrap tlwrap">
+    <div class="ahead"><h2>Tierlist</h2><span class="hint" id="tlHint"></span><span style="flex:1"></span>
+      <button class="btn small" id="tlImg">${ic("download", 14)} Als Bild</button><button class="btn small" id="tlReset">${ic("refresh", 14)} Zurücksetzen</button></div>
+    <div class="tl" id="tlRows"></div>
+    <div class="tlph"><b>Nicht eingeordnet</b><span class="hint" id="tlCount"></span><span style="flex:1"></span>
+      <div class="tlf">${[["alle", "Alle"]].concat(LISTS().map(([k, s]) => [k, s.label])).map(([k, l]) => `<button class="${TL_F === k ? "on" : ""}" data-tlf="${k}">${l}</button>`).join("")}</div>
+      <input class="field tlq" id="tlQ" placeholder="Suchen" value="${esc(TL_Q)}"></div>
+    <div class="tlitems tlpool" id="tlPool" data-drop="-1"></div></div>`;
+  $("tlQ").oninput = e => { TL_Q = e.target.value; const t = tlGet(); $("tlPool").innerHTML = tlPoolHTML(t); $("tlCount").textContent = fmtN(tlPool(t).length); };
+  $("tlReset").onclick = () => { if (confirm("Tierlist leeren? Alle Cover kommen zurück zu „Nicht eingeordnet“.")) { const t = tlGet(); t.r.forEach(r => r.i = []); tlSet(t); TL_SEL = null; tlDraw(); } };
+  $("tlImg").onclick = tlExport;
+  tlDraw();
+}
+/* Cover verschieben: in Stufe k (-1 = zurück) vor das Cover „before“ */
+function tlMove(file, k, before) {
+  const t = tlGet(); t.r.forEach(r => r.i = r.i.filter(f => f !== file));
+  if (k >= 0 && t.r[k]) { const L = t.r[k].i, j = before ? L.indexOf(before) : -1; j >= 0 ? L.splice(j, 0, file) : L.push(file); }
+  tlSet(t); TL_SEL = null; tlDraw();
+}
+function tlDropAt(x, y, file) {
+  const el = document.elementFromPoint(x, y), zone = el && el.closest("[data-drop]"); if (!zone) return false;
+  let before = null; const it = el.closest(".tli");
+  if (it && it.dataset.tf !== file) { const r = it.getBoundingClientRect(); before = x < r.left + r.width / 2 ? it.dataset.tf : (it.nextElementSibling && it.nextElementSibling.dataset.tf) || null; }
+  tlMove(file, +zone.dataset.drop, before); return true;
+}
+document.addEventListener("click", e => {
+  if (view !== "tier" || !$("tlRows")) return;
+  const f = e.target.closest("[data-tlf]"); if (f) { TL_F = f.dataset.tlf; TL_ALL = false; document.querySelectorAll("[data-tlf]").forEach(b => b.classList.toggle("on", b === f)); return tlDraw(); }
+  if (e.target.closest("[data-tlall]")) { TL_ALL = true; return tlDraw(); }
+  const lab = e.target.closest("[data-tlab]");
+  if (lab) { const t = tlGet(), r = t.r[+lab.dataset.tlab], n = prompt("Name der Stufe:", r.n); if (n != null && n.trim()) { r.n = n.trim().slice(0, 20); tlSet(t); tlDraw(); } return; }
+  const it = e.target.closest(".tli");
+  if (it) { if (tlDrag.moved) return; TL_SEL = TL_SEL === it.dataset.tf ? null : it.dataset.tf; return tlDraw(); }
+  const zone = e.target.closest("[data-drop]"); if (zone && TL_SEL) tlMove(TL_SEL, +zone.dataset.drop, null);
+});
+/* Ziehen mit der Maus (am Handy: antippen, dann Stufe antippen) */
+const tlDrag = { f: null, g: null, x: 0, y: 0, moved: false };
+document.addEventListener("pointerdown", e => {
+  const it = view === "tier" && e.pointerType === "mouse" && e.button === 0 && e.target.closest(".tli"); tlDrag.moved = false; if (!it) return;
+  e.preventDefault(); Object.assign(tlDrag, { f: it.dataset.tf, el: it, x: e.clientX, y: e.clientY, g: null });
+});
+document.addEventListener("pointermove", e => {
+  if (!tlDrag.f) return;
+  if (!tlDrag.g) { if (Math.abs(e.clientX - tlDrag.x) + Math.abs(e.clientY - tlDrag.y) < 6) return;
+    const r = tlDrag.el.getBoundingClientRect(); tlDrag.g = tlDrag.el.cloneNode(true); tlDrag.g.className = "tli tlghost"; tlDrag.g.style.width = r.width + "px"; tlDrag.g.style.height = r.height + "px";
+    tlDrag.dx = tlDrag.x - r.left; tlDrag.dy = tlDrag.y - r.top; document.body.appendChild(tlDrag.g); tlDrag.el.classList.add("drag"); tlDrag.moved = true; }
+  tlDrag.g.style.transform = `translate(${e.clientX - tlDrag.dx}px,${e.clientY - tlDrag.dy}px)`; tlDrag.cy = e.clientY;
+  if (!tlDrag.raf) { const go = () => { if (!tlDrag.g) { tlDrag.raf = 0; return; } const y = tlDrag.cy, v = y < 80 ? -(80 - y) / 4 : y > innerHeight - 80 ? (y - innerHeight + 80) / 4 : 0; if (v) scrollBy(0, v); tlDrag.raf = requestAnimationFrame(go); }; tlDrag.raf = requestAnimationFrame(go); }   // am Rand mitscrollen
+  document.querySelectorAll(".tlitems.over").forEach(z => z.classList.remove("over"));
+  const el = document.elementFromPoint(e.clientX, e.clientY), z = el && el.closest("[data-drop]"); if (z) z.classList.add("over");
+});
+document.addEventListener("pointerup", e => {
+  if (!tlDrag.f) return; const f = tlDrag.f; tlDrag.f = null;
+  if (tlDrag.g) { tlDrag.g.remove(); tlDrag.g = null; document.querySelectorAll(".tlitems.over").forEach(z => z.classList.remove("over")); if (!tlDropAt(e.clientX, e.clientY, f)) tlDraw(); setTimeout(() => tlDrag.moved = false, 0); }
+});
+/* Als Bild: Cover, die der Browser nicht auslesen darf, werden durch ihre Anfangsbuchstaben ersetzt */
+function tlLoad1(src) { return new Promise(res => { const im = new Image(); im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer"; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; setTimeout(() => res(null), 8000); }); }
+// Viele Bildseiten erlauben das Auslesen nicht (kein CORS) → Ersatz über den Bild-Dienst wsrv.nl
+async function tlLoad(src) { if (!src) return null; return (await tlLoad1(src)) || (/^https?:/.test(src) ? await tlLoad1("https://wsrv.nl/?url=" + encodeURIComponent(src) + "&w=240&output=jpg") : null); }
+async function tlExport() {
+  const t = tlGet(), by = new Map(animes.map(a => [a.file, a])), rows = t.r.map(r => ({ r, l: r.i.map(f => by.get(f)).filter(Boolean) }));
+  if (!rows.some(x => x.l.length)) return toast("Zieh zuerst ein paar Cover in die Stufen.");
+  toast("Bild wird erstellt …");
+  const W = 1200, LAB = 120, CW = 84, CH = 120, G = 6, PER = Math.floor((W - LAB - G) / (CW + G)), TOP = 70, FOOT = 36;
+  const hs = rows.map(x => Math.max(1, Math.ceil(x.l.length / PER)) * (CH + G) + G);
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = TOP + hs.reduce((s, h) => s + h + 2, 0) + FOOT;
+  const c = cv.getContext("2d"), font = getComputedStyle(document.body).fontFamily;
+  c.fillStyle = "#0c1520"; c.fillRect(0, 0, W, cv.height);
+  c.fillStyle = "#fff"; c.font = `700 28px ${font}`; c.textBaseline = "middle"; c.fillText("Meine Anime-Tierlist", 20, TOP / 2);
+  const srcOf = a => { const m = document.querySelector(`.tli[data-tf="${CSS.escape(a.file)}"] img`); return (m && (m.currentSrc || m.src)) || coverImg(a.cover, a.awSlug, a.banner); };
+  const imgs = new Map(await Promise.all(rows.flatMap(x => x.l).map(async a => [a.file, await tlLoad(srcOf(a))])));
+  let y = TOP;
+  rows.forEach((x, k) => {
+    const h = hs[k]; c.fillStyle = x.r.c; c.fillRect(0, y, LAB, h);
+    c.fillStyle = "#111"; c.font = `800 ${x.r.n.length > 3 ? 20 : 40}px ${font}`; c.textAlign = "center"; c.fillText(x.r.n.slice(0, 12), LAB / 2, y + h / 2); c.textAlign = "left";
+    c.fillStyle = "#152232"; c.fillRect(LAB, y, W - LAB, h);
+    x.l.forEach((a, i) => {
+      const cx = LAB + G + (i % PER) * (CW + G), cy = y + G + Math.floor(i / PER) * (CH + G), im = imgs.get(a.file);
+      if (im) { const r = Math.max(CW / im.naturalWidth, CH / im.naturalHeight), sw = CW / r, sh = CH / r; c.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, cx, cy, CW, CH); }
+      else { c.fillStyle = `hsl(${hue(a.title)},26%,24%)`; c.fillRect(cx, cy, CW, CH); c.fillStyle = "#fff"; c.font = `700 22px ${font}`; c.textAlign = "center"; c.fillText(initials(a.title), cx + CW / 2, cy + CH / 2); c.textAlign = "left"; }
+    });
+    y += h + 2;
+  });
+  c.fillStyle = "#8a9bb0"; c.font = `500 14px ${font}`; c.fillText(location.host + location.pathname, 20, cv.height - FOOT / 2);
+  let blob = null; try { blob = await new Promise(r => cv.toBlob(r, "image/png")); } catch (e) {}
+  if (!blob) return toast("Bild konnte nicht erstellt werden.");
+  const file = new File([blob], "Tierlist.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) { try { await navigator.share({ files: [file], title: "Meine Anime-Tierlist" }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  const u = URL.createObjectURL(blob), l = document.createElement("a"); l.href = u; l.download = "Tierlist.png"; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+  toast("Tierlist als Bild gespeichert");
+}
 document.addEventListener("keydown", e => {
   if (!$("qzStage") || view !== "quiz" || e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "")) return;
   if (QZ && QZ.ans == null && /^[1-4]$/.test(e.key)) { const b = $("qzStage").querySelector(`[data-qz="${+e.key - 1}"]`); if (b) { e.preventDefault(); b.click(); } return; }
@@ -3838,6 +3983,7 @@ function render() {
   if (view === "kalender") return renderKalender();
   if (view === "konto") return renderKonto();
   if (view === "quiz") return renderQuiz();
+  if (view === "tier") return renderTier();
   renderHome();
 }
 function saveWhereText() { return Store.mode === "server" || Store.mode === "vault" ? "Wird automatisch in der Obsidian-Notiz gespeichert." : Cloud.uid ? "Wird automatisch in deinem Konto gespeichert." : "Wird in diesem Browser gespeichert."; }   // Website: nicht Obsidian
