@@ -3623,7 +3623,7 @@ function wrapCov(a) { return a ? coverImg(a.cover, a.awSlug, "") : ""; }
 function wrImg(a, cls) { const u = wrapCov(a); return u ? `<img${cls ? ` class="${cls}"` : ""} src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : `<span${cls ? ` class="${cls}"` : ""}></span>`; }
 // Level-System: 1 Folge = 1 XP, 1 Film = 3 XP, fertiger Anime = 10 XP
 const LVL_NEED = L => L <= 1 ? 0 : Math.round(50000 * Math.pow((L - 1) / 99, 2));   // XP gesamt für Level L (Level 100 = 50.000 XP)
-const LVL_RANKS = [[1, "Genin"], [5, "Chūnin"], [10, "Jōnin"], [20, "Shinigami"], [30, "Staatsalchemist"], [40, "Hashira"], [50, "Sannin"], [60, "Shichibukai"], [70, "Yonkō"], [80, "Super-Saiyajin"], [90, "Hokage"], [100, "Piratenkönig"]];   // alle 10 Level ein Rang, am Anfang öfter
+const LVL_RANKS = [[1, "Akademie-Schüler"], [5, "Genin"], [10, "Chūnin"], [20, "Tokubetsu-Jōnin"], [30, "Jōnin"], [40, "ANBU"], [50, "ANBU-Kommandant"], [60, "Sannin"], [70, "Kage"], [80, "Hokage"], [90, "Yonkō"], [100, "Piratenkönig"]];   // alle 10 Level ein Rang, am Anfang öfter
 function lvlOf(xp) { let L = 1; while (L < 100 && xp >= LVL_NEED(L + 1)) L++; return L; }
 function lvlRank(L) { let r = LVL_RANKS[0][1]; for (const [l, t] of LVL_RANKS) if (L >= l) r = t; return r; }
 function lvlHTML(eps, films, done) {
