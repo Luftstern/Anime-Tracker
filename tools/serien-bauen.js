@@ -48,6 +48,8 @@ src = R(src, "cover=new URL(img.getAttribute('src'),location.origin).href", "cov
 src = src.replace(/(?<![A-Za-z_$])Anime-(?=[A-ZÄÖÜ])/g, "Serien-").replace(/Diesen Anime/g, "Diese Serie").replace(/Anime-Kalender/g, "Serienkalender").replace(/Anime-Seite/g, "Serien-Seite")
   .replace(/(?<![A-Za-z_$])Animes(?![A-Za-z0-9_$])/g, "Serien").replace(/(?<![A-Za-z_$])Anime(?![A-Za-z0-9_$])/g, "Serie")
   .replace(/(?<![A-Za-z_$.\/])aniworld(?![A-Za-z.\\])/g, "S.to");
+// Serienseite: Cover nur aus dem Cover-Kasten der Serie, nicht aus „Ähnliche Serien“ (deren Bilder haben auch Cover-Klassen)
+src = R(src, "return pickImg([...h.querySelectorAll('img')],slug)||pickImg([...d0.querySelectorAll('img')],slug)", "const ct=((d0.querySelector('.show-header-wrapper h1')||{}).textContent||'').trim();return pickImg([...d0.querySelectorAll('.show-cover-mobile img')],slug)||pickImg([...h.querySelectorAll('img')].filter(i=>(i.alt||'').trim()===ct),slug)||pickImg([...h.querySelectorAll('img')],slug)||pickImg([...d0.querySelectorAll('img')],slug)");
 lines[bi] = 'const AW_BOOKMARKLET = "javascript:" + encodeURIComponent(' + JSON.stringify(src) + L.slice(b);
 
 // ---- Rest der Seite ----
@@ -121,6 +123,12 @@ for (const [f, to] of [['inf.du < 60 ? inf.du : 24', 'inf.du <= 180 ? inf.du : 4
 h2 = R(h2, 'if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`);', 'if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(info).txt}</b> auf ${rateOf(info).src}</span>`); else if (malDone) parts.push(`<span class="norate">${ic("star", 14)} Keine Wertung</span>`);');
 h2 = R(h2, 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);', 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`); else if (malDone) parts.push(`<span class="norate">${ic("star", 14)} Keine Wertung</span>`);');
 h2 = R(h2, '</style>', '.norate{opacity:.6}</style>', false);
+// Ältere Scans haben manchmal das Cover einer „ähnlichen Serie“ erwischt (Dateiname = andere Serie): dann das Katalog-Cover nehmen
+h2 = R(h2, 'function coverImg0(u, slug, banner) { return (', `function stCatMap() { const W = window; if (!W.__stcm || Date.now() - W.__stcmT > 30000) { W.__stcm = new Map(awCatalog().map(c => [c[0], c])); W.__stcmT = Date.now(); } return W.__stcm; }
+function stCovFix(u, slug) { if (!u || !slug || !/\\/channel\\//.test(u)) return ""; const f = (u.split("/").pop() || "").split("?")[0].replace(/-[A-Za-z0-9]{6,}$/, "");
+  if (!f || f === slug) return ""; const M = stCatMap(); if (!M.has(f)) return ""; const c = M.get(slug); return c && c[2] && c[2] !== u ? c[2].replace(/\\/channel\\/(?:thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/") : ""; }
+function coverImg0(u, slug, banner) { const fx = stCovFix(u, slug); if (fx) return fx; return (`);
+h2 = R(h2, 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; ', 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover, fx = stCovFix(c, slug); if (fx) return fx; ');
 // Serien haben Sender, keine Studios
 for (const [f, to] of [['<span>Studio <b>', '<span>Sender <b>'], ['<div><b>Studio</b>', '<div><b>Sender</b>'], ['Studio: alle', 'Sender: alle'], ['kStu: "Studio"', 'kStu: "Sender"'], ['card("Studios", "laut TMDB"', 'card("Sender", "laut TMDB"'], ['dein Lieblings-Studio', 'dein Lieblings-Sender']]) h2 = R(h2, f, to);
 s = h2.replace("\u0000BM\u0000", lines[bi]);
