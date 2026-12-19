@@ -124,9 +124,13 @@ h2 = R(h2, 'if (rateOf(info)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(in
 h2 = R(h2, 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`);', 'if (rateOf(i)) parts.push(`<span>${ic("star", 14)} <b>${rateOf(i).txt}</b> auf ${rateOf(i).src}</span>`); else if (malDone) parts.push(`<span class="norate">${ic("star", 14)} Keine Wertung</span>`);');
 h2 = R(h2, '</style>', '.norate{opacity:.6}</style>', false);
 // Ältere Scans haben manchmal das Cover einer „ähnlichen Serie“ erwischt (Dateiname = andere Serie): dann das Katalog-Cover nehmen
-h2 = R(h2, 'function coverImg0(u, slug, banner) { return (', `function stCatMap() { const W = window; if (!W.__stcm || Date.now() - W.__stcmT > 30000) { W.__stcm = new Map(awCatalog().map(c => [c[0], c])); W.__stcmT = Date.now(); } return W.__stcm; }
-function stCovFix(u, slug) { if (!u || !slug || !/\\/channel\\//.test(u)) return ""; const f = (u.split("/").pop() || "").split("?")[0].replace(/-[A-Za-z0-9]{6,}$/, "");
-  if (!f || f === slug) return ""; const M = stCatMap(); if (!M.has(f)) return ""; const c = M.get(slug); return c && c[2] && c[2] !== u ? c[2].replace(/\\/channel\\/(?:thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/") : ""; }
+h2 = R(h2, 'function coverImg0(u, slug, banner) { return (', `function stCatMap() { const W = window; if (!W.__stcm || Date.now() - W.__stcmT > 30000) { W.__stcm = new Map(awCatalog().map(c => [c[0], c])); W.__sthc = new Map(); const h = awHome();
+    if (h && h.bereiche) for (const b of h.bereiche) for (const x of b.animes || []) for (const u of [x.cover, x.bild]) if (u && /\\/channel\\//.test(u)) { if (!W.__sthc.has(x.slug)) W.__sthc.set(x.slug, []); W.__sthc.get(x.slug).push(u); }
+    W.__stcmT = Date.now(); } return W.__stcm; }
+function stOther(u, slug) { const f = (String(u).split("/").pop() || "").split("?")[0].replace(/-[A-Za-z0-9]{6,}$/, ""); return !!f && f !== slug && stCatMap().has(f); }   // Dateiname gehört zu einer anderen Serie
+function stCovFix(u, slug) { if (!u || !slug || !/\\/channel\\//.test(u) || !stOther(u, slug)) return ""; const c = stCatMap().get(slug);
+  const ok = [c && c[2]].concat(window.__sthc.get(slug) || []).find(v => v && v !== u && !stOther(v, slug));
+  return ok ? ok.replace(/\\/channel\\/(?:thumb|2x-thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/") : ""; }
 function coverImg0(u, slug, banner) { const fx = stCovFix(u, slug); if (fx) return fx; return (`);
 h2 = R(h2, 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; ', 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover, fx = stCovFix(c, slug); if (fx) return fx; ');
 // Serien haben Sender, keine Studios

@@ -3042,13 +3042,13 @@ let awImgFail = 0, awImgGood = false;
 /* Schon einmal geladene Bilder nach dem Neuzeichnen nicht noch mal einblenden */
 const seenImg = new Set(), seenBg = new Set();
 new MutationObserver(ms => { const old = new Map();   // beim Neuzeichnen das alte Bild-Element weiterverwenden, wenn es noch lädt (sonst fängt es von vorne an)
-  for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1) (n.tagName === "IMG" ? [n] : n.querySelectorAll("img")).forEach(im => { if (im.src && !old.has(im.src)) old.set(im.src, im); });
+  for (const m of ms) for (const n of m.removedNodes) if (n.nodeType === 1) (n.tagName === "IMG" ? [n] : n.querySelectorAll("img")).forEach(im => { if (im.src) { if (!old.has(im.src)) old.set(im.src, []); old.get(im.src).push(im); } });
   for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1 || !n.isConnected) continue;
   const els = n.matches("img, .art, .awh-bg") ? [n] : []; els.push(...n.querySelectorAll("img, .art, .awh-bg"));
   for (const el of els) { if (el.tagName === "IMG") { if (seenImg.has(el.src)) { if (el.__keep) { el.classList.add("ld"); continue; }   // schon geladen: das alte, fertig dekodierte Element weiterverwenden, sonst blitzt das Bild beim Neuzeichnen kurz leer auf
-        const o = old.get(el.src); if (o && !o.isConnected && o.complete && o.naturalWidth) { old.delete(el.src); o.className = el.className; for (const a of el.attributes) if (a.name !== "src" && a.name !== "class") o.setAttribute(a.name, a.value); o.__keep = true; el.replaceWith(o); o.classList.add("ld"); }
+        const L = old.get(el.src) || [], o = L.find(x => !x.isConnected && x.complete && x.naturalWidth); if (o) { L.splice(L.indexOf(o), 1); o.className = el.className; for (const a of el.attributes) if (a.name !== "src" && a.name !== "class") o.setAttribute(a.name, a.value); o.__keep = true; el.replaceWith(o); o.classList.add("ld"); }
         else el.classList.add("ld"); continue; }
-      const o = el.__keep ? null : old.get(el.src); if (o && !o.isConnected && o.parentNode == null && !o.classList.contains("ld")) { old.delete(el.src); o.className = el.className; for (const a of el.attributes) if (a.name !== "src" && a.name !== "class") o.setAttribute(a.name, a.value); el.replaceWith(o); }
+      const L = el.__keep ? [] : old.get(el.src) || [], o = L.find(x => !x.isConnected && x.parentNode == null && !x.classList.contains("ld")); if (o) { L.splice(L.indexOf(o), 1); o.className = el.className; for (const a of el.attributes) if (a.name !== "src" && a.name !== "class") o.setAttribute(a.name, a.value); el.replaceWith(o); }
       continue; }
     const u = (el.style.backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1]; if (!u) continue; if (seenBg.has(u)) el.style.animation = "none"; else seenBg.add(u); } } })
   .observe(document.documentElement, { childList: true, subtree: true });
