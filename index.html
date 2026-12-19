@@ -473,8 +473,8 @@ html, body { overflow-x: clip; }
 .dside .data span { font-size: 13px; color: var(--muted); }
 .gchips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .gchips i { font-style: normal; font-size: 11px; font-weight: 600; padding: 4px 8px; border-radius: 99px; background: color-mix(in srgb, var(--c) 22%, transparent); color: var(--c); }
-.stars { display: flex; gap: 0; flex-wrap: wrap; }
-.stars button { background: none; border: 0; font-size: 14.5px; color: var(--dim); padding: 0 4px; line-height: 1.2; }
+.stars { display: flex; gap: 0; flex-wrap: nowrap; }
+.stars button { background: none; border: 0; font-size: 14.5px; color: var(--dim); padding: 0 3px; line-height: 1.2; flex: 0 1 auto; min-width: 0; }
 .stars button.on { color: #ffd166; }
 .dside-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 .stabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -1489,6 +1489,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   /* Navigation als Leiste unten, wie in Apps */
   #navlinks { position: fixed; left: 0; right: 0; bottom: 0; z-index: 140; display: flex; gap: 0; background: var(--header); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 20px rgba(0,0,0,.35); }
   #navlinks button { flex: 1; padding: 10px 2px; font-size: 12px; border-radius: 4px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #navlinks .nlong { display: none; }
   #navlinks button.on { background: none; color: #fff; box-shadow: inset 0 2px 0 var(--accent); border-radius: 0; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
   .toast, #toast { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
@@ -1569,7 +1570,7 @@ dialog:not(.authdlg) :focus-visible { outline: 2px solid var(--accent); outline-
   <button class="stoggle" id="sToggle" title="Suchen ( / oder Strg+K )" aria-label="Suchen"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   <nav id="navlinks">
     <button data-view="home">Start</button>
-    <button data-view="list">Meine Liste</button>
+    <button data-view="list"><span class="nlong">Meine </span>Liste</button>
     <button data-view="katalog">Katalog</button>
     <button data-view="kalender">Kalender</button>
     <button data-view="stats">Statistik</button>
@@ -5057,7 +5058,8 @@ function renderDetail() {
   const nx = nextEp(a), art = artStyle(a), col = coverColor(a);
   const r = Math.round(parseFloat(a.rating) || 0);
   const { total, seen } = countMain(a);
-  const desc = a.desc ? esc(a.desc).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
+  const awD = a.awSlug && AWC[a.awSlug] && AWC[a.awSlug].d, desc0 = a.desc || (awD && awD.beschreibung) || "";
+  const desc = desc0 ? esc(desc0).replace(/\n+/g, "<br>") : `<span class="hint">Noch keine Beschreibung. Hol alle Infos mit dem aniworld-Abgleich.</span>`;
   const body = episodesHTML(a, nx) + `<div class="morebar"><span style="flex:1"></span>${WEBF ? "" : `<button class="btn small" id="dAddSeason">＋ Staffel</button><button class="btn small" id="dAddFilm">＋ Film</button>`}</div>`;
 
   // Anime-Seite im aniworld-Stil: großes Banner, Cover links, Titel/Genres/Beschreibung rechts, darunter Staffeln & Folgen

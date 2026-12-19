@@ -133,6 +133,8 @@ function stCovFix(u, slug) { if (!u || !slug || !/\\/(channel|backdrop)\\//.test
   return ok ? ok.replace(/\\/channel\\/(?:thumb|2x-thumb|2x-mobile|desktop|2x-desktop)\\//, "/channel/mobile/") : ""; }
 function coverImg0(u, slug, banner) { const fx = stCovFix(u, slug); if (fx) return fx; return (`);
 h2 = R(h2, 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover; ', 'function coverHi(slug) { const c = slug && AWC[slug] && AWC[slug].d && AWC[slug].d.cover, fx = stCovFix(c, slug); if (fx) return fx; ');
+// S.to nennt keine Uhrzeiten (immer 00:00) – nicht in Gerätezeit umrechnen, keine Uhrzeit zeigen
+h2 = R(h2, 'function awLocal(datum, zeit) {\n', 'function awLocal(datum, zeit) {\n  if (zeit === "00:00") return { datum, zeit: "" };\n');
 // Serien haben Sender, keine Studios
 for (const [f, to] of [['<span>Studio <b>', '<span>Sender <b>'], ['<div><b>Studio</b>', '<div><b>Sender</b>'], ['Studio: alle', 'Sender: alle'], ['kStu: "Studio"', 'kStu: "Sender"'], ['card("Studios", "laut TMDB"', 'card("Sender", "laut TMDB"'], ['dein Lieblings-Studio', 'dein Lieblings-Sender']]) h2 = R(h2, f, to);
 s = h2.replace("\u0000BM\u0000", lines[bi]);
