@@ -6274,11 +6274,18 @@ function mergeWebPack(d, old) {
 // Kleines Paket (paket-lite.json) neben webpaket.json ablegen. onlyMissing: nur, wenn es fehlt oder eine andere Version hat.
 async function ghPutLite(lite, repo, H, onlyMissing) {
   const url = "https://api.github.com/repos/" + repo + "/contents/paket-lite.json";
-  const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" }), meta = g.ok ? await g.json() : null;
-  if (onlyMissing && meta && meta.download_url) { try { const r = await fetch(meta.download_url + "?ts=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.json()).v === lite.v) return; } catch (e) {} }
   const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("Paket nicht lesbar")); r.readAsDataURL(new Blob([JSON.stringify(lite)], { type: "application/json" })); });
-  const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket (klein) " + new Date().toLocaleString("de-DE"), content: b64, sha: meta ? meta.sha : undefined }) });
-  if (!p.ok) throw new Error("Kleines Paket: GitHub hat abgelehnt (" + p.status + ")");
+  // Bis zu 3 Versuche: gleichzeitige Commits (z. B. die TMDB-Action direkt nach dem großen Paket) lassen GitHub mit 409 ablehnen → frischen Stand holen und nochmal
+  let st = 0;
+  for (let t = 0; t < 3; t++) {
+    if (t) await new Promise(r => setTimeout(r, 4000 * t));
+    const g = await fetch(url + "?ts=" + Date.now(), { headers: H, cache: "no-store" }), meta = g.ok ? await g.json() : null;
+    if (onlyMissing && meta && meta.download_url) { try { const r = await fetch(meta.download_url + "?ts=" + Date.now(), { cache: "no-store" }); if (r.ok && (await r.json()).v === lite.v) return; } catch (e) {} }
+    const p = await fetch(url, { method: "PUT", headers: H, body: JSON.stringify({ message: "Webseiten-Paket (klein) " + new Date().toLocaleString("de-DE"), content: b64, sha: meta ? meta.sha : undefined }) });
+    if (p.ok) return;
+    st = p.status; if (st === 401 || st === 403) break;
+  }
+  throw new Error("Kleines Paket: GitHub hat abgelehnt (" + st + ")");
 }
 async function ghUpload(say) {
   const tok = localStorage.getItem("at-gh-token"), repo = localStorage.getItem("at-gh-repo") || GH_REPO_DEF;
