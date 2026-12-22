@@ -1821,9 +1821,12 @@ function parseNote(text, fileName) {
   }
   let cur = null, inNotes = false;
   const notes = [];
-  for (const line of body.split(/\r?\n/)) {
+  const lines = body.split(/\r?\n/);
+  // In den Notizen ist „## …“ nur dann eine Staffel, wenn darunter gleich Folgen stehen, sonst gehört es zum Notiztext
+  const epsBelow = i => { while (++i < lines.length && !lines[i].trim()); return /^\s*[-*]\s+\[[ xX]\]\s*Folge\s+\d+/.test(lines[i] || ""); };
+  for (const [li, line] of lines.entries()) {
     const h2 = line.match(/^##\s+(.+?)\s*$/);
-    if (h2) {
+    if (h2 && (!inNotes || epsBelow(li) || /^📝\s*notizen$/i.test(h2[1]))) {
       if (/^(📝\s*)?notizen/i.test(h2[1])) { inNotes = true; cur = null; continue; }
       inNotes = false; cur = { name: h2[1], eps: [], titles: [] }; a.seasons.push(cur); continue;
     }
@@ -1977,7 +1980,7 @@ function mergeFranchise(oldSeasons, parts, hidden, overrides) {
     if (!old && !hasIds && !film) old = oldTv[tvNo - 1];
     const n = Math.max(partEpisodes(m), old ? old.eps.length : 0);
     const eps = Array.from({ length: n }, (_, i) => !!(old && old.eps[i]));
-    return { name, eps, aid: String(m.id), titles: old && old.titles ? old.titles.slice() : [] };
+    return { name, eps, aid: String(m.id), titles: old && old.titles ? old.titles.slice() : [], dates: old && old.dates ? old.dates.slice() : [] };
   });
   // Eigene Staffeln/Filme ohne AniList-Bezug behalten
   const used = new Set(out.map(s => s.aid));
@@ -2063,10 +2066,11 @@ async function cloudInit() {
     Cloud.A = auth; Cloud.auth = auth.getAuth(A); Cloud.fs = fs; Cloud.db = fs.getFirestore(A);
     auth.onAuthStateChanged(Cloud.auth, u => {
       Cloud.user = u; Cloud.uid = u ? u.uid : null; Cloud.known = true;
-      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; $("btnWrap").hidden = !u;   // Jahresrückblick nur angemeldet if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } } else if (view === "konto" && !document.querySelector("main .konto [data-kt]")) render();   /* Einstellungen nach dem Neuladen zeigen, sobald die Anmeldung da ist */
+      $("uWrap").hidden = !u; $("hAuth").hidden = !!u; $("btnWrap").hidden = !u;   // Jahresrückblick nur angemeldet
+      if (!u) { $("uMenu").hidden = true; if (view === "konto") { view = "home"; render(); } } else if (view === "konto" && !document.querySelector("main .konto [data-kt]")) render();   /* Einstellungen nach dem Neuladen zeigen, sobald die Anmeldung da ist */
       verifyBar(); if (u && needVerify()) verifyCheck(true);
       $("umAcc").hidden = !u; $("umTitle").hidden = !!u; $("umSep").hidden = $("btnLogout").hidden = !u; $("umName").textContent = u ? (u.displayName || u.email || "") : "";
-      if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); } localStorage.setItem("at-cloud-uid", u.uid); }
+      if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-tier"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); try { bellUpdate(); } catch (e) {} if (document.querySelector("#main .intro")) render();   // Einstieg zeigt den Konto-Schritt passend zur Anmeldung
       if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
@@ -2319,7 +2323,7 @@ function renderKonto() {
         <div class="konfoot"><span></span><button type="button" class="btn primary" id="acGOn">Google-Konto verbinden</button></div>`;
   } else {
     title = "Konto schließen";
-    body = `<p class="konp">Löscht dein Konto und deine gespeicherte Anime-Liste in der Cloud. Das kann man nicht rückgängig machen.</p>
+    body = `<p class="konp">Löscht dein Konto mit deiner Anime- und deiner Serien-Liste in der Cloud (das Konto gilt für beide Tracker). Das kann man nicht rückgängig machen.</p>
       ${konField("acDel", "Zum Bestätigen LÖSCHEN eintippen", "alert", "text", "off", 'spellcheck="false"')}${curPw}
       ${hasPw ? "" : `<p class="konp" style="margin-top:8px">Zur Sicherheit öffnet sich kurz das Google-Fenster.</p>`}
       <div class="konfoot"><span></span><button type="submit" class="btn kondel">Konto endgültig löschen</button></div>`;
@@ -2407,6 +2411,10 @@ function renderKonto() {
         const F = Cloud.fs, uid = u.uid;
         for (const d of (await F.getDocs(F.collection(Cloud.db, "users", uid, "notes"))).docs) await F.deleteDoc(d.ref);
         try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", "einstellungen")); } catch (e) {}
+        // Das Konto gilt für Anime und Serien Tracker: auch die andere Liste und die Quiz-Einträge löschen
+        for (const c of ["notes", "serien"]) try { for (const d of (await F.getDocs(F.collection(Cloud.db, "users", uid, c))).docs) await F.deleteDoc(d.ref); } catch (e) { console.warn(e); }
+        for (const m of ["einstellungen", "serien-einstellungen"]) try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", m)); } catch (e) { console.warn(e); }
+        for (const c of ["quiz", "serienquiz"]) try { await F.deleteDoc(F.doc(Cloud.db, c, uid)); } catch (e) { console.warn(e); }
         await Cloud.A.deleteUser(u); cloudClearLocal();
         view = "home"; render(); toast("Dein Konto wurde gelöscht."); return;
       }
@@ -2419,12 +2427,13 @@ function gProvider() { const p = new Cloud.A.GoogleAuthProvider(); p.setCustomPa
 async function cloudLogout() {
   if (!Cloud.A) return;
   const F = Cloud.fs, uid = Cloud.uid, local = localData();
+  if (Cloud.t["@meta"]) await cloudMetaNow();
   try { await Promise.all(Object.keys(Cloud.t).map(n => { clearTimeout(Cloud.t[n]); delete Cloud.t[n]; return n in local ? F.setDoc(F.doc(Cloud.db, "users", uid, "notes", cloudId(n)), { name: n, text: local[n], u: Date.now() }) : null; })); } catch (e) { console.warn(e); }
   await Cloud.A.signOut(Cloud.auth);
   cloudClearLocal();
 }
 function cloudClearLocal() {
-  localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-cloud-uid"); localStorage.removeItem("at-cloud-pend");
+  localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-tier"); localStorage.removeItem("at-cloud-uid"); localStorage.removeItem("at-cloud-pend");
   loadAll();
 }
 const cloudId = n => encodeURIComponent(n).replace(/\./g, "%2E");
@@ -2436,12 +2445,12 @@ function cloudPendSet(name, on) { const p = cloudPend(); if (on) p[name] = 1; el
 const cloudBase = () => { try { return JSON.parse(localStorage.getItem("at-cloud-base") || "{}"); } catch (e) { return {}; } };
 function cloudBaseSet(name, u) { const b = cloudBase(); if (u) b[name] = u; else delete b[name]; localStorage.setItem("at-cloud-base", JSON.stringify(b)); }
 // Zwei Geräte: abgehakte Folgen aus dem Konto übernehmen, alles andere (Status, Listen, Notizen) bleibt wie auf diesem Gerät
-const epKey = l => l.replace(/^\s*- \[[ xX]\] /, "").replace(/\s*✅ \d{4}-\d{2}-\d{2}\s*$/, "").trim();
+const epKeys = t => { let sec = ""; return t.split("\n").map(l => { if (/^## /.test(l)) sec = l.trim(); const m = l.match(/^\s*- \[([ xX])\] (Folge \d+)/); return m ? { l, on: m[1] !== " ", k: sec + "|" + m[2] } : { l }; }); };   // Schlüssel mit Staffel, „Folge 1“ gibt es in jeder
 function mergeNote(local, remote) {
   const done = {};
-  for (const l of remote.split("\n")) if (/^\s*- \[[xX]\] /.test(l)) done[epKey(l)] = l;
+  for (const x of epKeys(remote)) if (x.k && x.on) done[x.k] = x.l;
   let n = 0;
-  const out = local.split("\n").map(l => { if (/^\s*- \[ \] /.test(l)) { const r = done[epKey(l)]; if (r) { n++; return r; } } return l; }).join("\n");
+  const out = epKeys(local).map(x => { if (x.k && !x.on && done[x.k]) { n++; return done[x.k]; } return x.l; }).join("\n");
   return { text: out, n };
 }
 function cloudPush(name, text) {
@@ -2464,7 +2473,11 @@ function cloudPush(name, text) {
 function cloudDel(name) { clearTimeout(Cloud.t[name]); cloudBaseSet(name, 0); const F = Cloud.fs; F.deleteDoc(F.doc(Cloud.db, "users", Cloud.uid, "notes", cloudId(name))).catch(cloudErr); }
 function cloudMeta() {
   clearTimeout(Cloud.t["@meta"]);
-  Cloud.t["@meta"] = setTimeout(() => { if (!Cloud.uid) return; const F = Cloud.fs; F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", tier: localStorage.getItem("at-tier") || "", u: Date.now() }).catch(cloudErr); }, 1200);
+  Cloud.t["@meta"] = setTimeout(cloudMetaNow, 1200);
+}
+function cloudMetaNow() {
+  clearTimeout(Cloud.t["@meta"]); delete Cloud.t["@meta"]; if (!Cloud.uid) return;
+  const F = Cloud.fs; return F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen"), { mylists: localStorage.getItem("at-mylists") || "[]", tier: localStorage.getItem("at-tier") || "", u: Date.now() }).catch(cloudErr);
 }
 function cloudRetry() {
   if (!Cloud.uid) return; const local = localData(), pend = cloudPend();
@@ -2486,7 +2499,7 @@ async function cloudPull(quiet) {
     for (const n in remote) if (local[n] !== remote[n]) { local[n] = remote[n]; down++; }
     if (down) { localStorage.setItem(LOCAL_KEY, JSON.stringify(local)); }
     const b0 = cloudBase(); for (const n in remote) b0[n] = base[n]; localStorage.setItem("at-cloud-base", JSON.stringify(b0));
-    try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (m.exists() && m.data().tier) localStorage.setItem("at-tier", m.data().tier); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
+    try { const m = await F.getDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "einstellungen")); if (Cloud.t["@meta"]) throw 0;   /* hier gerade geändert, wird gleich hochgeladen */ if (m.exists() && m.data().tier) localStorage.setItem("at-tier", m.data().tier); if (m.exists() && m.data().mylists) localStorage.setItem("at-mylists", m.data().mylists); else if (localStorage.getItem("at-mylists")) cloudMeta(); } catch (e) {}
     if (down) await loadAll(); else if (!quiet) render(); else { try { bellUpdate(); } catch (e) {} }
     if (!quiet) toast("Angemeldet · " + Object.keys(remote).length + " Animes aus deinem Konto" + (up ? " · " + up + " neu hochgeladen" : ""));
   } catch (e) { cloudErr(e); }
@@ -3255,6 +3268,7 @@ function afterProgress(a) {
   if (a.newEps && seen === total) a.newEps = 0;
   if (total && seen === total && a.status !== "geschaut") { a.status = "geschaut"; setTimeout(() => toast(a.title + " komplett geschaut!"), 900); }
   else if (seen > 0 && seen < total && (a.status === "watchlist" || a.status === "geschaut" || a.status === "keiner")) a.status = "schaue";
+  else if (total && !seen && a.status === "geschaut") a.status = "watchlist";   // letzter Haken weg
   scheduleSave(a); render();
 }
 
@@ -5551,6 +5565,7 @@ async function renameAnime(a) {
 async function deleteAnime(a) {
   if (needLogin()) return;
   if (!confirm('"' + a.title + '" wirklich aus der Liste entfernen?' + (Store.mode !== "local" ? " Die Notiz wird aus dem Vault gelöscht." : ""))) return;
+  clearTimeout(saveTimers[a.file]); delete saveTimers[a.file];   // wartendes Speichern würde die Notiz neu anlegen
   try { await Store.remove(a.file); } catch (e) { toast("Löschen fehlgeschlagen: " + e.message); return; }
   animes = animes.filter(x => x !== a);
   await Store.writeOverview(serializeOverview(animes));
@@ -5994,8 +6009,16 @@ function rebuildFromAniworld(a, d) {
     const s = { name: "Staffel " + x.staffel, eps: [], titles: [], dates: [] };
     const old = oldByNo[x.staffel];
     x.folgen.forEach((e, k) => { const idx = useAbs ? e.abs - 1 : pos + k; s.eps.push(byStaffel ? !!(old && old.eps[k]) : !!flat[idx]); s.dates.push(byStaffel ? ((old && old.dates && old.dates[k]) || "") : (flatD[idx] || "")); s.titles.push(cleanTitle(e.de || e.en) || null); });
+    // Scan unvollständig (Staffel leer oder kürzer als bisher): gesehene Folgen nicht verlieren
+    if (byStaffel && old && old.eps.length > s.eps.length && (!s.eps.length || old.eps.slice(s.eps.length).some(Boolean)))
+      for (let k = s.eps.length; k < old.eps.length; k++) { s.eps.push(old.eps[k]); s.dates.push((old.dates || [])[k] || ""); s.titles.push((old.titles || [])[k] || null); }
     pos += x.folgen.length; eps += x.folgen.length;
     seasons.push(s);
+  }
+  if (byStaffel) {   // Staffel fehlt im Scan ganz, hat aber Haken → behalten
+    const no = s => +(/^Staffel (\d+)/.exec(s.name) || [])[1] || 0, have = new Set(seasons.map(no));
+    for (const k in oldByNo) if (!have.has(+k) && oldByNo[k].eps.some(Boolean)) seasons.push({ ...oldByNo[k], name: "Staffel " + k });
+    seasons.sort((p, q) => no(p) - no(q));
   }
   const fl = d.staffeln.find(x => x.staffel === 0);
   const usedOld = new Set();
