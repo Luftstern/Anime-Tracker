@@ -2073,7 +2073,7 @@ async function cloudInit() {
       if (u) { const last = localStorage.getItem("at-cloud-uid"); Cloud.first = last !== u.uid; if (last && last !== u.uid) { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem("at-mylists"); localStorage.removeItem("at-tier"); } localStorage.setItem("at-cloud-uid", u.uid); }
       $("btnCloudT").textContent = u ? "Einstellungen" : "Anmelden / Registrieren";
       renderNav(); try { bellUpdate(); } catch (e) {} if (document.querySelector("#main .intro")) render();   // Einstieg zeigt den Konto-Schritt passend zur Anmeldung
-      if (u) cloudPull(!Cloud.first); else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
+      if (u) { cloudPull(!Cloud.first); homeToPc(); } else cloudHint();   // Glocke auch nach dem Neuladen (Anmeldung kommt erst nach dem ersten Zeichnen)   // beim Neuladen keine „Angemeldet“-Meldung, nur beim ersten Anmelden
       try { if (u) localStorage.removeItem("at-cloud-out"); else localStorage.setItem("at-cloud-out", "1"); } catch (e) {}   // abgemeldet → beim Neuladen kein Admin-Modus
       if (IS_WEB && localStorage.getItem("at-gh-token") && WEB_ADMIN !== (!!u && u.uid === adminUid())) {   // Konto gewechselt: Admin-Modus an/aus
         const rl = +sessionStorage.getItem("at-adm-rl") || 0;   // Schutz: höchstens einmal pro 30 s neu laden (sonst Endlosschleife)
@@ -2413,7 +2413,7 @@ function renderKonto() {
         try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", "einstellungen")); } catch (e) {}
         // Das Konto gilt für Anime und Serien Tracker: auch die andere Liste und die Quiz-Einträge löschen
         for (const c of ["notes", "serien"]) try { for (const d of (await F.getDocs(F.collection(Cloud.db, "users", uid, c))).docs) await F.deleteDoc(d.ref); } catch (e) { console.warn(e); }
-        for (const m of ["einstellungen", "serien-einstellungen"]) try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", m)); } catch (e) { console.warn(e); }
+        for (const m of ["einstellungen", "serien-einstellungen", "home-anime", "home-serie"]) try { await F.deleteDoc(F.doc(Cloud.db, "users", uid, "meta", m)); } catch (e) { console.warn(e); }
         for (const c of ["quiz", "serienquiz"]) try { await F.deleteDoc(F.doc(Cloud.db, c, uid)); } catch (e) { console.warn(e); }
         await Cloud.A.deleteUser(u); cloudClearLocal();
         view = "home"; render(); toast("Dein Konto wurde gelöscht."); return;
@@ -2788,7 +2788,18 @@ function homeToPc() {
     let h = null; try { h = JSON.parse((window.__BIG || {})["at-aw-home"] || localStorage.getItem("at-aw-home") || "null"); } catch (e) {}
     if (!h) return;
     const body = JSON.stringify({ zeit: h.zeit, planZeit: h.planZeit || "", neueste: h.neueste || [], plan: h.plan || null, gesendet: new Date().toISOString() });
-    fetch("http://localhost:8642/api/home?kind=" + (/serien/.test(LOCAL_KEY) ? "serie" : "anime"), { method: "PUT", headers: { "Content-Type": "application/json" }, body, targetAddressSpace: "local" }).catch(() => {});
+    const kind = /serien/.test(LOCAL_KEY) ? "serie" : "anime";
+    fetch("http://localhost:8642/api/home?kind=" + kind, { method: "PUT", headers: { "Content-Type": "application/json" }, body, targetAddressSpace: "local" }).catch(() => {});
+    // Zusätzlich ins eigene Konto (users/<uid>/meta/home-<kind>): Die Startseite ist mit demselben Konto angemeldet und liest es von dort.
+    // Klappt auch, wenn der Browser den Zugriff auf localhost sperrt. Nur schreiben, wenn sich der Stand geändert hat (1 Schreibvorgang pro Scan).
+    try {
+      const stamp = String(h.planZeit && h.planZeit > (h.zeit || "") ? h.planZeit : h.zeit || ""), lk = "at-home-fs-" + kind;
+      if (Cloud.uid && Cloud.fs && stamp && localStorage.getItem(lk) !== Cloud.uid + "|" + stamp) {
+        const F = Cloud.fs;
+        F.setDoc(F.doc(Cloud.db, "users", Cloud.uid, "meta", "home-" + kind), { j: body, zeit: stamp })
+          .then(() => { try { localStorage.setItem(lk, Cloud.uid + "|" + stamp); } catch (e) {} }).catch(e => console.warn("Startseite (Konto):", e));
+      }
+    } catch (e) {}
   }, 2500);
 }
 const BIG_READY = (async () => { const keys = ["at-aw-catalog", "at-aw-home"].filter(k => !localStorage.getItem(k)); if (!keys.length) return;
