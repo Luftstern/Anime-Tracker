@@ -64,10 +64,12 @@ function alSim(q, y) {
 for (const k in out.a) if (out.a[k].id) pack.alb[k] = Object.assign({}, pack.alb[k] || {}, out.a[k], { i: Object.assign({}, (pack.alb[k] || {}).i || {}, out.a[k].i) });
 const ids = [...new Set(Object.values(pack.alb || {}).map(x => x && x.mal).filter(x => x > 0))];
 const WEEK = 7 * 864e5, now = Date.now(), END = now + (+process.env.MAX_MIN || 300) * 6e4;
-const todo = ids.filter(id => !out.s[id] || now - out.s[id][1] > WEEK || (CID && out.s[id][0] && out.s[id][2] == null))   // [2] = Mitglieder auf MAL (Beliebtheit, für Empfehlungen).sort((a, b) => (out.s[a] ? 1 : 0) - (out.s[b] ? 1 : 0));
-console.log(ids.length, "MAL-Nummern,", todo.length, "zu holen");
 // Mit MAL_CLIENT_ID (GitHub-Secret) direkt über die offizielle MyAnimeList-Schnittstelle, sonst über Jikan
 const CID = process.env.MAL_CLIENT_ID || "";
+// out.s[id] = [Wertung, Zeitstempel, Mitglieder auf MAL (Beliebtheit, für Empfehlungen)]
+const todo = ids.filter(id => !out.s[id] || now - out.s[id][1] > WEEK || (CID && out.s[id][0] && out.s[id][2] == null))
+  .sort((a, b) => (out.s[a] ? 1 : 0) - (out.s[b] ? 1 : 0));   // neue zuerst
+console.log(ids.length, "MAL-Nummern,", todo.length, "zu holen");
 const sleep = ms => new Promise(r => setTimeout(r, ms)), save = () => { out.zeit = Date.now(); fs.writeFileSync("mal.json", JSON.stringify(out)); };
 // Kitsu-Banner für Animes ohne AniList-Banner, über die MAL-Nummer (genauer als die Titelsuche im Browser)
 out.k = out.k || {};
