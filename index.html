@@ -2766,6 +2766,7 @@ const IS_WEB = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::
 /* Admin-Modus gehört zu einem Konto: Schlüssel + Konto-ID des Admins */
 const adminUid = () => { try { return localStorage.getItem("at-gh-admin-uid") || ""; } catch (e) { return ""; } };
 const WEB_ADMIN = IS_WEB && (() => { try { const a = adminUid(); return !!localStorage.getItem("at-gh-token") && !!a && a === localStorage.getItem("at-cloud-uid") && !localStorage.getItem("at-cloud-out"); } catch (e) { return false; } })();
+if (WEB_ADMIN) BIG_READY.then(() => homeToPc());   // beim Öffnen den aktuellen Stand an die Startseite
 const WEBF = IS_WEB && !WEB_ADMIN;   // Freunde-Ansicht
 if (WEB_ADMIN) document.documentElement.classList.add("isadmin");
 { const sbw = () => document.documentElement.style.setProperty("--sbw", (window.innerWidth - document.documentElement.clientWidth) + "px"); sbw(); addEventListener("resize", sbw); new ResizeObserver(sbw).observe(document.body); }   // Breite der Bildlaufleiste, damit 100vw nicht übersteht
@@ -2777,7 +2778,21 @@ let ALB = {}; try { ALB = JSON.parse(localStorage.getItem("at-al-banner") || "{}
 function bigGet(k) { const B = window.__BIG; return B && k in B ? B[k] : localStorage.getItem(k); }
 function bigSet(k, v) { const B = window.__BIG || (window.__BIG = {}); B[k] = v;
   try { localStorage.setItem(k, v); } catch (e) { try { localStorage.removeItem(k); } catch (x) {} }
-  albDB().then(db => db.transaction("alb", "readwrite").objectStore("alb").put(v, k)).catch(() => {}); }
+  albDB().then(db => db.transaction("alb", "readwrite").objectStore("alb").put(v, k)).catch(() => {});
+  if (k === "at-aw-home") homeToPc(); }
+/* Neue Folgen sofort an Lukes eigene Startseite (localhost:8642/start) schicken, ohne Umweg über GitHub.
+   Nur in Lukes Admin-Version; geht ins Leere, wenn der lokale Server nicht läuft. Brave fragt beim ersten Mal nach „lokalem Netzwerk“. */
+let homeToPcT = 0;
+function homeToPc() {
+  if (!(typeof WEB_ADMIN !== "undefined" && WEB_ADMIN)) return;
+  clearTimeout(homeToPcT);
+  homeToPcT = setTimeout(() => {
+    let h = null; try { h = JSON.parse((window.__BIG || {})["at-aw-home"] || localStorage.getItem("at-aw-home") || "null"); } catch (e) {}
+    if (!h) return;
+    const body = JSON.stringify({ zeit: h.zeit, planZeit: h.planZeit || "", neueste: h.neueste || [], plan: h.plan || null, gesendet: new Date().toISOString() });
+    fetch("http://localhost:8642/api/home?kind=" + (/serien/.test(LOCAL_KEY) ? "serie" : "anime"), { method: "PUT", headers: { "Content-Type": "application/json" }, body, targetAddressSpace: "local" }).catch(() => {});
+  }, 2500);
+}
 const BIG_READY = (async () => { const keys = ["at-aw-catalog", "at-aw-home"].filter(k => !localStorage.getItem(k)); if (!keys.length) return;
   try { const db = await albDB(); let n = 0; for (const k of keys) { const v = await new Promise(r => { const q = db.transaction("alb").objectStore("alb").get(k); q.onsuccess = () => r(q.result); q.onerror = () => r(null); });
       if (typeof v === "string" && !(k in (window.__BIG || {}))) { (window.__BIG || (window.__BIG = {}))[k] = v; n++; } }
